@@ -36,7 +36,10 @@ export function GoalTabs({
             className={twMerge(
               'mx-0.5 cursor-pointer border-b-4 border-transparent px-4 py-0.5',
               goal === goals[i]
-                ? twMerge('text-(--text-h)', current && 'border-primary')
+                ? twMerge(
+                    'text-(--text-h)',
+                    current ? 'border-primary' : 'border-gray-300',
+                  )
                 : 'text-(--text) hover:text-(--text-h)',
             )}
             onClick={() => setSelected(i)}
