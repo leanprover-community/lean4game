@@ -36,6 +36,7 @@ import {
 } from './lean/openDocuments.js'
 import { checkProof, preloadLevel } from './lean/proofCheck.js'
 import { getServerLoad } from './serverLoad.js'
+// TODO: import { listGameActivity, listImportStats, recordCheck } from './stats.js'
 import { recordCheck } from './stats.js'
 import { isDevMode } from './utils/devMode.js'
 import { sendJsonFile } from './utils/response.js'
@@ -281,7 +282,7 @@ app.get('/api/i18n/:owner/:game/:lang', (req, res) => {
   void sendJsonFile(res, i18nFilePath(gamePath, req.params.lang))
 })
 
-// // TODO: these endpoints need some sort of authentification
+// // TODO: this endpoint needs some sort of authentification
 // app.get('/stats/games', (req, res) => {
 //   const { from, to } = req.query
 //   res.json(
@@ -291,7 +292,8 @@ app.get('/api/i18n/:owner/:game/:lang', (req, res) => {
 //     ),
 //   )
 // })
-//
+
+// // TODO: this endpoint needs some sort of authentification
 // app.get('/stats/imports', async (_req, res) => {
 //   res.json(await listImportStats())
 // })
