@@ -20,6 +20,28 @@ We recommend using [Poedit](https://poedit.net/) to work on the translations. In
 
 You can now enter your translations line by line in Poedit. Be careful to preserve the [formatting](#string-format).
 
+### Updating an existing translation
+
+When the game is updated and there is a new `Game.pot` file, you need to update your existing `.i18n/{language}/Game.po` file.
+
+#### Poedit (GUI)
+
+Open `.i18n/{language}/Game.po` in Poedit, select `Translation` `>` `Update From POT File…`, and choose the new `.i18n/en/Game.pot` file.
+
+New entries will appear as untranslated, and strings that changed slightly may be matched automatically and marked as "Needs work". Review those entries and turn off "Needs work" once you've checked or adjusted them.
+
+#### Command line (CLI)
+
+If you edit `.po` files in a text editor, you can merge the new template with `msgmerge` (from GNU gettext):
+
+```
+msgmerge -U --backup=none .i18n/{language}/Game.po .i18n/en/Game.pot
+```
+
+You can also pass `--previous` to include the old original string as `#| msgid` comments above modified entries, which makes it easier to see what changed.
+
+After merging, open `.i18n/{language}/Game.po` in your editor: fill in any new empty `msgstr ""` entries, and review entries marked with `#, fuzzy` (remove the `#, fuzzy` flag once the translation is updated). Strings removed from the game are commented out with `#~` at the bottom of the file.
+
 ### Intentionally empty translations
 
 An empty translation normally means that the original text should be shown as a fallback. To deliberately hide a game string, add the custom `lean-empty` flag to its PO entry:
