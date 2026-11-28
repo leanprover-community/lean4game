@@ -2,6 +2,7 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 
 import type { ApiLeanPhase } from '../api.js'
+import { recordClose } from '../stats.js'
 import { createLspClient, type LspClient } from './lspClient.js'
 import { forgetInstanceDocs, isCheckRunning } from './openDocuments.js'
 import { noBwrap, spawnGame } from './sandbox.js'
@@ -33,6 +34,8 @@ export interface LeanInstance {
   exitedAt?: number
   /** time of the last check in ms, for the play statistics */
   lastCheckAt?: number
+  /** the languages of the last check, a closed session is counted under them */
+  lastCheckLanguages?: { language: string; preferredLanguage: string }
 }
 
 export type LeanInstanceStatus = 'starting' | 'running' | 'exited'
@@ -114,16 +117,23 @@ export function startInstance(
     instance.status = 'running'
   })
 
+  /** `exit` and `error` can both fire, the session is closed only once */
+  const markExited = () => {
+    if (instance.exitedAt !== undefined) return
+    instance.exitedAt = Date.now()
+    recordClose(instance)
+  }
+
   child.once('exit', code => {
     instance.status = 'exited'
     instance.exitCode = code
-    instance.exitedAt ??= Date.now()
+    markExited()
     forgetInstanceDocs(instance.id)
   })
 
   child.once('error', err => {
     instance.status = 'exited'
-    instance.exitedAt ??= Date.now()
+    markExited()
     console.error(`[lean:${instance.id}] failed to start:`, err)
   })
 

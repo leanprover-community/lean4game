@@ -334,6 +334,10 @@ export interface ApiGameActivityStats {
   preferredLanguage: string
   /** players whose first check fell into this interval */
   newSessions: number
+  /** players with at least one check in this interval */
+  activeSessions: number
+  /** players whose session ended in this interval, e.g. closed tab or idle */
+  closedSessions: number
   checks: number
   /** active play time, without breaks */
   playSeconds: number

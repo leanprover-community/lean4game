@@ -31,7 +31,10 @@ const MIGRATIONS = [
     play_seconds       INTEGER NOT NULL, -- active play time, without breaks
     PRIMARY KEY (interval, owner, repo, language, preferred_language)
   );`,
-  `ALTER TABLE game_activity RENAME COLUMN sessions TO new_sessions;`,
+  // distinction between new, active and closed sessions
+  `ALTER TABLE game_activity RENAME COLUMN sessions TO new_sessions;
+  ALTER TABLE game_activity ADD COLUMN active_sessions INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE game_activity ADD COLUMN closed_sessions INTEGER NOT NULL DEFAULT 0;`,
 ]
 
 /**

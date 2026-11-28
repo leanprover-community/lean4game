@@ -91,31 +91,35 @@ export function getImportStats(): Map<string, DbImportStats> {
   return stats
 }
 
-/** The start of the current 30-minute interval, e.g. `"2026-10-22T14:30Z"` */
-function currentInterval(): string {
-  const now = new Date()
-  now.setUTCMinutes(now.getUTCMinutes() < 30 ? 0 : 30, 0, 0)
-  return now.toISOString().slice(0, 16) + 'Z'
+/** The start of the 30-minute interval containing `time` (in ms), e.g. `"2026-10-22T14:30Z"` */
+export function intervalOf(time: number = Date.now()): string {
+  const date = new Date(time)
+  date.setUTCMinutes(date.getUTCMinutes() < 30 ? 0 : 30, 0, 0)
+  return date.toISOString().slice(0, 16) + 'Z'
 }
 
 /** Adds to the play statistics of the current interval */
 export function addGameActivity(activity: DbInsertGameActivity): void {
   db.prepare(
     `INSERT INTO game_activity
-       (interval, owner, repo, language, preferred_language, new_sessions, checks,
-        play_seconds)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       (interval, owner, repo, language, preferred_language, new_sessions,
+        active_sessions, closed_sessions, checks, play_seconds)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (interval, owner, repo, language, preferred_language) DO UPDATE SET
        new_sessions = new_sessions + excluded.new_sessions,
+       active_sessions = active_sessions + excluded.active_sessions,
+       closed_sessions = closed_sessions + excluded.closed_sessions,
        checks = checks + excluded.checks,
        play_seconds = play_seconds + excluded.play_seconds`,
   ).run(
-    currentInterval(),
+    intervalOf(activity.time),
     activity.owner.toLowerCase(),
     activity.repo.toLowerCase(),
     activity.language,
     activity.preferredLanguage,
     activity.newSessions,
+    activity.activeSessions,
+    activity.closedSessions,
     activity.checks,
     Math.round(activity.playSeconds),
   )
@@ -129,7 +133,9 @@ export function getGameActivity(
   return db
     .prepare(
       `SELECT interval, owner, repo, language, preferred_language AS preferredLanguage,
-         new_sessions AS newSessions, checks, play_seconds AS playSeconds
+         new_sessions AS newSessions,
+         active_sessions AS activeSessions,
+         closed_sessions AS closedSessions, checks, play_seconds AS playSeconds
        FROM game_activity
        WHERE (? IS NULL OR interval >= ?) AND (? IS NULL OR interval < ?)
        ORDER BY interval, owner, repo, language, preferred_language`,

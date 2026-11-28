@@ -4,6 +4,7 @@ import path from 'node:path'
 import type { ApiGameActivityStats, ApiGameImportStats } from './api.js'
 import {
   addGameActivity,
+  intervalOf,
   getGameActivity,
   getImportStats,
 } from './database/db.js'
@@ -80,20 +81,52 @@ export function recordCheck(
   acceptedLanguages: string[],
 ) {
   const now = Date.now()
-  const gap =
-    instance.lastCheckAt === undefined ? undefined : now - instance.lastCheckAt
+  const last = instance.lastCheckAt
+  const gap = last === undefined ? undefined : now - last
   instance.lastCheckAt = now
+  const languages = {
+    language: normalizeLanguage(language),
+    preferredLanguage: preferredLanguage(acceptedLanguages),
+  }
+  instance.lastCheckLanguages = languages
   try {
     addGameActivity({
       ...instance.game,
-      language: normalizeLanguage(language),
-      preferredLanguage: preferredLanguage(acceptedLanguages),
-      newSessions: gap === undefined ? 1 : 0,
+      ...languages,
+      time: now,
+      newSessions: last === undefined ? 1 : 0,
+      // the first check of this instance within the interval
+      activeSessions:
+        last === undefined || intervalOf(last) !== intervalOf(now) ? 1 : 0,
+      closedSessions: 0,
       checks: 1,
       playSeconds: gap !== undefined && gap <= IDLE_MS ? gap / 1000 : 0,
     })
   } catch (error) {
     // statistics must never break a check
+    console.error('Could not record the play statistics:', error)
+  }
+}
+
+/**
+ * Counts the session of an instance as closed, at the time its Lean process exited.
+ * Instances without any check are not counted, like for `newSessions`.
+ */
+export function recordClose(instance: LeanInstance) {
+  if (instance.lastCheckLanguages === undefined) return
+  try {
+    addGameActivity({
+      ...instance.game,
+      ...instance.lastCheckLanguages,
+      time: instance.exitedAt ?? Date.now(),
+      newSessions: 0,
+      activeSessions: 0,
+      closedSessions: 1,
+      checks: 0,
+      playSeconds: 0,
+    })
+  } catch (error) {
+    // statistics must never break the cleanup
     console.error('Could not record the play statistics:', error)
   }
 }
