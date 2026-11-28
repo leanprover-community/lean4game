@@ -333,7 +333,11 @@ export interface ApiGameActivityStats {
   /** first language of the browser's `Accept-Language`, e.g. `fr`, or `unknown` */
   preferredLanguage: string
   /** players whose first check fell into this interval */
-  sessions: number
+  newSessions: number
+  /** players with at least one check in this interval */
+  activeSessions: number
+  /** players whose session ended in this interval, e.g. closed tab or idle */
+  closedSessions: number
   checks: number
   /** active play time, without breaks */
   playSeconds: number

@@ -37,12 +37,16 @@ export interface DbImportStats {
 }
 
 export interface DbInsertGameActivity {
+  /** time of the check in ms, decides the interval */
+  time: number
   owner: string
   repo: string
   language: string
   /** first language of the browser's `Accept-Language`, e.g. `fr` */
   preferredLanguage: string
-  sessions: number
+  newSessions: number
+  activeSessions: number
+  closedSessions: number
   checks: number
   playSeconds: number
 }
@@ -56,7 +60,9 @@ export interface DbGameActivityRow {
   language: string
   /** first language of the browser's `Accept-Language`, e.g. `fr` */
   preferredLanguage: string
-  sessions: number
+  newSessions: number
+  activeSessions: number
+  closedSessions: number
   checks: number
   playSeconds: number
 }
