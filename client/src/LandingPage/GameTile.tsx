@@ -66,13 +66,10 @@ export function GameTile({
     // The title receives focus and has the same action as the onClick here
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <article
-      inert={disabled}
       onClick={disabled ? undefined : handleClick}
       className={twMerge(
         'flex-col w-full max-w-125.5 justify-between',
-        disabled
-          ? 'pointer-events-none opacity-60 grayscale'
-          : 'cursor-pointer',
+        disabled ? 'cursor-not-allowed opacity-60 grayscale' : 'cursor-pointer',
         'justify-self-center rounded-2xl border border-neutral-400 text-left',
         'text-base leading-normal tracking-normal text-(--text-h) shadow-tile',
         '[&_a]:no-underline',
