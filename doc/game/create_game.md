@@ -298,7 +298,10 @@ CoverImage "images/cover.png"
 - `CaptionShort`: One catchphrase. Appears above the image.
 - `CaptionLong`: 2-4 sentences to describe the game.
 - `Prerequisites`: what players should know before playing, e.g. which games to play first. One translatable Markdown text. (Formerly a list of games like `Prerequisites "NNG" "STG"`, whose strings are now joined with `, `.)
-- `CoverImage`: You can create a folder `images/` and put images there for the game to use. The maximal ratio is ca. 500x200 (W x H) but it might be cropped horizontally on narrow screens.
+- `CoverImage`: You can create a folder `images/` and put images there for the game to use.
+  The ratio should be 5:2 (width to height; e.g. 500x200).
+  On narrow screens, the image will be cropped horizontally,
+  so the design should account for that.
 
 ## 10. Advanced Topics
 

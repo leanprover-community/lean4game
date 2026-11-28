@@ -58,7 +58,13 @@ elab "Languages" t:str* : command => do
   modifyCurGame fun game => pure {game with
     tile := {game.tile with languages := t.map (·.getString) |>.toList}}
 
-/-- The Image of the game (optional). TODO: Not implemented -/
+/--
+The cover image of the game for the landing page.
+
+The ratio of the image should be 5:2 (width:height).
+It is rendered with 500x200 pixels and might be
+cropped horizontally on smaller screens.
+-/
 elab "CoverImage" t:str : command => do
   let file := t.getString
   if not <| ← System.FilePath.pathExists file then
