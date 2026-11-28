@@ -115,7 +115,7 @@ export function addGameActivity(activity: DbInsertGameActivity): void {
     activity.repo.toLowerCase(),
     activity.language,
     activity.preferredLanguage,
-    activity.sessions,
+    activity.newSessions,
     activity.checks,
     Math.round(activity.playSeconds),
   )
@@ -129,7 +129,7 @@ export function getGameActivity(
   return db
     .prepare(
       `SELECT interval, owner, repo, language, preferred_language AS preferredLanguage,
-         new_sessions AS sessions, checks, play_seconds AS playSeconds
+         new_sessions AS newSessions, checks, play_seconds AS playSeconds
        FROM game_activity
        WHERE (? IS NULL OR interval >= ?) AND (? IS NULL OR interval < ?)
        ORDER BY interval, owner, repo, language, preferred_language`,

@@ -88,7 +88,7 @@ export function recordCheck(
       ...instance.game,
       language: normalizeLanguage(language),
       preferredLanguage: preferredLanguage(acceptedLanguages),
-      sessions: gap === undefined ? 1 : 0,
+      newSessions: gap === undefined ? 1 : 0,
       checks: 1,
       playSeconds: gap !== undefined && gap <= IDLE_MS ? gap / 1000 : 0,
     })

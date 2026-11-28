@@ -581,7 +581,7 @@ describe('Statistics', () => {
           'repo',
           'language',
           'preferredLanguage',
-          'sessions',
+          'newSessions',
           'checks',
           'playSeconds',
         )
