@@ -7,7 +7,7 @@ import { twMerge } from 'tailwind-merge'
 import { mobileAtom } from '../state/preferences-atoms'
 import { Announcements } from './Announcements'
 import { GameTile } from './GameTile'
-import { featuredGamesAtom } from './landing-atoms'
+import { featuredGamesAtom, serverOverloadedAtom } from './landing-atoms'
 import { Section } from './Section'
 import { ServerCapacity } from './ServerCapacity'
 
@@ -117,6 +117,7 @@ export function LandingPage() {
 function FeatureGamesList() {
   const { t } = useTranslation()
   const mobile = useAtomValue(mobileAtom)
+  const overloaded = useAtomValue(serverOverloadedAtom)
   const { data: games, isPending, isError } = useAtomValue(featuredGamesAtom)
 
   if (isPending)
@@ -159,7 +160,11 @@ function FeatureGamesList() {
       )}
     >
       {tiles.map(game => (
-        <GameTile key={`${game.owner}/${game.repo}`} {...game} />
+        <GameTile
+          key={`${game.owner}/${game.repo}`}
+          {...game}
+          disabled={overloaded}
+        />
       ))}
     </Section>
   )

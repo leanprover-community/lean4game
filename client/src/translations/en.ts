@@ -248,6 +248,11 @@ export const en = {
       levels: 'Levels',
       languages: 'Languages',
     },
+    overload: {
+      title: '⚠️ High server load',
+      message:
+        'The server is currently at high capacity, so starting new games from this page is temporarily disabled. Please try again in a few minutes.',
+    },
     capacity: {
       title: 'Server capacity',
       description:

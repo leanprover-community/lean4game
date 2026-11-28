@@ -252,6 +252,11 @@ export const de: DeepPartialTranslation<typeof en> = {
       levels: 'Level',
       languages: 'Sprachen',
     },
+    overload: {
+      title: '⚠️ Hohe Server-Auslastung',
+      message:
+        'Der Server ist derzeit stark ausgelastet, daher ist das Starten neuer Spiele über diese Seite vorübergehend deaktiviert. Bitte versuche es in einigen Minuten erneut.',
+    },
     capacity: {
       title: 'Server-Auslastung',
       description:

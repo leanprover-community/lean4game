@@ -31,7 +31,11 @@ export function GameTile({
   repo,
   tile,
   settings,
-}: ApiGameInfo & { tile: NonNullable<ApiGameInfo['tile']> }) {
+  disabled = false,
+}: ApiGameInfo & {
+  tile: NonNullable<ApiGameInfo['tile']>
+  disabled?: boolean
+}) {
   const { t } = useTranslation()
   const game = `${owner}/${repo}`
   const { t: gameT } = useGameTranslation(
@@ -62,9 +66,13 @@ export function GameTile({
     // The title receives focus and has the same action as the onClick here
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <article
-      onClick={handleClick}
+      inert={disabled}
+      onClick={disabled ? undefined : handleClick}
       className={twMerge(
-        'flex-col w-full max-w-125.5 cursor-pointer justify-between',
+        'flex-col w-full max-w-125.5 justify-between',
+        disabled
+          ? 'pointer-events-none opacity-60 grayscale'
+          : 'cursor-pointer',
         'justify-self-center rounded-2xl border border-neutral-400 text-left',
         'text-base leading-normal tracking-normal text-(--text-h) shadow-tile',
         '[&_a]:no-underline',
@@ -72,9 +80,13 @@ export function GameTile({
     >
       <div>
         <div className="mx-2.5 pt-3.75 pb-1.25 text-2xl/normal font-bold">
-          <Link ref={titleLink} className="text-inherit" href={href}>
-            {gameT(tile.title)}
-          </Link>
+          {disabled ? (
+            <span>{gameT(tile.title)}</span>
+          ) : (
+            <Link ref={titleLink} className="text-inherit" href={href}>
+              {gameT(tile.title)}
+            </Link>
+          )}
         </div>
         <div className="mx-2.5 mt-1.25 mb-4 line-clamp-2 h-[2lh]">
           {gameT(tile.short)}
