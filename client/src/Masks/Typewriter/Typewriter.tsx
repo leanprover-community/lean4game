@@ -66,7 +66,9 @@ export function Typewriter() {
   const steps = result?.steps ?? []
   const failed = steps.length > 1 && hasError(steps.at(-1))
   const last = steps.at(-1)
-  const error = instance.error ?? (checkStatus === 409 ? null : check.error)
+  const error =
+    instance.error ??
+    (checkStatus === 404 || checkStatus === 409 ? null : check.error)
 
   return (
     <div className="relative flex-col h-full bg-(--section-bg) text-left">

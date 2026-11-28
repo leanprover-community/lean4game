@@ -152,12 +152,11 @@ app.post('/api/lean/instances/:id/check', async (req, res) => {
   const input: ApiProofCheckInput = req.body
   // TODO: validate input
   const instance = getInstance(req.params.id)
-  if (!instance) {
+  if (!instance || !touchInstance(instance.id)) {
     res.status(404).json({ error: 'Instance not found' })
     return
   }
   recordCheck(instance, input.language, req.acceptsLanguages())
-  touchInstance(instance.id)
   try {
     const result = await checkProof({ ...input, instance })
     res.json(result)

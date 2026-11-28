@@ -14,6 +14,7 @@ import {
   solvesGoal,
 } from '../../state/proof-atoms'
 import { levelInfoAtom } from '../../state/query-atoms'
+import { HttpError } from '../../utils/fetch'
 import { proofLines, stepStarts } from './proof-lines'
 
 /**
@@ -134,7 +135,9 @@ export function Transcript({ text }: { text: string }) {
   if (mobile && completed) {
     entries.push(...paragraphs('conclusion', levelInfo?.conclusion))
   }
-  if (check.error) {
+  const checkStatus =
+    check.error instanceof HttpError ? check.error.status : undefined
+  if (check.error && checkStatus !== 404 && checkStatus !== 409) {
     entries.push({ kind: 'error', content: check.error.message })
   }
   if (entries.length === 0) return null
