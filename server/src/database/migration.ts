@@ -31,6 +31,7 @@ const MIGRATIONS = [
     play_seconds       INTEGER NOT NULL, -- active play time, without breaks
     PRIMARY KEY (interval, owner, repo, language, preferred_language)
   );`,
+  `ALTER TABLE game_activity RENAME COLUMN sessions TO new_sessions;`,
 ]
 
 /**

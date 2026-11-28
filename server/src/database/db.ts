@@ -102,10 +102,11 @@ function currentInterval(): string {
 export function addGameActivity(activity: DbInsertGameActivity): void {
   db.prepare(
     `INSERT INTO game_activity
-       (interval, owner, repo, language, preferred_language, sessions, checks, play_seconds)
+       (interval, owner, repo, language, preferred_language, new_sessions, checks,
+        play_seconds)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (interval, owner, repo, language, preferred_language) DO UPDATE SET
-       sessions = sessions + excluded.sessions,
+       new_sessions = new_sessions + excluded.new_sessions,
        checks = checks + excluded.checks,
        play_seconds = play_seconds + excluded.play_seconds`,
   ).run(
@@ -128,7 +129,7 @@ export function getGameActivity(
   return db
     .prepare(
       `SELECT interval, owner, repo, language, preferred_language AS preferredLanguage,
-         sessions, checks, play_seconds AS playSeconds
+         new_sessions AS sessions, checks, play_seconds AS playSeconds
        FROM game_activity
        WHERE (? IS NULL OR interval >= ?) AND (? IS NULL OR interval < ?)
        ORDER BY interval, owner, repo, language, preferred_language`,
