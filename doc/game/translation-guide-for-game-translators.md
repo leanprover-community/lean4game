@@ -50,20 +50,20 @@ to merge a translation for `de` to `en` and a translation from `en` to `fr` into
 
 ### (Optional:) Pretranslate with AI
 
-We highly recommend first pretranslating with machine translation tools.  
+We highly recommend first pretranslating with machine translation tools.
 The workflow is:
 
 1. If you have a glossary file from the previous step, load it into Poedit as follows:
 
-Click `View` `>` `Show Terminology Tab`. In the tab, click the litte `+` symbol next to search box, and then `Import Glossary From CSV File…`. Select the `csv` file that you created above.
+Click `View` `>` `Show Terminology Tab`. In the tab, click the little `+` symbol next to search box, and then `Import Glossary From CSV File…`. Select the `csv` file that you created above.
 
 2. Pretranslate using machine translation tools (`Translation` `>` `Pretranslate`). Make sure to tick `Use glossary` if you have imported a glossary in the previous step. In our limited experience, pretranslation with GPT works significantly better than with DeepL. See [here](https://github.com/hhu-adam/Robo/blob/main/docs/TranslationGuide.md#2-pretranslate-using-machine-translation) for an example of a prompt.
 
-3. Review and revise the pretranslateds strings. Again, pay attention to [formatting](#string-format).
+3. Review and revise the pretranslated strings. Again, pay attention to [formatting](#string-format).
 
 ### String format
 
-In the strings in `Game.pot`, codeblocks (starting with one or many backticks (\`)) and latex blocks (starting with one or two `$`) have been replaced by placeholders `§n`. You can see the contents of these placeholders in the comments. You can, but you do not have to use these placeholders in your translation. Placeholders help to (a) aviod typos created by manually copying over codeblocks or latex blocks, and (b) to improve interaction with automated translation tooling (see above).
+In the strings in `Game.pot`, codeblocks (starting with one or many backticks (\`)) and latex blocks (starting with one or two `$`) have been replaced by placeholders `§n`. You can see the contents of these placeholders in the comments. You can, but you do not have to use these placeholders in your translation. Placeholders help to (a) avoid typos created by manually copying over codeblocks or latex blocks, and (b) to improve interaction with automated translation tooling (see above).
 
 ## 4. Ask someone to review your translation
 
