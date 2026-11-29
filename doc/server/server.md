@@ -34,7 +34,7 @@ in `ecosystem.config.cjs`.
 
 The config file `server/config.json` (see `CONFIG_PATH`) contains instance specific configuration. Changes apply without a restart.
 
-Some of the config is served to the client over the API (`/api/config`): `announcements`, `contact`, `impressum`, and `privacy`.
+Some of the config is served to the client over the API (`/api/config`): `announcements`, `contact`, `impressum`, `privacy`, and `estimatedCapacity`.
 Fields marked as _localised_ are either one string for all
 languages or an object like `{ "en": "Germany", "de": "Deutschland" }`, where missing languages fall back to `en`.
 
@@ -46,6 +46,7 @@ languages or an object like `{ "en": "Germany", "de": "Deutschland" }`, where mi
 | `contact`           | object                                       | contact information shown in the impressum and the privacy policy, see below                          | –       |
 | `impressum`         | object                                       | further content of the impressum, see below                                                           | –       |
 | `privacy`           | object                                       | further content of the privacy policy, see below                                                      | –       |
+| `estimatedCapacity` | number                                       | estimated number of simultaneous games, shown on the landing page (hidden if unset)                   | –       |
 
 Subfields:
 

@@ -282,6 +282,8 @@ export interface ApiClientConfig {
     /** Country where the server is located */
     serverLocation?: ApiLocalised
   }
+  /** estimated max. number of players */
+  estimatedCapacity?: number
 }
 
 /** The status of the import of a game */

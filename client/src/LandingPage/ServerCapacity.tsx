@@ -1,6 +1,7 @@
 import { useAtomValue } from 'jotai'
 import { Trans, useTranslation } from 'react-i18next'
 
+import { configAtom } from '../state/config'
 import { activePlayersAtom, serverLoadAtom } from './landing-atoms'
 import { Section } from './Section'
 
@@ -11,10 +12,14 @@ export function ServerCapacity() {
   const { t } = useTranslation()
   const { data: load } = useAtomValue(serverLoadAtom)
   const { data: players } = useAtomValue(activePlayersAtom)
+  const { data: config } = useAtomValue(configAtom)
+  const capacity = config?.estimatedCapacity
   if (!load) return null
   return (
     <Section title={t('landing.capacity.title')}>
-      <p>{t('landing.capacity.description')}</p>
+      {capacity !== undefined && (
+        <p>{t('landing.capacity.description', { count: capacity })}</p>
+      )}
       <p>
         {players !== undefined && (
           <>

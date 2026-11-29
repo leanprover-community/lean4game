@@ -28,5 +28,6 @@
   },
   "privacy": {
     "serverLocation": ""
-  }
+  },
+  "estimatedCapacity": 200
 }

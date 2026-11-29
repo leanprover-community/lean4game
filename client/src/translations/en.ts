@@ -257,7 +257,7 @@ export const en = {
     capacity: {
       title: 'Server capacity',
       description:
-        'As this server runs Lean on our university machines, it has a limited capacity. We estimate that our setup will support around 200 simultaneous games.',
+        'As this server runs Lean on our university machines, it has a limited capacity. We estimate that our setup will support around {{count}} simultaneous games.',
       players: 'Active players: <strong>{{count}}</strong>',
       memory: 'RAM: <strong>{{value}} %</strong> used.',
       cpu: 'CPU: <strong>{{value}} %</strong> used.',
