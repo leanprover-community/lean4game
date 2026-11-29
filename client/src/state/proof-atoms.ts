@@ -89,7 +89,18 @@ export const leanInstanceAtom = atomWithQuery<{ id: string }>(get => {
     enabled: requested,
     staleTime: Infinity,
     gcTime: Infinity,
-    retry: retryUnlessClientError,
+    retry: (failureCount, error) =>
+      !(error instanceof HttpError && error.status === 503) &&
+      retryUnlessClientError(failureCount, error),
+  }
+})
+
+/** Retries a failed Lean start when navigating to a world or level */
+export const retryLeanOnEnterEffect = atomEffect(get => {
+  const { page } = get(routeAtom)
+  if (page === 'world' || page === 'worldConclusion' || page === 'level') {
+    const instance = get.peek(leanInstanceAtom)
+    if (instance.isError) void instance.refetch()
   }
 })
 

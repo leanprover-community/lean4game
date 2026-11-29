@@ -44,6 +44,8 @@ import { sendJsonFile } from './utils/response.js'
 const PORT = Number(process.env.PORT) || 8000
 /** e.g. `127.0.0.1` to only accept connections from a reverse proxy on the same machine */
 const HOST = process.env.HOST
+/** Refuse starting new Lean instances once memory usage reaches this share */
+const MAX_MEMORY_USAGE = Number(process.env.MAX_MEMORY_USAGE ?? 0.9)
 const app = express()
 app.use(express.json())
 
@@ -52,6 +54,10 @@ app.post('/api/lean/start/:owner/:game', (req, res) => {
   const owner = req.params.owner
   const gamePath = requireGame(owner, game, res)
   if (!gamePath) return
+  if (getServerLoad().memory >= MAX_MEMORY_USAGE) {
+    res.status(503).json({ error: 'Server is currently overloaded' })
+    return
+  }
   try {
     const instance = startInstance(
       gamePath,
