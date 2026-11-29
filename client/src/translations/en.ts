@@ -251,7 +251,8 @@ export const en = {
     overload: {
       title: '⚠️ High server load',
       message:
-        'The server is currently at high capacity, so starting new games from this page is temporarily disabled. Please try again in a few minutes.',
+        'The server is currently at high capacity, so starting new games is temporarily disabled. Please try again in a few minutes.',
+      retry: 'Try again',
     },
     capacity: {
       title: 'Server capacity',
