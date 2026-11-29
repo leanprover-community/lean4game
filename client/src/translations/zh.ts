@@ -210,7 +210,7 @@ export const zh: DeepPartialTranslation<typeof en> = {
     capacity: {
       title: '服务器容量',
       description:
-        '由于此服务器在我们大学的机器上运行 Lean，其容量有限。我们估计当前配置可以高性能支持约 50 个同时进行的游戏，以较慢的速度最多支持 180 个。',
+        '由于此服务器在我们大学的机器上运行 Lean，其容量有限。我们估计当前配置可以支持约 200 个同时进行的游戏。',
       players: '活跃玩家：<strong>{{count}}</strong>',
       memory: 'RAM：已使用 <strong>{{value}} %</strong>。',
       cpu: 'CPU：已使用 <strong>{{value}} %</strong>。',
