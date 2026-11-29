@@ -46,7 +46,7 @@ languages or an object like `{ "en": "Germany", "de": "Deutschland" }`, where mi
 | `contact`           | object                                       | contact information shown in the impressum and the privacy policy, see below                          | –       |
 | `impressum`         | object                                       | further content of the impressum, see below                                                           | –       |
 | `privacy`           | object                                       | further content of the privacy policy, see below                                                      | –       |
-| `estimatedCapacity` | number                                       | estimated number of simultaneous games, shown on the landing page (hidden if unset)                   | –       |
+| `estimatedCapacity` | number                                       | estimated maximal number of players                                                                   | –       |
 
 Subfields:
 
