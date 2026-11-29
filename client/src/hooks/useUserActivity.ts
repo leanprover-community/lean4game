@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-const ACTIVITY_EVENTS = ['pointerdown', 'touchstart', 'keydown'] as const
+const ACTIVITY_EVENTS = ['pointerdown', 'touchstart', 'keydown', 'wheel'] as const
 
 const LISTENER_OPTIONS: AddEventListenerOptions = {
   capture: true,
