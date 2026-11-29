@@ -89,8 +89,10 @@ export function useInsertion(
     /** moves the slots along with the edit */
     onChange: (value: string) =>
       update(editText(state, value, ref.current?.selectionEnd)),
-    onSelectionChange: (newSelection: [number, number]) =>
-      setStored({ ...state, selection: newSelection }),
+    onSelectionChange: ([start, end]: [number, number]) => {
+      if (state.selection[0] === start && state.selection[1] === end) return
+      setStored({ ...state, selection: [start, end] })
+    },
     /** takes the insertions from now on */
     onFocus: () => {
       target.focusedAt = nextFocusTime()
