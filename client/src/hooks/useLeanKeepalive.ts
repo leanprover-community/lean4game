@@ -1,7 +1,7 @@
-import { useAtomValue } from 'jotai'
+import { useAtomValue, useSetAtom } from 'jotai'
 import { useEffect, useRef } from 'react'
 
-import { leanInstanceAtom } from '../state/proof-atoms'
+import { leanInstanceAtom, restartLeanInstanceAtom } from '../state/proof-atoms'
 import { useUserActivity } from './useUserActivity'
 
 /** Time between keepalives of the Lean instance, the server stops it after 5 idle minutes */
@@ -16,7 +16,8 @@ const INACTIVITY_MS = 25 * 60_000
  * and starts a fresh instance if the old one was already stopped.
  */
 export function useLeanKeepalive() {
-  const { data, refetch } = useAtomValue(leanInstanceAtom)
+  const { data } = useAtomValue(leanInstanceAtom)
+  const restartInstance = useSetAtom(restartLeanInstanceAtom)
   const active = useUserActivity(INACTIVITY_MS)
   const wasInactive = useRef(false)
   const id = data?.id
@@ -32,7 +33,7 @@ export function useLeanKeepalive() {
     const keepalive = () => {
       void fetch(`/api/lean/instances/${id}/keepalive`, { method: 'POST' })
         .then(res => {
-          if (!cancelled && res.status === 404) void refetch()
+          if (!cancelled && res.status === 404) restartInstance(id)
         })
         .catch(() => {})
     }
@@ -47,5 +48,5 @@ export function useLeanKeepalive() {
       cancelled = true
       clearInterval(interval)
     }
-  }, [active, id, refetch])
+  }, [active, id, restartInstance])
 }

@@ -72,7 +72,7 @@ export const requestLeanEffect = atomEffect((get, set) => {
 /**
  * The Lean instance of the current game on the server. It is started once per game, by
  * `requestLeanEffect`, and kept alive by `useLeanKeepalive` on all pages of the game;
- * refetch the query to start a new one.
+ * use `restartLeanInstanceAtom` to start a new one.
  */
 export const leanInstanceAtom = atomWithQuery<{ id: string }>(get => {
   const gameId = get(gameIdAtom)
@@ -92,6 +92,16 @@ export const leanInstanceAtom = atomWithQuery<{ id: string }>(get => {
     retry: retryUnlessClientError,
   }
 })
+
+/** Restarts the Lean instance if it's still the old one, without starting two at once */
+export const restartLeanInstanceAtom = atom(
+  null,
+  (get, _set, staleId: string) => {
+    const { data, refetch } = get(leanInstanceAtom)
+    if (data?.id !== staleId) return
+    void refetch({ cancelRefetch: false })
+  },
+)
 
 /**
  * The part of the inventory which can change the result of a check in this level. Other
@@ -270,6 +280,8 @@ const checkStatusAtom = atom(get => {
 })
 
 /** Starts a new Lean instance if it is gone, e.g. stopped after being idle */
-export const restartInstanceEffect = atomEffect(get => {
-  if (get(checkStatusAtom) === 404) void get.peek(leanInstanceAtom).refetch()
+export const restartInstanceEffect = atomEffect((get, set) => {
+  if (get(checkStatusAtom) !== 404) return
+  const staleId = get.peek(leanInstanceAtom).data?.id
+  if (staleId) set(restartLeanInstanceAtom, staleId)
 })
