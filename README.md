@@ -51,6 +51,11 @@ Contributions to `lean4game` are always welcome!
 
 - [Development Instructions](./doc/development.md)
 
+### LLM / AI / code generation
+
+Note that with the existence of these tools, it's often more useful to get a short and clear description of a problem rather than an AI-generated PR. It's
+often almost cheaper to recreate such a PR rather than to review them, but the problem description and understanding of the issue is what's really valuable.
+
 ### Translation
 
 We welcome translations of the game interface and of the various games hosted on the [Lean Game Server](https://adam.math.hhu.de) into different languages!
