@@ -14,6 +14,9 @@ module.exports = {
       cwd: path.join(__dirname, 'server'),
       env: {
         NODE_ENV: 'production',
+        // specified explicitely, so it cannot happen that this is taken
+        // from the environment by accident.
+        NO_BWRAP: 'false',
         PORT: 8000,
         // only reachable through nginx, see `deploy/nginx/leangame.conf`
         HOST: '127.0.0.1',
