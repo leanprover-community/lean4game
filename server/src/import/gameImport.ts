@@ -9,7 +9,8 @@ import type { ReadableStream as NodeReadableStream } from 'node:stream/web'
 import { addImport } from '../database/db.js'
 import { gameDataFilePath } from '../gameData.js'
 import { stopGameInstances } from '../lean/leanInstances.js'
-import { spawnGame } from '../lean/sandbox.js'
+import { spawnGame, TOOLCHAIN_REGEX } from '../lean/sandbox.js'
+import { childEnv } from '../utils/childEnv.js'
 import { GAMES_DIR, importedGamePath } from './imported.js'
 import { type ImportRateLimitHit, takeImportSlot } from './rateLimit.js'
 
@@ -36,8 +37,6 @@ const IMPORT_TMP_DIR = path.join(GAMES_DIR, '.import')
 
 /** GitHub user and repository names */
 const NAME_REGEX = /^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/
-/** e.g. `leanprover/lean4:v4.34.0` */
-const TOOLCHAIN_REGEX = /^[A-Za-z0-9_.\-/:+]+$/
 
 export interface ImportStatus {
   state: 'running' | 'done' | 'failed'
@@ -280,7 +279,9 @@ async function unpackArtifact(
 
 async function unzip(zipPath: string, dest: string) {
   // `unzip -Zt` prints e.g. "12 files, 34567 bytes uncompressed, ..."
-  const { output } = await run(spawn('unzip', ['-Zt', zipPath]))
+  const { output } = await run(
+    spawn('unzip', ['-Zt', zipPath], { env: childEnv() }),
+  )
   const match = /(\d+) bytes uncompressed/.exec(output)
   if (!match) throw new Error(`${path.basename(zipPath)} is not a valid zip`)
   if (Number(match[1]) > MAX_UNPACKED_BYTES) {
@@ -289,7 +290,9 @@ async function unzip(zipPath: string, dest: string) {
     )
   }
   // `unzip` skips entries with `..` or absolute paths
-  const { code } = await run(spawn('unzip', ['-q', '-o', zipPath, '-d', dest]))
+  const { code } = await run(
+    spawn('unzip', ['-q', '-o', zipPath, '-d', dest], { env: childEnv() }),
+  )
   if (code !== 0) throw new Error(`Could not unpack ${path.basename(zipPath)}`)
 }
 
@@ -324,7 +327,9 @@ async function installToolchain(
   }
   log(`Installing toolchain ${toolchain}...`)
   const { code, output } = await run(
-    spawn('elan', ['toolchain', 'install', toolchain]),
+    spawn('elan', ['toolchain', 'install', toolchain], {
+      env: childEnv(),
+    }),
   )
   // before version 4.2.4, elan fails if the toolchain is already installed
   if (code !== 0 && !output.includes('is already installed')) {

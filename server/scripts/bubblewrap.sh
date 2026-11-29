@@ -5,10 +5,10 @@ set -euo pipefail
 # Limit CPU time per process to 1h
 ulimit -t 3600
 # NB: The RSS limit (ulimit -m) is not supported by modern linux!
-# Usage: bubblewrap.sh GAME_DIR [BWRAP_OPTIONS...] -- COMMAND...
+# Usage: bubblewrap.sh GAME_DIR TOOLCHAIN_DIR [BWRAP_OPTIONS...] -- COMMAND...
 GAME_DIR="$(realpath "$1")"
-shift # remove $1 from the arguments
-LEAN_ROOT="$(cd "$GAME_DIR" && lean --print-prefix)"
+LEAN_ROOT="$(realpath "$2")"
+shift 2 # remove $1 and $2 from the arguments
 
 BWRAP_OPTS=()
 while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do
