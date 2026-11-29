@@ -9,6 +9,8 @@ export interface LspClient {
   request<R>(method: string, params: unknown): Promise<R>
   notify(method: string, params: unknown): Promise<void>
   onNotification(method: string, handler: (params: any) => void): void
+  /** Rejects all pending requests. Closing the stream alone leaves them pending forever */
+  dispose(): void
 }
 
 /** Wraps a `lake serve` child process's stdio in a minimal LSP client. */
@@ -27,5 +29,6 @@ export function createLspClient(
     onNotification: (method, handler) => {
       connection.onNotification(method, handler)
     },
+    dispose: () => connection.dispose(),
   }
 }

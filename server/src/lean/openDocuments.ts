@@ -20,6 +20,13 @@ export class CheckTimeoutError extends Error {
   }
 }
 
+/** The Lean server of the instance has exited, e.g. it crashed or was stopped. */
+export class LeanExitedError extends Error {
+  constructor() {
+    super('Lean server exited')
+  }
+}
+
 const CHECK_TIMEOUT_MS = Number(process.env.LEAN_CHECK_TIMEOUT_MS) || 120_000
 
 interface QueuedCheck {
@@ -31,7 +38,11 @@ interface QueuedCheck {
 
 interface CheckSlot {
   running: boolean
+  /** the running check */
+  current?: QueuedCheck
   queued?: QueuedCheck
+  /** the instance has exited, see `forgetInstanceDocs` */
+  closed?: boolean
 }
 
 const slots = new Map<string, CheckSlot>()
@@ -45,14 +56,16 @@ const slots = new Map<string, CheckSlot>()
  * Lean server is still working on the old one.
  */
 export function scheduleCheck<T>(
-  instanceId: string,
+  instance: LeanInstance,
   task: () => Promise<T>,
   onTimeout: () => void,
 ): Promise<T> {
-  let slot = slots.get(instanceId)
+  // a slot created now would never be freed, see `forgetInstanceDocs`
+  if (instance.status === 'exited') return Promise.reject(new LeanExitedError())
+  let slot = slots.get(instance.id)
   if (!slot) {
     slot = { running: false }
-    slots.set(instanceId, slot)
+    slots.set(instance.id, slot)
   }
   return new Promise<T>((resolve, reject) => {
     const check = { task, onTimeout, resolve, reject }
@@ -72,6 +85,7 @@ export function isCheckRunning(instanceId: string): boolean {
 
 function runCheck(slot: CheckSlot, check: QueuedCheck): void {
   slot.running = true
+  slot.current = check
   let timer: NodeJS.Timeout | undefined
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
@@ -83,6 +97,8 @@ function runCheck(slot: CheckSlot, check: QueuedCheck): void {
     .then(check.resolve, check.reject)
     .finally(() => {
       clearTimeout(timer)
+      if (slot.closed) return
+      slot.current = undefined
       const next = slot.queued
       slot.queued = undefined
       if (next) runCheck(slot, next)
@@ -104,11 +120,22 @@ const MAX_OPEN_DOCS = Math.max(1, Number(process.env.LEAN_MAX_OPEN_DOCS) || 2)
  */
 const openDocs = new Map<string, Map<string, OpenDoc>>()
 
-/** Forgets the open documents of an instance whose process has exited */
+/**
+ * Forgets the open documents of an instance whose process has exited, and rejects its
+ * running and queued check with `LeanExitedError`, instead of letting the player wait for
+ * the timeout.
+ */
 export function forgetInstanceDocs(instanceId: string): void {
   openDocs.delete(instanceId)
-  slots.get(instanceId)?.queued?.reject(new Error('Lean server exited'))
-  slots.delete(instanceId)
+  const slot = slots.get(instanceId)
+  if (slot) {
+    slot.closed = true
+    slot.current?.reject(new LeanExitedError())
+    slot.queued?.reject(new LeanExitedError())
+    slot.current = undefined
+    slot.queued = undefined
+    slots.delete(instanceId)
+  }
 }
 
 /**
@@ -137,6 +164,8 @@ export async function syncDoc(
   uri: string,
   text: string,
 ): Promise<OpenDoc> {
+  // an entry created now would never be freed, see `forgetInstanceDocs`
+  if (instance.status === 'exited') throw new LeanExitedError()
   let docs = openDocs.get(instance.id)
   if (!docs) {
     docs = new Map()
@@ -169,6 +198,7 @@ export async function openDocIfClosed(
   uri: string,
   text: string,
 ): Promise<void> {
+  if (instance.status === 'exited') throw new LeanExitedError()
   let docs = openDocs.get(instance.id)
   if (!docs) {
     docs = new Map()

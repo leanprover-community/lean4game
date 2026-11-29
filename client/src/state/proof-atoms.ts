@@ -1,6 +1,6 @@
 import { atom } from 'jotai'
 import { atomEffect } from 'jotai-effect'
-import { atomWithQuery } from 'jotai-tanstack-query'
+import { atomWithQuery, queryClientAtom } from 'jotai-tanstack-query'
 
 import type {
   ApiLeanInstance,
@@ -49,24 +49,65 @@ export const proofAtom = atom(
  */
 const startedInstances = new Set<string>()
 
-// stop Lean instance when the page is closed
+/** Stops the instance with a request which outlives the page */
+function stopOnLeave(id: string) {
+  const url = `/api/lean/instances/${id}/stop`
+  // `sendBeacon` returns `false` if the browser refuses to queue the request
+  if (navigator.sendBeacon(url)) return
+  void fetch(url, { method: 'POST', keepalive: true }).catch(() => {})
+}
+
+/*
+Stop the Lean instances when the page is left: closing the tab or the window, reloading,
+or navigating to another site. `pagehide` is the event which fires reliably in all these
+cases, unlike `beforeunload` and `unload`, and also when the page goes into the
+back/forward cache, see `useLeanKeepalive` for its restoration.
+
+Mobile browsers may discard a background tab without any event. Its instance gets no
+more keepalives once the tab is hidden, so the server stops it after its idle time.
+*/
 window.addEventListener('pagehide', () => {
-  for (const id of startedInstances) {
-    navigator.sendBeacon(`/api/lean/instances/${id}/stop`)
-  }
+  for (const id of startedInstances) stopOnLeave(id)
   startedInstances.clear()
 })
+
+/** Stops an instance which is no longer needed while the page stays open */
+function stopInstance(id: string) {
+  startedInstances.delete(id)
+  void fetch(`/api/lean/instances/${id}/stop`, { method: 'POST' }).catch(
+    () => {},
+  )
+}
 
 /** The game whose Lean instance is needed, see `requestLeanEffect` */
 const leanGameAtom = atom<string | undefined>(undefined)
 
 /**
+ * The same as `leanGameAtom`, for a start of an instance which only finishes after the
+ * player switched to another game
+ */
+let currentLeanGame: string | undefined
+
+/**
  * Starts the Lean instance of the current game. Used on the pages of a world and a level,
  * not on the game's start page, see `leanInstanceAtom`.
+ *
+ * Switching to another game stops the instance of the previous one, and forgets it, so
+ * coming back starts a new instance.
  */
 export const requestLeanEffect = atomEffect((get, set) => {
   const gameId = get(gameIdAtom)
-  if (gameId !== undefined) set(leanGameAtom, gameId)
+  if (gameId === undefined) return
+  const previous = get.peek(leanGameAtom)
+  if (previous !== undefined && previous !== gameId) {
+    const queryClient = get.peek(queryClientAtom)
+    const queryKey = ['leanInstance', previous]
+    const id = queryClient.getQueryData<{ id: string }>(queryKey)?.id
+    if (id) stopInstance(id)
+    queryClient.removeQueries({ queryKey, exact: true })
+  }
+  currentLeanGame = gameId
+  set(leanGameAtom, gameId)
 })
 
 /**
@@ -83,7 +124,9 @@ export const leanInstanceAtom = atomWithQuery<{ id: string }>(get => {
       const instance = await postJson<{ id: string }>(
         `/api/lean/start/${gameId!.replace(/^g\//, '')}`,
       )
-      startedInstances.add(instance.id)
+      // the player switched to another game while this one was starting
+      if (currentLeanGame !== gameId) stopInstance(instance.id)
+      else startedInstances.add(instance.id)
       return instance
     },
     enabled: requested,
