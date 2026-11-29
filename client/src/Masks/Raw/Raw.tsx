@@ -1,10 +1,11 @@
 import { faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtom, useAtomValue } from 'jotai'
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
+import { CodeArea, HighlightedCode } from '../../components/code/CodeArea'
 import { Toast } from '../../components/Toast'
 import { WorldImage } from '../../components/WorldImage'
 import { GoalTabs } from '../../GoalView/GoalTabs'
@@ -20,10 +21,10 @@ import {
   proofCheckHeldAtom,
 } from '../../state/proof-atoms'
 import { levelInfoAtom } from '../../state/query-atoms'
-import { lineAt } from '../../utils/textarea'
+import { insertText, lineAt, newLineAt } from '../../utils/textarea'
 import { useLeanPhaseText } from '../LeanProgress'
 import { AbbreviationBar } from '../Typewriter/CommandInput'
-import { stepAtLine } from './proof-lines'
+import { lineMarks, stepAtLine } from './proof-lines'
 import { rawToastAtom } from './raw-insert-atoms'
 import { Transcript } from './Transcript'
 import { useHeldProofCheck } from './useHeldProofCheck'
@@ -71,6 +72,9 @@ export function Raw() {
   }
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const abbreviations = useAbbreviations(textareaRef, text, onChange)
+  // the line of the caret, and the line whose goals are shown: the one above at the
+  // start of a line, as the goals are those after a line's step
+  const [caretLine, setCaretLine] = useState(-1)
   const [cursorLine, setCursorLine] = useState(-1)
   const updateCursorLine = () => {
     const textarea = textareaRef.current
@@ -78,8 +82,19 @@ export function Raw() {
     const { value, selectionStart: cursor } = textarea
     const lineStart = value.lastIndexOf('\n', cursor - 1) + 1
     const atLineStart = value.slice(lineStart, cursor).trim() === ''
-    setCursorLine(lineAt(value, cursor) - (atLineStart ? 1 : 0))
+    const line = lineAt(value, cursor)
+    setCaretLine(line)
+    setCursorLine(line - (atLineStart ? 1 : 0))
   }
+
+  // the errors, warnings and solved goals in the gutter; they belong to the checked
+  // proof, so they are dimmed until the text is checked again
+  const steps = check.data?.steps
+  const marks = useMemo(
+    () => (steps ? lineMarks(steps, text) : undefined),
+    [steps, text],
+  )
+  const stale = held || check.isPlaceholderData
 
   // focus input when page loaded
   useFocusOnLevelOpen(textareaRef, true)
@@ -93,18 +108,20 @@ export function Raw() {
           'leading-normal text-(--text-h)',
         )}
       >
-        <pre className="m-0 shrink-0 px-2 pb-1 wrap-break-word whitespace-pre-wrap [font:inherit]">
-          {levelInfo?.descrFormat ?? ''}
-        </pre>
+        <HighlightedCode
+          code={levelInfo?.descrFormat ?? ''}
+          className="shrink-0 px-2 pb-1.5 text-(--text-h)"
+        />
         <div className="relative flex-col min-h-0 flex-1">
-          <div className="relative flex-col max-h-1/2 min-h-0 bg-(--bg) pl-[2ch]">
-            <textarea
+          <div className="relative flex-col max-h-1/2 min-h-0">
+            <CodeArea
               ref={textareaRef}
-              className={twMerge(
-                'block min-h-[calc(3lh+1rem)] w-full resize-none rounded-sm',
-                'border-0 bg-(--code-bg) p-2 [font:inherit] text-inherit',
-                'field-sizing-content focus:ring-1 focus:ring-primary focus:outline-none',
-              )}
+              gutter
+              marks={marks}
+              currentLine={caretLine}
+              stale={stale}
+              rows={3}
+              className="rounded-sm border border-(--border) shadow-sm"
               aria-label={t('masks.proof')}
               value={text}
               onChange={() => {
@@ -120,6 +137,24 @@ export function Raw() {
               // check what was typed right away when leaving the text field
               onBlur={release}
               onKeyDown={ev => {
+                // a new line keeps the indentation, see `newLineAt`
+                if (
+                  ev.key === 'Enter' &&
+                  !ev.shiftKey &&
+                  !ev.ctrlKey &&
+                  !ev.metaKey &&
+                  !ev.altKey &&
+                  !ev.nativeEvent.isComposing
+                ) {
+                  ev.preventDefault()
+                  const textarea = ev.currentTarget
+                  insertText(
+                    textarea,
+                    newLineAt(textarea.value, textarea.selectionStart),
+                  )
+                  abbreviations.input()
+                  updateCursorLine()
+                }
                 // otherwise Tab moves the focus as usual
                 if (ev.key === 'Tab' && abbreviations.tracking) {
                   ev.preventDefault()
@@ -142,7 +177,7 @@ export function Raw() {
             <AbbreviationBar
               abbreviations={abbreviations}
               below
-              className="left-[2ch] mt-px"
+              className="mt-px"
             />
           </div>
           <Transcript text={text} />
