@@ -11,9 +11,9 @@ const KEEPALIVE_MS = 60_000
 const INACTIVITY_MS = 25 * 60_000
 
 /**
- * Keeps the Lean instance alive while the player is active.
- * Stops pinging when idle, then checks right away once they come back
- * and starts a fresh instance if the old one was already stopped.
+ * Keeps the Lean instance alive while the tab is visible and the player is active.
+ * Stops pinging when the tab is hidden or the player is idle, then checks right away once
+ * they come back and starts a fresh instance if the old one was already stopped.
  */
 export function useLeanKeepalive() {
   const { data } = useAtomValue(leanInstanceAtom)
@@ -30,6 +30,8 @@ export function useLeanKeepalive() {
     }
 
     let cancelled = false
+    let interval: ReturnType<typeof setInterval> | undefined
+
     const keepalive = () => {
       void fetch(`/api/lean/instances/${id}/keepalive`, { method: 'POST' })
         .then(res => {
@@ -38,15 +40,41 @@ export function useLeanKeepalive() {
         .catch(() => {})
     }
 
-    if (wasInactive.current) {
-      wasInactive.current = false
-      keepalive()
+    const stop = () => {
+      clearInterval(interval)
+      interval = undefined
     }
 
-    const interval = setInterval(keepalive, KEEPALIVE_MS)
+    const start = () => {
+      stop()
+      interval = setInterval(keepalive, KEEPALIVE_MS)
+    }
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return stop()
+      // the tab may have been hidden for a while, so check right away
+      keepalive()
+      start()
+    }
+
+    // the instance was stopped on `pagehide`, see `proof-atoms.ts`, so a page restored
+    // from the back/forward cache needs a new one
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) restartInstance(id)
+    }
+
+    if (document.visibilityState === 'visible') {
+      if (wasInactive.current) keepalive()
+      start()
+    }
+    wasInactive.current = false
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    window.addEventListener('pageshow', onPageShow)
     return () => {
       cancelled = true
-      clearInterval(interval)
+      stop()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.removeEventListener('pageshow', onPageShow)
     }
   }, [active, id, restartInstance])
 }

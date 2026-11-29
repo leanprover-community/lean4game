@@ -33,6 +33,7 @@ import {
 import {
   CheckSupersededError,
   CheckTimeoutError,
+  LeanExitedError,
 } from './lean/openDocuments.js'
 import { checkProof, preloadLevel } from './lean/proofCheck.js'
 import { getServerLoad } from './serverLoad.js'
@@ -149,6 +150,8 @@ app.post('/api/lean/instances/:id/preload', (req, res) => {
   }
   // in the background: Lean loads the imports while the player reads, e.g. an introduction
   preloadLevel(instance, input.world, input.level).catch((error: unknown) => {
+    // the instance exited meanwhile, the next check restarts it
+    if (error instanceof LeanExitedError) return
     console.error(`[lean:${instance.id}] preload failed:`, error)
   })
   res.status(202).end()
@@ -169,6 +172,11 @@ app.post('/api/lean/instances/:id/check', async (req, res) => {
   } catch (error) {
     if (error instanceof CheckSupersededError) {
       res.status(409).json({ error: error.message })
+      return
+    }
+    // the client starts a new instance on a 404
+    if (error instanceof LeanExitedError) {
+      res.status(404).json({ error: 'Instance not found' })
       return
     }
     if (error instanceof CheckTimeoutError) {

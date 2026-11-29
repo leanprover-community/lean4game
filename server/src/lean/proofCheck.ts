@@ -35,7 +35,7 @@ interface CheckDoc {
 export function checkProof(input: ProofCheck): Promise<ApiProofCheckResult> {
   const current: CheckDoc = {}
   return scheduleCheck(
-    input.instance.id,
+    input.instance,
     () => checkProofAux(input, current),
     () => {
       current.timedOut = true

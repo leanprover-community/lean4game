@@ -32,6 +32,8 @@ export interface LeanInstance {
   lastActivityAt: number
   /** time in ms when the process exited */
   exitedAt?: number
+  /** time in ms when the instance was asked to stop, see `terminate` */
+  stoppingSince?: number
   /** time of the last check in ms, for the play statistics */
   lastCheckAt?: number
   /** the languages of the last check, a closed session is counted under them */
@@ -45,6 +47,8 @@ const instances = new Map<string, LeanInstance>()
 /** Instances without a check or keepalive for this long are stopped */
 const IDLE_MS = (Number(process.env.LEAN_IDLE_MINUTES) || 5) * 60_000
 const CLEANUP_INTERVAL_MS = 30_000
+/** Time a process gets to exit after `SIGTERM`, before it is killed with `SIGKILL` */
+const KILL_TIMEOUT_MS = 10_000
 
 export function startInstance(
   gamePath: string,
@@ -119,20 +123,21 @@ export function startInstance(
 
   /** `exit` and `error` can both fire, the session is closed only once */
   const markExited = () => {
+    instance.status = 'exited'
     if (instance.exitedAt !== undefined) return
     instance.exitedAt = Date.now()
     recordClose(instance)
+    // rejects the running check, and then the pending LSP requests
+    forgetInstanceDocs(instance.id)
+    client.dispose()
   }
 
   child.once('exit', code => {
-    instance.status = 'exited'
     instance.exitCode = code
     markExited()
-    forgetInstanceDocs(instance.id)
   })
 
   child.once('error', err => {
-    instance.status = 'exited'
     markExited()
     console.error(`[lean:${instance.id}] failed to start:`, err)
   })
@@ -170,21 +175,46 @@ export function countActiveInstances(): number {
   return count
 }
 
-/** Marks the instance as active, returns `false` if it doesn't exist or has exited */
+/** Marks the instance as active, returns `false` if it doesn't exist, has exited or is stopping */
 export function touchInstance(id: string): boolean {
   const instance = instances.get(id)
-  if (!instance || instance.status === 'exited') return false
+  if (
+    !instance ||
+    instance.status === 'exited' ||
+    instance.stoppingSince !== undefined
+  )
+    return false
   instance.lastActivityAt = Date.now()
   return true
+}
+
+/**
+ * Asks the process to stop with `SIGTERM`, and kills it with `SIGKILL` if it hasn't exited
+ * after `KILL_TIMEOUT_MS`. Repeated calls while it is stopping do nothing.
+ *
+ * Killing `bwrap` is enough to stop everything inside the sandbox, as it runs in its own
+ * pid namespace (`--unshare-pid`) with `--die-with-parent`.
+ */
+function terminate(instance: LeanInstance) {
+  if (instance.status === 'exited' || instance.stoppingSince !== undefined)
+    return
+  instance.stoppingSince = Date.now()
+  instance.process.kill('SIGTERM')
+  const timeout = setTimeout(() => {
+    if (instance.status === 'exited') return
+    console.warn(
+      `[lean:${instance.id}] did not exit within ${KILL_TIMEOUT_MS / 1000}s of SIGTERM, sending SIGKILL`,
+    )
+    instance.process.kill('SIGKILL')
+  }, KILL_TIMEOUT_MS)
+  timeout.unref()
+  instance.process.once('exit', () => clearTimeout(timeout))
 }
 
 export function stopInstance(id: string): boolean {
   const instance = instances.get(id)
   if (!instance) return false
-
-  if (instance.status !== 'exited') {
-    instance.process.kill('SIGTERM')
-  }
+  terminate(instance)
   return true
 }
 
@@ -193,7 +223,7 @@ export function stopGameInstances(gamePath: string): number {
   let stopped = 0
   for (const instance of instances.values()) {
     if (instance.gamePath === gamePath && instance.status !== 'exited') {
-      instance.process.kill('SIGTERM')
+      terminate(instance)
       stopped++
     }
   }
@@ -206,9 +236,20 @@ setInterval(() => {
   const now = Date.now()
   for (const instance of instances.values()) {
     if (instance.status !== 'exited') {
-      if (now - instance.lastActivityAt > IDLE_MS) {
+      if (
+        now - instance.lastActivityAt > IDLE_MS &&
+        instance.stoppingSince === undefined
+      ) {
         console.log(`[lean:${instance.id}] stopping idle instance`)
-        stopInstance(instance.id)
+        terminate(instance)
+      } else if (
+        instance.stoppingSince !== undefined &&
+        now - instance.stoppingSince > KILL_TIMEOUT_MS + CLEANUP_INTERVAL_MS
+      ) {
+        // the process didn't exit even after SIGKILL, e.g. stuck in uninterruptible I/O
+        console.error(
+          `[lean:${instance.id}] still running ${Math.round((now - instance.stoppingSince) / 1000)}s after it was stopped`,
+        )
       }
     } else if (now - (instance.exitedAt ?? now) > IDLE_MS) {
       instances.delete(instance.id)
