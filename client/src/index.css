@@ -9,7 +9,7 @@
 
 @font-face {
   font-family: 'JuliaMono';
-  src: url('./assets/fonts/JuliaMono-Regular.ttf') format('truetype');
+  src: url('./assets/fonts/JuliaMono-Regular.woff2') format('woff2');
   font-display: swap;
 }
 
