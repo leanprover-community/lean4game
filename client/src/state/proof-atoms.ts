@@ -72,7 +72,7 @@ export const requestLeanEffect = atomEffect((get, set) => {
 /**
  * The Lean instance of the current game on the server. It is started once per game, by
  * `requestLeanEffect`, and kept alive by `useLeanKeepalive` on all pages of the game;
- * refetch the query to start a new one.
+ * use `restartLeanInstanceAtom` to start a new one.
  */
 export const leanInstanceAtom = atomWithQuery<{ id: string }>(get => {
   const gameId = get(gameIdAtom)
@@ -103,6 +103,16 @@ export const retryLeanOnEnterEffect = atomEffect(get => {
     if (instance.isError) void instance.refetch()
   }
 })
+
+/** Restarts the Lean instance if it's still the old one, without starting two at once */
+export const restartLeanInstanceAtom = atom(
+  null,
+  (get, _set, staleId: string) => {
+    const { data, refetch } = get(leanInstanceAtom)
+    if (data?.id !== staleId) return
+    void refetch({ cancelRefetch: false })
+  },
+)
 
 /**
  * The part of the inventory which can change the result of a check in this level. Other
@@ -153,14 +163,11 @@ export const proofCheckAtom = atomWithQuery<ApiProofCheckResult>(get => {
       } satisfies ApiProofCheckInput),
     enabled:
       instanceId !== undefined && world !== undefined && level !== undefined,
-    // keep showing the previous proof of this level while the new one is checked,
-    // but not the proof of another level
+    // keep showing the previous proof of this level while the new one is checked
+    // (including across Lean restarts), but not the proof of another level
     placeholderData: (previousData, previousQuery) => {
-      const [, prevInstance, prevWorld, prevLevel] =
-        previousQuery?.queryKey ?? []
-      return prevInstance === instanceId &&
-        prevWorld === world &&
-        prevLevel === level
+      const [, , prevWorld, prevLevel] = previousQuery?.queryKey ?? []
+      return prevWorld === world && prevLevel === level
         ? previousData
         : undefined
     },
@@ -284,6 +291,8 @@ const checkStatusAtom = atom(get => {
 })
 
 /** Starts a new Lean instance if it is gone, e.g. stopped after being idle */
-export const restartInstanceEffect = atomEffect(get => {
-  if (get(checkStatusAtom) === 404) void get.peek(leanInstanceAtom).refetch()
+export const restartInstanceEffect = atomEffect((get, set) => {
+  if (get(checkStatusAtom) !== 404) return
+  const staleId = get.peek(leanInstanceAtom).data?.id
+  if (staleId) set(restartLeanInstanceAtom, staleId)
 })
