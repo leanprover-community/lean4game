@@ -211,7 +211,7 @@ export const es: DeepPartialTranslation<typeof en> = {
     capacity: {
       title: 'Capacidad del servidor',
       description:
-        'Como este servidor corre en máquinas de nuestra universidad, tiene una capacidad limitada. Estimamos que nuestra configuración admitirá alrededor de 50 partidas simultáneas con un alto rendimiento y hasta 180 partidas simultáneas a un ritmo más lento.',
+        'Como este servidor corre en máquinas de nuestra universidad, tiene una capacidad limitada. Estimamos que nuestra configuración admitirá alrededor de {{count}} partidas simultáneas.',
       players: 'Jugadores activos: <strong>{{count}}</strong>',
       memory: 'RAM: <strong>{{value}} %</strong> usada.',
       cpu: 'CPU: <strong>{{value}} %</strong> usada.',

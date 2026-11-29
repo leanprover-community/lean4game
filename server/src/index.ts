@@ -198,12 +198,14 @@ app.get('/api/games', async (_req, res) => {
 })
 
 app.get('/api/config', async (_req, res) => {
-  const { announcements, contact, impressum, privacy } = await readConfig()
+  const { announcements, contact, impressum, privacy, estimatedCapacity } =
+    await readConfig()
   res.json({
     announcements,
     contact,
     impressum,
     privacy,
+    estimatedCapacity,
   } satisfies ApiClientConfig)
 })
 

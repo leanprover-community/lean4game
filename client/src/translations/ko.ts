@@ -210,7 +210,7 @@ export const ko: DeepPartialTranslation<typeof en> = {
     capacity: {
       title: '서버 이용량',
       description:
-        '이 서버는 저희 대학의 여러 컴퓨터에서 린을 실행하므로 그 이용량이 제한돼 있습니다. 저희 구성은 고성능으로 약 50개의 동시 게임을 지원할 수 있으며, 속도를 낮출 경우 최대 180개의 동시 게임을 지원할 수 있을 것으로 예상됩니다.',
+        '이 서버는 저희 대학의 여러 컴퓨터에서 린을 실행하므로 그 이용량이 제한돼 있습니다. 저희 구성은 약 {{count}}개의 동시 게임을 지원할 수 있을 것으로 예상됩니다.',
       players: '활동 중인 플레이어: <strong>{{count}}</strong>',
       memory: '램: <strong>{{value}} %</strong> 쓰임.',
       cpu: 'CPU: <strong>{{value}} %</strong> 쓰임.',

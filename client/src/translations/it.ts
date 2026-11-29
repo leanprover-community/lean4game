@@ -211,7 +211,7 @@ export const it: DeepPartialTranslation<typeof en> = {
     capacity: {
       title: 'Capacità del Server',
       description:
-        'Il server che esegue il codice Lean gira sulle macchine della nostra università, perciò ha una capacità limitata. Prevediamo che la nostra configurazione supporterà circa 50 partite simultanee ad alte prestazioni e fino a 180 partite simultanee a un ritmo più lento.',
+        'Il server che esegue il codice Lean gira sulle macchine della nostra università, perciò ha una capacità limitata. Prevediamo che la nostra configurazione supporterà circa {{count}} partite simultanee.',
       players: 'Giocatori attivi: <strong>{{count}}</strong>',
       memory: 'RAM: <strong>{{value}} %</strong> in uso.',
       cpu: 'CPU: <strong>{{value}} %</strong> in uso.',
