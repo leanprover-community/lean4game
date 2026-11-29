@@ -86,6 +86,54 @@ export const ru: DeepPartialTranslation<typeof en> = {
     browserStorageNote: 'Настройки сохраняются в хранилище браузера.',
     reset: 'Сбросить настройки по умолчанию',
   },
+  import: {
+    title: 'Импортировать игру',
+    description:
+      'Игра должна быть опубликована в виде публичного репозитория GitHub и иметь действующий рабочий процесс CI, который собирает игру и загружает артефакт GitHub. Убедитесь, что в вашей игре используется рабочий процесс из <skeletonLink>GameSkeleton</skeletonLink>.',
+    owner: 'Пользователь GitHub',
+    repo: 'Репозиторий',
+    start: 'Начать импорт',
+    messages: 'Сообщения сервера',
+    states: {
+      running: 'Выполняется импорт…',
+      done: 'Импорт завершён.',
+      failed: 'Импорт не удался.',
+    },
+    invalidName: 'Недопустимое имя владельца или репозитория.',
+    rateLimited:
+      'Эта игра импортировалась слишком часто. Повторите попытку через {{seconds}} с.',
+    startError: 'Не удалось запустить импорт: {{error}}',
+    statusError: 'Не удалось загрузить статус импорта: {{error}}',
+  },
+  masks: {
+    select: 'Выберите интерфейс',
+    proof: 'Доказательство',
+    checking: 'Проверка доказательства…',
+    phase: {
+      starting: 'Запуск Lean…',
+      loading: 'Загрузка библиотек игры…',
+      loadingHint: 'В первый раз это может занять некоторое время.',
+      checking: 'Проверка доказательства…',
+    },
+    elapsed: '{{seconds}} с',
+    transcript: 'Сообщения',
+    inserted: "Вставлено '{{text}}'",
+    noGoal: 'Нет цели, в которую можно вставить элемент',
+    copied: "Скопировано в буфер обмена: '{{text}}'",
+    copyFailed: "Не удалось скопировать '{{text}}' в буфер обмена",
+    line: 'Строка {{line}}',
+    kinds: {
+      error: 'Ошибка',
+      warning: 'Предупреждение',
+      information: 'Информация',
+      introduction: 'Введение',
+      hint: 'Подсказка',
+      conclusion: 'Заключение',
+    },
+    // the name of each mask, see `Mask`
+    name_typewriter: 'Печатная машинка',
+    name_raw: 'Исходный код',
+  },
   layout: {
     openPanel: 'Открыть: {{title}}',
     closePanel: 'Закрыть: {{title}}',
@@ -100,6 +148,7 @@ export const ru: DeepPartialTranslation<typeof en> = {
     nextHint: 'Следующая подсказка',
   },
   inventory: {
+    symbols: 'Символы',
     theorems: 'Теоремы',
     tactics: 'Тактики',
     definitions: 'Определения',
@@ -154,7 +203,7 @@ export const ru: DeepPartialTranslation<typeof en> = {
     development: {
       title: 'Разработка',
       description:
-        'Игровой движок создан <strong>Александром Бенткампом</strong> и <strong>Йон Ойґстер</strong> под руководством <strong>Маркуса Цибровиуса</strong>. Исходный код этого игрового движка Lean <githubLink>доступен на GitHub</githubLink>. Если у вас возникнут какие-либо проблемы, создайте <issueLink>issue на GitHub</issueLink> или свяжитесь с нами напрямую.',
+        'Игровой движок создан <strong>Александром Бенткампом</strong> и <strong>Йоном Ойгстером</strong> под руководством <strong>Маркуса Цибровиуса</strong>. Исходный код этого игрового движка Lean <githubLink>доступен на GitHub</githubLink>. Если у вас возникнут какие-либо проблемы, создайте <issueLink>issue на GitHub</issueLink> или свяжитесь с нами напрямую.',
     },
     funding: {
       title: 'Финансирование',
@@ -184,8 +233,8 @@ export const ru: DeepPartialTranslation<typeof en> = {
     gameRules: 'Правила игры',
     levels: 'уровни',
     tactics: 'тактики',
-    locked: 'заблокировано',
-    unlocked: 'разблокировано',
+    locked: 'заблокированы',
+    unlocked: 'разблокированы',
     none: 'отключены',
     relaxed: 'свободные',
     regular: 'обычные',
@@ -209,10 +258,16 @@ export const ru: DeepPartialTranslation<typeof en> = {
       levels: 'Уровни',
       languages: 'Языки',
     },
+    overload: {
+      title: '⚠️ Высокая нагрузка на сервер',
+      message:
+        'Сервер сейчас сильно загружен, поэтому запуск новых игр временно отключён. Пожалуйста, повторите попытку через несколько минут.',
+      retry: 'Повторить попытку',
+    },
     capacity: {
       title: 'Мощность сервера',
       description:
-        'Поскольку этот сервер работает на наших университетских машинах, его мощность ограничена. По нашей оценке, он поддерживает около {{count}} одновременных игр.',
+        'Поскольку этот сервер запускает Lean на наших университетских машинах, его мощность ограничена. По нашей оценке, он поддерживает около {{count}} одновременных игр.',
       players: 'Активные игроки: <strong>{{count}}</strong>',
       memory: 'RAM: <strong>{{value}} %</strong> использовано.',
       cpu: 'CPU: <strong>{{value}} %</strong> использовано.',
