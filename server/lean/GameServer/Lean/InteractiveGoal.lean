@@ -99,9 +99,12 @@ def addInteractiveHypothesisBundle (hyps : Array InteractiveHypothesisBundle)
     val?        := (← value?.mapM ppExprTagged)
     isInstance? := if (← isClass? type).isSome then true else none
     isType?     := if (← instantiateMVars type).isSort then true else none
-    -- `inferType` fails on ill-typed terms
-    isAssumption? :=
-      if ← (try return (← inferType type).isProp catch _ => return false) then true else none
+    isAssumption? := if ← (try
+        return (← inferType type).isProp
+      catch e =>
+        IO.eprintln s!"ill-typed hypothesis `{← ppExpr type}`: {← e.toMessageData.toString}"
+        return false
+      ) then true else none
   }
 
 open Meta in

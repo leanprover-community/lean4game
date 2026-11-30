@@ -78,8 +78,16 @@ def addDoc (doc : String) : HoverM Nat := do
 /-- Compute the popup without nested hovers. Empty if that failed, e.g. on ill-typed terms. -/
 def computeHover (info : WithRpcRef InfoWithCtx) : HoverM Hover := do
   -- `makePopup` is a pure task, so waiting on it doesn't block
-  let .ok popup ← (try return (← makePopup info).get catch e => return .error e)
-    | return { type := none, expr := none, doc := none }
+  let popup ← match ← (try return (← makePopup info).get catch e => return .error e) with
+    | .ok popup => pure popup
+    | .error e =>
+      let i := info.val
+      let term ← i.ctx.runMetaM i.info.lctx do
+        match i.info with
+        | .ofTermInfo ti | .ofDelabTermInfo { toTermInfo := ti, .. } => Meta.ppExpr ti.expr
+        | _ => pure "?"
+      IO.eprintln s!"hover failed on ill-typed term `{term}`: {e.message}"
+      return { type := none, expr := none, doc := none }
   return {
     type := popup.type.map (·.stripTags)
     expr := popup.exprExplicit.map (·.stripTags)
