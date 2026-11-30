@@ -1,5 +1,6 @@
 import { atom } from 'jotai'
 import { atomEffect } from 'jotai-effect'
+import type { QueryClient } from '@tanstack/query-core'
 import { atomWithQuery, queryClientAtom } from 'jotai-tanstack-query'
 
 import type {
@@ -100,15 +101,33 @@ export const requestLeanEffect = atomEffect((get, set) => {
   if (gameId === undefined) return
   const previous = get.peek(leanGameAtom)
   if (previous !== undefined && previous !== gameId) {
-    const queryClient = get.peek(queryClientAtom)
-    const queryKey = ['leanInstance', previous]
-    const id = queryClient.getQueryData<{ id: string }>(queryKey)?.id
-    if (id) stopInstance(id)
-    queryClient.removeQueries({ queryKey, exact: true })
+    forgetLeanInstance(get.peek(queryClientAtom), previous)
   }
   currentLeanGame = gameId
   set(leanGameAtom, gameId)
 })
+
+/**
+ * Returning to the landing page stops the Lean instance of the game, so coming back
+ * starts a new one. Other pages outside of the games, like the preferences, keep it.
+ */
+export const stopLeanOnLandingEffect = atomEffect((get, set) => {
+  if (get(routeAtom).page !== 'landing') return
+  const previous = get.peek(leanGameAtom)
+  if (previous === undefined) return
+  forgetLeanInstance(get.peek(queryClientAtom), previous)
+  // an instance which is still starting is stopped once it has started
+  currentLeanGame = undefined
+  set(leanGameAtom, undefined)
+})
+
+/** Stops the Lean instance of the game and forgets it */
+function forgetLeanInstance(queryClient: QueryClient, gameId: string) {
+  const queryKey = ['leanInstance', gameId]
+  const id = queryClient.getQueryData<{ id: string }>(queryKey)?.id
+  if (id) stopInstance(id)
+  queryClient.removeQueries({ queryKey, exact: true })
+}
 
 /**
  * The Lean instance of the current game on the server. It is started once per game, by

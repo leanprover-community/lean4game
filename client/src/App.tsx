@@ -18,11 +18,13 @@ import { PrivacyPage } from './pages/PrivacyPage'
 import { WorldPage } from './pages/WorldPage'
 import { canonicalGamePathEffect, routeAtom } from './state/location-atoms'
 import { lastPageEffect } from './state/navigation-atoms'
+import { stopLeanOnLandingEffect } from './state/proof-atoms'
 
 export function App() {
   useLanguageInUrl()
   useAtomValue(canonicalGamePathEffect)
   useAtomValue(lastPageEffect)
+  useAtomValue(stopLeanOnLandingEffect)
   useTheme()
   useDocumentTitle()
   useKeyboardViewport()
