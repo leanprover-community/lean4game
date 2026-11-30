@@ -75,12 +75,11 @@ def addDoc (doc : String) : HoverM Nat := do
   modifyGet fun t =>
     (t.docs.size, { t with docKeys := t.docKeys.insert doc t.docs.size, docs := t.docs.push doc })
 
-/-- Compute the popup with Lean's own `makePopup`, without nested hovers. -/
+/-- Compute the popup without nested hovers. Empty if that failed, e.g. on ill-typed terms. -/
 def computeHover (info : WithRpcRef InfoWithCtx) : HoverM Hover := do
   -- `makePopup` is a pure task, so waiting on it doesn't block
-  let popup : InfoPopup ← match (← makePopup info).get with
-    | .ok popup => pure popup
-    | .error e => throw e
+  let .ok popup ← (try return (← makePopup info).get catch e => return .error e)
+    | return { type := none, expr := none, doc := none }
   return {
     type := popup.type.map (·.stripTags)
     expr := popup.exprExplicit.map (·.stripTags)
