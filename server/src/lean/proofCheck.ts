@@ -30,19 +30,22 @@ async function readJson<T>(filePath: string): Promise<T> {
 interface CheckDoc {
   uri?: string
   doc?: OpenDoc
-  timedOut?: boolean
+  aborted?: boolean
 }
 
 export function checkProof(input: ProofCheck): Promise<ApiProofCheckResult> {
   const current: CheckDoc = {}
   return scheduleCheck(
     input.instance,
+    `${input.world}/${input.level}`,
     () => checkProofAux(input, current),
-    () => {
-      current.timedOut = true
-      console.warn(
-        `${logPrefix(input.instance)} check of ${input.world} ${input.level} timed out, closing its document`,
-      )
+    reason => {
+      current.aborted = true
+      if (reason instanceof CheckTimeoutError) {
+        console.warn(
+          `${logPrefix(input.instance)} check of ${input.world} ${input.level} timed out, closing its document`,
+        )
+      }
       // stop the elaboration by killing the file worker
       if (current.uri) void closeDoc(input.instance, current.uri, current.doc)
     },
@@ -147,7 +150,7 @@ async function checkProofAux(
   const proofStartLine = header.split('\n').length - 1
 
   // a newer check may already be using the document
-  if (current.timedOut) throw new CheckTimeoutError()
+  if (current.aborted) throw new CheckTimeoutError()
   current.uri = uri
   try {
     current.doc = await syncDoc(instance, uri, content)

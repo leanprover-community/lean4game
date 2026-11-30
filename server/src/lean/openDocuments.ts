@@ -30,8 +30,10 @@ export class LeanExitedError extends Error {
 const CHECK_TIMEOUT_MS = Number(process.env.LEAN_CHECK_TIMEOUT_MS) || 120_000
 
 interface QueuedCheck {
+  /** the level of the check, e.g. `Addition/3` */
+  level: string
   task: () => Promise<unknown>
-  onTimeout: () => void
+  onAbort: (reason: CheckTimeoutError | CheckSupersededError) => void
   resolve: (value: any) => void
   reject: (reason: unknown) => void
 }
@@ -41,6 +43,8 @@ interface CheckSlot {
   running: boolean
   /** the running check */
   current?: QueuedCheck
+  /** rejects the running check, see `runCheck` */
+  abort?: (reason: CheckTimeoutError | CheckSupersededError) => void
   /** the document of the running check, see `syncDoc` */
   uri?: string
   /** close `uri` once the running check is settled, see `closeOldDocs` */
@@ -56,14 +60,16 @@ const slots = new Map<string, CheckSlot>()
  * Runs `task` once the running check of the instance is done. A check which is
  * still waiting is replaced and rejected with `CheckSupersededError`.
  *
- * A running check is rejected with `CheckTimeoutError` after `CHECK_TIMEOUT_MS`,
- * after calling `onTimeout`. The next check starts right away, even if the
- * Lean server is still working on the old one.
+ * The running check is aborted, i.e. rejected after calling `onAbort`, with
+ * `CheckTimeoutError` after `CHECK_TIMEOUT_MS`, or with `CheckSupersededError` once a
+ * check of another level is waiting, as the player has left its level. The next check
+ * starts right away, even if the Lean server is still working on the old one.
  */
 export function scheduleCheck<T>(
   instance: LeanInstance,
+  level: string,
   task: () => Promise<T>,
-  onTimeout: () => void,
+  onAbort: (reason: CheckTimeoutError | CheckSupersededError) => void,
 ): Promise<T> {
   // a slot created now would never be freed, see `forgetInstanceDocs`
   if (instance.status === 'exited') return Promise.reject(new LeanExitedError())
@@ -73,13 +79,14 @@ export function scheduleCheck<T>(
     slots.set(instance.id, slot)
   }
   return new Promise<T>((resolve, reject) => {
-    const check = { task, onTimeout, resolve, reject }
+    const check = { level, task, onAbort, resolve, reject }
     if (!slot.running) {
       runCheck(slot, check)
       return
     }
     slot.queued?.reject(new CheckSupersededError())
     slot.queued = check
+    if (slot.current?.level !== level) slot.abort?.(new CheckSupersededError())
   })
 }
 
@@ -91,19 +98,24 @@ export function isCheckRunning(instanceId: string): boolean {
 function runCheck(slot: CheckSlot, check: QueuedCheck): void {
   slot.running = true
   slot.current = check
-  let timer: NodeJS.Timeout | undefined
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      check.onTimeout()
-      reject(new CheckTimeoutError())
-    }, CHECK_TIMEOUT_MS)
+  const aborted = new Promise<never>((_, reject) => {
+    slot.abort = reason => {
+      slot.abort = undefined
+      check.onAbort(reason)
+      reject(reason)
+    }
   })
-  Promise.race([check.task(), timeout])
+  const timer = setTimeout(
+    () => slot.abort?.(new CheckTimeoutError()),
+    CHECK_TIMEOUT_MS,
+  )
+  Promise.race([check.task(), aborted])
     .then(check.resolve, check.reject)
     .finally(() => {
       clearTimeout(timer)
       if (slot.closed) return
       slot.current = undefined
+      slot.abort = undefined
       // before the next check, which may open the document again
       if (slot.closeUri && slot.uri) void closeDoc(slot.instance, slot.uri)
       slot.uri = undefined
