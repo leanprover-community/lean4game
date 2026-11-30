@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import type { ApiProofCheckInput, ApiProofCheckResult } from '../api.js'
 import { gameDataFilePath } from '../gameData.js'
 import type { LeanInstance } from './leanInstances.js'
+import { logPrefix } from './logPrefix.js'
 import {
   CheckTimeoutError,
   closeDoc,
@@ -39,6 +40,9 @@ export function checkProof(input: ProofCheck): Promise<ApiProofCheckResult> {
     () => checkProofAux(input, current),
     () => {
       current.timedOut = true
+      console.warn(
+        `${logPrefix(input.instance)} check of ${input.world} ${input.level} timed out, closing its document`,
+      )
       // stop the elaboration by killing the file worker
       if (current.uri) void closeDoc(input.instance, current.uri, current.doc)
     },

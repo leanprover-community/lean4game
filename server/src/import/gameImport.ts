@@ -100,6 +100,7 @@ export function startImport(
     },
     (error: Error) => {
       status.state = 'failed'
+      console.error(`[import:${key}] ${error.message}`)
       status.log.push(`Error: ${error.message}`)
     },
   )
@@ -107,7 +108,7 @@ export function startImport(
 }
 
 async function doImport(owner: string, repo: string, status: ImportStatus) {
-  const log = (line: string) => status.log.push(line)
+  const clientLog = (line: string) => status.log.push(line)
   const targetPath = importedGamePath(owner, repo)
   if (!targetPath) throw new Error('Invalid repository name')
   if (!TOKEN) {
@@ -115,7 +116,7 @@ async function doImport(owner: string, repo: string, status: ImportStatus) {
   }
 
   const artifact = await newestArtifact(owner, repo)
-  log(`Found artifact ${artifact.id} from ${artifact.created_at}.`)
+  clientLog(`Found artifact ${artifact.id} from ${artifact.created_at}.`)
 
   const tmpPath = path.join(
     IMPORT_TMP_DIR,
@@ -125,7 +126,7 @@ async function doImport(owner: string, repo: string, status: ImportStatus) {
   await fs.mkdir(tmpPath, { recursive: true })
   try {
     const zipPath = path.join(tmpPath, 'artifact.zip')
-    log(`Downloading ${formatMB(artifact.size_in_bytes)}...`)
+    clientLog(`Downloading ${formatMB(artifact.size_in_bytes)}...`)
     let loggedPercent = 0
     await download(
       artifact.archive_download_url,
@@ -136,7 +137,7 @@ async function doImport(owner: string, repo: string, status: ImportStatus) {
         const percent = Math.floor((receivedBytes / totalBytes) * 10) * 10
         if (percent > loggedPercent) {
           loggedPercent = percent
-          log(
+          clientLog(
             `Downloaded ${Math.min(percent, 100)}% (${formatMB(receivedBytes)} of ${formatMB(totalBytes)})`,
           )
         }
@@ -144,7 +145,7 @@ async function doImport(owner: string, repo: string, status: ImportStatus) {
       artifact.size_in_bytes,
     )
 
-    const gamePath = await unpackArtifact(zipPath, tmpPath, log)
+    const gamePath = await unpackArtifact(zipPath, tmpPath, clientLog)
     await checkSymlinks(gamePath)
     if (!existsSync(gameDataFilePath(gamePath, 'game.json')!)) {
       throw new Error(
@@ -152,13 +153,14 @@ async function doImport(owner: string, repo: string, status: ImportStatus) {
       )
     }
 
-    const toolchain = await installToolchain(gamePath, log)
+    const toolchain = await installToolchain(gamePath, clientLog)
     const fullyBuilt = await checkFullyBuilt(gamePath, status)
 
     const stopped = stopGameInstances(targetPath)
-    if (stopped > 0) log(`Stopped ${stopped} running instance(s) of the game.`)
+    if (stopped > 0)
+      clientLog(`Stopped ${stopped} running instance(s) of the game.`)
     await replaceGame(gamePath, targetPath, tmpPath)
-    log(`Installed the game in ${path.relative(GAMES_DIR, targetPath)}.`)
+    clientLog(`Installed the game in ${path.relative(GAMES_DIR, targetPath)}.`)
     addImport({ owner, repo, artifactId: artifact.id, toolchain, fullyBuilt })
   } finally {
     await fs.rm(tmpPath, { recursive: true, force: true })

@@ -30,6 +30,7 @@ import {
   stopInstance,
   touchInstance,
 } from './lean/leanInstances.js'
+import { logPrefix } from './lean/logPrefix.js'
 import {
   CheckSupersededError,
   CheckTimeoutError,
@@ -55,7 +56,11 @@ app.post('/api/lean/start/:owner/:game', (req, res) => {
   const owner = req.params.owner
   const gamePath = requireGame(owner, game, res)
   if (!gamePath) return
-  if (getServerLoad().memory >= MAX_MEMORY_USAGE) {
+  const { memory } = getServerLoad()
+  if (memory >= MAX_MEMORY_USAGE) {
+    console.warn(
+      `[lean:${owner}/${game}] refused to start, memory usage ${Math.round(memory * 100)}% (limit ${Math.round(MAX_MEMORY_USAGE * 100)}%)`,
+    )
     res.status(503).json({ error: 'Server is currently overloaded' })
     return
   }
@@ -71,6 +76,7 @@ app.post('/api/lean/start/:owner/:game', (req, res) => {
       startedAt: instance.startedAt,
     })
   } catch (error) {
+    console.error(`[lean:${owner}/${game}] failed to start:`, error)
     // TODO: do not expose error message, write to logs instead
     res.status(500).json({
       error: `Failed to start Lean server: ${(error as Error).message}`,
@@ -152,7 +158,7 @@ app.post('/api/lean/instances/:id/preload', (req, res) => {
   preloadLevel(instance, input.world, input.level).catch((error: unknown) => {
     // the instance exited meanwhile, the next check restarts it
     if (error instanceof LeanExitedError) return
-    console.error(`[lean:${instance.id}] preload failed:`, error)
+    console.error(`${logPrefix(instance)} preload failed:`, error)
   })
   res.status(202).end()
 })
@@ -183,10 +189,8 @@ app.post('/api/lean/instances/:id/check', async (req, res) => {
       res.status(504).json({ error: error.message })
       return
     }
-    // TODO: do not expose error message, write to logs instead
-    res
-      .status(500)
-      .json({ error: `Failed to check proof: ${(error as Error).message}` })
+    console.error(`${logPrefix(instance)} check failed:`, error)
+    res.status(500).json({ error: `Failed to check proof.` })
   } finally {
     // a long check must not count as idle time
     touchInstance(instance.id)
