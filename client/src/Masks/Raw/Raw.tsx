@@ -17,13 +17,16 @@ import {
   leanInstanceAtom,
   proofAtom,
   proofCheckAtom,
+  proofCheckHeldAtom,
 } from '../../state/proof-atoms'
 import { levelInfoAtom } from '../../state/query-atoms'
+import { lineAt } from '../../utils/textarea'
 import { useLeanPhaseText } from '../LeanProgress'
 import { AbbreviationBar } from '../Typewriter/CommandInput'
 import { stepAtLine } from './proof-lines'
 import { rawToastAtom } from './raw-insert-atoms'
 import { Transcript } from './Transcript'
+import { useHeldProofCheck } from './useHeldProofCheck'
 
 /** Whether two proofs have the same steps */
 function sameProof(a: string[], b: string[]) {
@@ -40,8 +43,11 @@ export function Raw() {
   const [proof, setProof] = useAtom(proofAtom)
   const instance = useAtomValue(leanInstanceAtom)
   const check = useAtomValue(proofCheckAtom)
+  // a check is coming once the player pauses typing
+  const held = useAtomValue(proofCheckHeldAtom)
+  const { hold, release } = useHeldProofCheck()
   // the Lean instance is starting, or the proof is checked
-  const waiting = instance.isPending || check.isFetching
+  const waiting = instance.isPending || check.isFetching || held
   // before the first result, e.g. while the imports of the game are loaded
   const phaseText = useLeanPhaseText()
   const waitingText = check.data === undefined ? phaseText : t('masks.checking')
@@ -58,7 +64,10 @@ export function Raw() {
   const onChange = (value: string) => {
     setText(value)
     const newProof = proofOfCode(value)
-    if (!sameProof(newProof, proof)) setProof(newProof)
+    if (sameProof(newProof, proof)) return
+    // saved right away, but only checked once typing pauses
+    hold()
+    setProof(newProof)
   }
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const abbreviations = useAbbreviations(textareaRef, text, onChange)
@@ -66,9 +75,10 @@ export function Raw() {
   const updateCursorLine = () => {
     const textarea = textareaRef.current
     if (!textarea) return
-    const lines = textarea.value.slice(0, textarea.selectionStart).split('\n')
-    const atLineStart = lines.at(-1)?.trim() === ''
-    setCursorLine(lines.length - (atLineStart ? 2 : 1))
+    const { value, selectionStart: cursor } = textarea
+    const lineStart = value.lastIndexOf('\n', cursor - 1) + 1
+    const atLineStart = value.slice(lineStart, cursor).trim() === ''
+    setCursorLine(lineAt(value, cursor) - (atLineStart ? 1 : 0))
   }
 
   // focus input when page loaded
@@ -107,6 +117,8 @@ export function Raw() {
               }}
               onCompositionStart={() => abbreviations.compositionStart()}
               onCompositionEnd={() => abbreviations.compositionEnd()}
+              // check what was typed right away when leaving the text field
+              onBlur={release}
               onKeyDown={ev => {
                 // otherwise Tab moves the focus as usual
                 if (ev.key === 'Tab' && abbreviations.tracking) {
@@ -135,7 +147,7 @@ export function Raw() {
           </div>
           <Transcript text={text} />
         </div>
-        <CursorGoals text={text} cursorLine={cursorLine} />
+        <CursorGoals text={text} cursorLine={cursorLine} stale={held} />
       </div>
       <Toast messageAtom={rawToastAtom} />
     </div>
@@ -149,9 +161,12 @@ export function Raw() {
 function CursorGoals({
   text,
   cursorLine,
+  stale,
 }: {
   text: string
   cursorLine: number
+  /** the goals are of the proof from before the player went on typing */
+  stale: boolean
 }) {
   const { t } = useTranslation()
   const check = useAtomValue(proofCheckAtom)
@@ -168,7 +183,8 @@ function CursorGoals({
       className={twMerge(
         'mt-2 max-h-1/3 shrink-0 overflow-y-auto rounded-sm bg-(--section-bg) px-2',
         'font-sans text-base',
-        check.isPlaceholderData && 'opacity-60',
+        (check.isPlaceholderData || stale) && 'opacity-60',
+        'transition-opacity',
       )}
     >
       <HoverProvider hovers={result.hovers} hoverDocs={result.hoverDocs}>

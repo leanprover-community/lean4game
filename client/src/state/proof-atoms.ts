@@ -175,12 +175,40 @@ const inventoryForCheckAtom = atom(get => {
     .map(tile => tile.name)
 })
 
+/**
+ * While the player is typing in the raw mask, the proof that is checked is held at the
+ * one from before they started, so that not every keystroke is checked by Lean. It only
+ * applies to the level it was set in. See `useHeldProofCheck`.
+ */
+export const heldProofAtom = atom<{
+  gameId: string | undefined
+  world: string | undefined
+  level: number | undefined
+  proof: string[]
+} | null>(null)
+
+/** The proof which is checked: the stored one, unless the check is held for this level */
+const proofToCheckAtom = atom(get => {
+  const held = get(heldProofAtom)
+  return held &&
+    held.gameId === get(gameIdAtom) &&
+    held.world === get(worldIdAtom) &&
+    held.level === get(levelIdAtom)
+    ? held.proof
+    : get(proofAtom)
+})
+
+/** Whether the proof was changed since the check was held, i.e. a check is coming */
+export const proofCheckHeldAtom = atom(
+  get => get(proofToCheckAtom) !== get(proofAtom),
+)
+
 /** The result of checking the current proof on the server */
 export const proofCheckAtom = atomWithQuery<ApiProofCheckResult>(get => {
   const instanceId = get(leanInstanceAtom).data?.id
   const world = get(worldIdAtom)
   const level = get(levelIdAtom)
-  const tactics = get(proofAtom)
+  const tactics = get(proofToCheckAtom)
   const inventory = get(inventoryAtom) ?? []
   const inventoryForCheck = get(inventoryForCheckAtom)
   const difficulty = get(difficultyAtom)
@@ -194,6 +222,8 @@ export const proofCheckAtom = atomWithQuery<ApiProofCheckResult>(get => {
       inventoryForCheck,
       difficulty,
     ],
+    // no abort `signal`: `atomWithQuery` briefly unsubscribes when its options change,
+    // which would cancel the check in flight. The server drops superseded checks.
     queryFn: () =>
       postJson<ApiProofCheckResult>(`/api/lean/instances/${instanceId}/check`, {
         world: world!,
