@@ -3,7 +3,7 @@ import { ReactCountryFlag } from 'react-country-flag'
 import { twMerge } from 'tailwind-merge'
 
 import config from '../config.json'
-import { preferencesAtom } from '../state/preferences-atoms'
+import { showFlagsAtom } from '../state/development'
 
 export function LanguageIcon({
   iso,
@@ -14,11 +14,11 @@ export function LanguageIcon({
   title?: string
   className?: string
 }) {
-  const { useFlags } = useAtomValue(preferencesAtom)
+  const showFlags = useAtomValue(showFlagsAtom)
   const language = config.languages.find(l => l.iso === iso)
   const flag = language?.flag
   title ??= language?.name ?? iso
-  if (useFlags && flag)
+  if (showFlags && flag)
     return (
       <span
         className={twMerge(

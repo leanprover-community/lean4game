@@ -68,7 +68,6 @@ export const fr: DeepPartialTranslation<typeof en> = {
     language: 'Langue',
     languageNote:
       "Si un jeu n'existe pas dans la langue sélectionnée, ce paramètre n'a aucun effet et la langue par défaut du jeu est utilisée.",
-    useFlags: 'Utiliser des drapeaux pour représenter les langues',
     layout: 'Disposition',
     layouts: {
       mobile: 'Mobile',

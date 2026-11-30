@@ -68,7 +68,6 @@ export const ptBR: DeepPartialTranslation<typeof en> = {
     language: 'Idioma',
     languageNote:
       'Se um jogo não existir no idioma selecionado, esta configuração não tem efeito e o idioma padrão do jogo é usado.',
-    useFlags: 'Usar bandeiras de países para representar idiomas',
     layout: 'Layout',
     layouts: {
       mobile: 'Celular',

@@ -68,7 +68,6 @@ export const nl: DeepPartialTranslation<typeof en> = {
     language: 'Taal',
     languageNote:
       'Als een spel niet in de gekozen taal bestaat, heeft deze instelling geen effect en wordt de standaardtaal van het spel gebruikt.',
-    useFlags: 'Talen met landsvlaggen weergeven',
     layout: 'Lay-out',
     layouts: { mobile: 'Mobiel', auto: 'Automatisch', desktop: 'Desktop' },
     showLockedInventory: 'Vergrendelde inventarisitems tonen',

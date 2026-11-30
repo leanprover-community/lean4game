@@ -5,7 +5,6 @@ import { conditionalStorage, isDefault } from '../utils/conditional-storage'
 
 export interface Preferences {
   layout: 'mobile' | 'auto' | 'desktop'
-  useFlags: boolean
   /** `auto` follows the system setting */
   theme: 'light' | 'auto' | 'dark'
   showLockedInventory: boolean
@@ -20,7 +19,6 @@ export const AUTO_SWITCH_THRESHOLD = 800
 
 const defaultPreferences: Preferences = {
   layout: 'auto',
-  useFlags: false,
   theme: 'auto',
   showLockedInventory: true,
 }

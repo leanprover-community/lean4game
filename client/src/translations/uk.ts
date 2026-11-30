@@ -68,7 +68,6 @@ export const uk: DeepPartialTranslation<typeof en> = {
     language: 'Мова',
     languageNote:
       'Якщо гра не існує вибраною мовою, це налаштування не діє і використовується мова гри за замовчуванням.',
-    useFlags: 'Використовувати прапори країн для представлення мов',
     layout: 'Макет',
     layouts: {
       mobile: 'Мобільний',
