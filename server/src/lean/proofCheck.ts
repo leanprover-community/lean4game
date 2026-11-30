@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 import type { ApiProofCheckInput, ApiProofCheckResult } from '../api.js'
 import { gameDataFilePath } from '../gameData.js'
 import type { LeanInstance } from './leanInstances.js'
-import { logPrefix } from './logPrefix.js'
+import { logPrefix } from './logging.js'
 import {
   CheckTimeoutError,
   closeDoc,

@@ -10,7 +10,7 @@ import {
 } from './database/db.js'
 import { importedGames } from './import/imported.js'
 import type { LeanInstance } from './lean/leanInstances.js'
-import { logPrefix } from './lean/logPrefix.js'
+import { logPrefix } from './lean/logging.js'
 
 /**
  * The import statistics of all imported games, featured or not, including games which
