@@ -48,6 +48,8 @@ const PORT = Number(process.env.PORT) || 8000
 const HOST = process.env.HOST
 /** Refuse starting new Lean instances once memory usage reaches this share */
 const MAX_MEMORY_USAGE = Number(process.env.MAX_MEMORY_USAGE ?? 0.9)
+/** The LSP error code of a request to a document which was closed meanwhile */
+const LSP_CONTENT_MODIFIED = -32_801
 const app = express()
 app.use(express.json())
 
@@ -178,6 +180,11 @@ app.post('/api/lean/instances/:id/check', async (req, res) => {
   } catch (error) {
     if (error instanceof CheckSupersededError) {
       res.status(409).json({ error: error.message })
+      return
+    }
+    // Lean closed the document under the running check, so its result is outdated
+    if ((error as { code?: unknown } | null)?.code === LSP_CONTENT_MODIFIED) {
+      res.status(409).json({ error: 'Superseded by a newer check' })
       return
     }
     // the client starts a new instance on a 404

@@ -37,9 +37,14 @@ interface QueuedCheck {
 }
 
 interface CheckSlot {
+  instance: LeanInstance
   running: boolean
   /** the running check */
   current?: QueuedCheck
+  /** the document of the running check, see `syncDoc` */
+  uri?: string
+  /** close `uri` once the running check is settled, see `closeOldDocs` */
+  closeUri?: boolean
   queued?: QueuedCheck
   /** the instance has exited, see `forgetInstanceDocs` */
   closed?: boolean
@@ -64,7 +69,7 @@ export function scheduleCheck<T>(
   if (instance.status === 'exited') return Promise.reject(new LeanExitedError())
   let slot = slots.get(instance.id)
   if (!slot) {
-    slot = { running: false }
+    slot = { instance, running: false }
     slots.set(instance.id, slot)
   }
   return new Promise<T>((resolve, reject) => {
@@ -99,6 +104,10 @@ function runCheck(slot: CheckSlot, check: QueuedCheck): void {
       clearTimeout(timer)
       if (slot.closed) return
       slot.current = undefined
+      // before the next check, which may open the document again
+      if (slot.closeUri && slot.uri) void closeDoc(slot.instance, slot.uri)
+      slot.uri = undefined
+      slot.closeUri = undefined
       const next = slot.queued
       slot.queued = undefined
       if (next) runCheck(slot, next)
@@ -148,7 +157,7 @@ export async function closeDoc(
   expected?: OpenDoc,
 ): Promise<void> {
   const docs = openDocs.get(instance.id)
-  if (!docs) return
+  if (!docs?.has(uri)) return
   if (expected && docs.get(uri) !== expected) return
   docs.delete(uri)
   // its file worker stops, and with it the progress reports
@@ -166,6 +175,9 @@ export async function syncDoc(
 ): Promise<OpenDoc> {
   // an entry created now would never be freed, see `forgetInstanceDocs`
   if (instance.status === 'exited') throw new LeanExitedError()
+  // only checks sync documents, so the slot exists
+  const slot = slots.get(instance.id)
+  if (slot) slot.uri = uri
   let docs = openDocs.get(instance.id)
   if (!docs) {
     docs = new Map()
@@ -231,8 +243,15 @@ async function closeOldDocs(
   instance: LeanInstance,
   docs: Map<string, OpenDoc>,
 ): Promise<void> {
+  const slot = slots.get(instance.id)
+  let excess = docs.size - MAX_OPEN_DOCS
   for (const oldUri of docs.keys()) {
-    if (docs.size <= MAX_OPEN_DOCS) break
+    if (excess-- <= 0) break
+    // closing it now would fail the running check, e.g. on a preload
+    if (oldUri === slot?.uri) {
+      slot.closeUri = true
+      continue
+    }
     await closeDoc(instance, oldUri)
   }
 }
