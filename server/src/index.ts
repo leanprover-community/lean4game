@@ -30,7 +30,7 @@ import {
   stopInstance,
   touchInstance,
 } from './lean/leanInstances.js'
-import { logPrefix } from './lean/logPrefix.js'
+import { logPrefix } from './lean/logging.js'
 import {
   CheckSupersededError,
   CheckTimeoutError,

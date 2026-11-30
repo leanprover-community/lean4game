@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import type { ApiLeanPhase } from '../api.js'
 import { recordClose } from '../stats.js'
-import { logPrefix } from './logPrefix.js'
+import { logPrefix, uptime } from './logging.js'
 import { createLspClient, type LspClient } from './lspClient.js'
 import { forgetInstanceDocs, isCheckRunning } from './openDocuments.js'
 import { noBwrap, spawnGame } from './sandbox.js'
@@ -140,7 +140,9 @@ export function startInstance(
     const how = signal ?? `code ${code}`
     const unexpected =
       instance.stoppingSince === undefined ? ' unexpectedly' : ''
-    console.log(`${logPrefix(instance)} exited${unexpected} with ${how}`)
+    console.log(
+      `${logPrefix(instance)} exited${unexpected} with ${how} (up ${uptime(instance)})`,
+    )
   })
 
   child.once('error', err => {
@@ -210,7 +212,7 @@ function terminate(instance: LeanInstance) {
   const timeout = setTimeout(() => {
     if (instance.status === 'exited') return
     console.warn(
-      `${logPrefix(instance)} did not exit within ${KILL_TIMEOUT_MS / 1000}s of SIGTERM, sending SIGKILL`,
+      `${logPrefix(instance)} did not exit within ${KILL_TIMEOUT_MS / 1000}s of SIGTERM, sending SIGKILL (up ${uptime(instance)})`,
     )
     instance.process.kill('SIGKILL')
   }, KILL_TIMEOUT_MS)
@@ -247,7 +249,9 @@ setInterval(() => {
         now - instance.lastActivityAt > IDLE_MS &&
         instance.stoppingSince === undefined
       ) {
-        console.log(`${logPrefix(instance)} stopping idle instance`)
+        console.log(
+          `${logPrefix(instance)} stopping idle instance (up ${uptime(instance)})`,
+        )
         terminate(instance)
       } else if (
         instance.stoppingSince !== undefined &&
@@ -255,7 +259,7 @@ setInterval(() => {
       ) {
         // the process didn't exit even after SIGKILL, e.g. stuck in uninterruptible I/O
         console.error(
-          `${logPrefix(instance)} still running ${Math.round((now - instance.stoppingSince) / 1000)}s after it was stopped`,
+          `${logPrefix(instance)} still running ${Math.round((now - instance.stoppingSince) / 1000)}s after it was stopped (up ${uptime(instance)})`,
         )
       }
     } else if (now - (instance.exitedAt ?? now) > IDLE_MS) {
