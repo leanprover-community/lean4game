@@ -17,6 +17,7 @@ export async function sendJsonFile(
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       res.status(404).json({ error: 'Not found' })
     } else {
+      console.error(`[data] could not read ${filePath}:`, error)
       res.status(500).json({
         error: `Failed to read data file: ${(error as Error).message}`,
       })

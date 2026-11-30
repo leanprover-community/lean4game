@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import type { ApiLeanPhase } from '../api.js'
 import { recordClose } from '../stats.js'
+import { logPrefix } from './logPrefix.js'
 import { createLspClient, type LspClient } from './lspClient.js'
 import { forgetInstanceDocs, isCheckRunning } from './openDocuments.js'
 import { noBwrap, spawnGame } from './sandbox.js'
@@ -114,7 +115,7 @@ export function startInstance(
   )
 
   child.stderr.on('data', (chunk: Buffer) => {
-    console.error(`[lean:${instance.id}] ${chunk.toString()}`)
+    console.error(`${logPrefix(instance)} ${chunk.toString()}`)
   })
 
   child.once('spawn', () => {
@@ -132,17 +133,23 @@ export function startInstance(
     client.dispose()
   }
 
-  child.once('exit', code => {
+  child.once('exit', (code, signal) => {
     instance.exitCode = code
     markExited()
+    // logging
+    const how = signal ?? `code ${code}`
+    const unexpected =
+      instance.stoppingSince === undefined ? ' unexpectedly' : ''
+    console.log(`${logPrefix(instance)} exited${unexpected} with ${how}`)
   })
 
   child.once('error', err => {
     markExited()
-    console.error(`[lean:${instance.id}] failed to start:`, err)
+    console.error(`${logPrefix(instance)} failed to start:`, err)
   })
 
   instances.set(instance.id, instance)
+  console.log(`${logPrefix(instance)} started`)
   return instance
 }
 
@@ -203,7 +210,7 @@ function terminate(instance: LeanInstance) {
   const timeout = setTimeout(() => {
     if (instance.status === 'exited') return
     console.warn(
-      `[lean:${instance.id}] did not exit within ${KILL_TIMEOUT_MS / 1000}s of SIGTERM, sending SIGKILL`,
+      `${logPrefix(instance)} did not exit within ${KILL_TIMEOUT_MS / 1000}s of SIGTERM, sending SIGKILL`,
     )
     instance.process.kill('SIGKILL')
   }, KILL_TIMEOUT_MS)
@@ -240,7 +247,7 @@ setInterval(() => {
         now - instance.lastActivityAt > IDLE_MS &&
         instance.stoppingSince === undefined
       ) {
-        console.log(`[lean:${instance.id}] stopping idle instance`)
+        console.log(`${logPrefix(instance)} stopping idle instance`)
         terminate(instance)
       } else if (
         instance.stoppingSince !== undefined &&
@@ -248,7 +255,7 @@ setInterval(() => {
       ) {
         // the process didn't exit even after SIGKILL, e.g. stuck in uninterruptible I/O
         console.error(
-          `[lean:${instance.id}] still running ${Math.round((now - instance.stoppingSince) / 1000)}s after it was stopped`,
+          `${logPrefix(instance)} still running ${Math.round((now - instance.stoppingSince) / 1000)}s after it was stopped`,
         )
       }
     } else if (now - (instance.exitedAt ?? now) > IDLE_MS) {
