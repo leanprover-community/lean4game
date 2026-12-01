@@ -4,6 +4,10 @@ This page is about translating a single game. For translating the game interface
 
 Note that you can base your translation on any existing language ([see details below](#optional-choose-a-different-source-language)).
 
+## Coordination
+
+Before starting a new translation, please contact our Translation Coordinator [Konstantin Belyanin](https://github.com/k88-b) to avoid duplicating ongoing work. You can also reach out with any translation-related questions.
+
 ## 1. Files needed
 
 All you need to start working on a translation of a game's `.pot` file, which you will usually find at `.i18n/en/Game.pot` within the game repository. Some games also include a short list of glossary terms, which you will usually find at `.i18n/en/glossary.csv`.
@@ -73,6 +77,9 @@ to merge a translation for `de` to `en` and a translation from `en` to `fr` into
 ### (Optional:) Pretranslate with AI
 
 We highly recommend first pretranslating with machine translation tools.
+
+If you don't have access to powerful AI models, please ask our Translation Coordinator [Konstantin Belyanin](https://github.com/k88-b) to run this step for you
+
 The workflow is:
 
 1. If you have a glossary file from the previous step, load it into Poedit as follows:
