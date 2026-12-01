@@ -46,8 +46,22 @@ import { sendJsonFile } from './utils/response.js'
 const PORT = Number(process.env.PORT) || 8000
 /** e.g. `127.0.0.1` to only accept connections from a reverse proxy on the same machine */
 const HOST = process.env.HOST
+const parseMemoryLimit = (value: string | undefined, fallback: number) => {
+  if (!value) return fallback
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed : fallback
+}
+
 /** Refuse starting new Lean instances once memory usage reaches this share */
-const MAX_MEMORY_USAGE = Number(process.env.MAX_MEMORY_USAGE ?? 0.9)
+const MAX_MEMORY_USAGE = parseMemoryLimit(process.env.MAX_MEMORY_USAGE, 0.9)
+/** Higher RAM cap for trusted networks */
+const PRIORITY_MAX_MEMORY_USAGE = parseMemoryLimit(
+  process.env.PRIORITY_MAX_MEMORY_USAGE,
+  0.97,
+)
+// nginx sets this to 1 for trusted networks and 0 for everyone else
+const hasPriorityAccess = (req: express.Request) =>
+  req.get('X-Priority-Access') === '1'
 /** The LSP error code of a request to a document which was closed meanwhile */
 const LSP_CONTENT_MODIFIED = -32_801
 const app = express()
@@ -59,9 +73,12 @@ app.post('/api/lean/start/:owner/:game', (req, res) => {
   const gamePath = requireGame(owner, game, res)
   if (!gamePath) return
   const { memory } = getServerLoad()
-  if (memory >= MAX_MEMORY_USAGE) {
+  const memoryLimit = hasPriorityAccess(req)
+    ? PRIORITY_MAX_MEMORY_USAGE
+    : MAX_MEMORY_USAGE
+  if (memory >= memoryLimit) {
     console.warn(
-      `[lean:${owner}/${game}] refused to start, memory usage ${Math.round(memory * 100)}% (limit ${Math.round(MAX_MEMORY_USAGE * 100)}%)`,
+      `[lean:${owner}/${game}] refused to start, memory usage ${Math.round(memory * 100)}% (limit ${Math.round(memoryLimit * 100)}%)`,
     )
     res.status(503).json({ error: 'Server is currently overloaded' })
     return
