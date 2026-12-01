@@ -226,14 +226,23 @@ app.get('/api/games', async (_req, res) => {
 })
 
 app.get('/api/config', async (_req, res) => {
-  const { announcements, contact, impressum, privacy, estimatedCapacity } =
-    await readConfig()
+  const {
+    announcements,
+    contact,
+    impressum,
+    privacy,
+    estimatedCapacity,
+    memoryBuffer,
+    memoryCooldown,
+  } = await readConfig()
   res.json({
     announcements,
     contact,
     impressum,
     privacy,
     estimatedCapacity,
+    disableLinksMemory: MAX_MEMORY_USAGE - memoryBuffer,
+    enableLinksMemory: MAX_MEMORY_USAGE - memoryBuffer - memoryCooldown,
   } satisfies ApiClientConfig)
 })
 
