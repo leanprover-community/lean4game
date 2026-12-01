@@ -8,11 +8,7 @@ import { useLevelHints } from '../../Chat/useLevelHints'
 import { Markdown } from '../../components/Markdown'
 import { gameIdAtom } from '../../state/location-atoms'
 import { mobileAtom } from '../../state/preferences-atoms'
-import {
-  hasError,
-  proofCheckAtom,
-  solvesGoal,
-} from '../../state/proof-atoms'
+import { hasError, proofCheckAtom, solvesGoal } from '../../state/proof-atoms'
 import { levelInfoAtom } from '../../state/query-atoms'
 import { HttpError } from '../../utils/fetch'
 import { proofLines, stepStarts } from './proof-lines'

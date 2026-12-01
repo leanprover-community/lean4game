@@ -82,7 +82,8 @@ export const es: DeepPartialTranslation<typeof en> = {
       dark: 'Oscuro',
     },
     browserStorage: 'Almacenamiento del navegador',
-    browserStorageNote: 'Los ajustes se guardan en el almacenamiento del navegador.',
+    browserStorageNote:
+      'Los ajustes se guardan en el almacenamiento del navegador.',
     reset: 'Restablecer valores predeterminados',
   },
   layout: {

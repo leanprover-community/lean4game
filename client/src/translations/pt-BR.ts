@@ -82,7 +82,8 @@ export const ptBR: DeepPartialTranslation<typeof en> = {
       dark: 'Escuro',
     },
     browserStorage: 'Armazenamento do navegador',
-    browserStorageNote: 'As configurações são salvas no armazenamento do navegador.',
+    browserStorageNote:
+      'As configurações são salvas no armazenamento do navegador.',
     reset: 'Restaurar padrões',
   },
   layout: {
