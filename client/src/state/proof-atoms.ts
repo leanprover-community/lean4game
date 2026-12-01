@@ -1,6 +1,6 @@
+import type { QueryClient } from '@tanstack/query-core'
 import { atom } from 'jotai'
 import { atomEffect } from 'jotai-effect'
-import type { QueryClient } from '@tanstack/query-core'
 import { atomWithQuery, queryClientAtom } from 'jotai-tanstack-query'
 
 import type {

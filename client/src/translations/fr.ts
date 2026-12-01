@@ -82,7 +82,8 @@ export const fr: DeepPartialTranslation<typeof en> = {
       dark: 'Sombre',
     },
     browserStorage: 'Stockage du navigateur',
-    browserStorageNote: 'Les paramètres sont enregistrés dans le stockage du navigateur.',
+    browserStorageNote:
+      'Les paramètres sont enregistrés dans le stockage du navigateur.',
     reset: 'Réinitialiser les paramètres par défaut',
   },
   layout: {
@@ -211,7 +212,7 @@ export const fr: DeepPartialTranslation<typeof en> = {
     capacity: {
       title: 'Capacité du serveur',
       description:
-        "Comme ce serveur exécute Lean sur nos machines universitaires, il a une capacité limitée. Nous estimons que notre configuration permettra de prendre en charge environ {{count}} parties simultanées.",
+        'Comme ce serveur exécute Lean sur nos machines universitaires, il a une capacité limitée. Nous estimons que notre configuration permettra de prendre en charge environ {{count}} parties simultanées.',
       players: 'Joueurs actifs : <strong>{{count}}</strong>',
       memory: 'RAM : <strong>{{value}} %</strong> utilisé.',
       cpu: 'CPU : <strong>{{value}} %</strong> utilisé.',
