@@ -1,7 +1,13 @@
 import { faLock, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtomValue, useSetAtom } from 'jotai'
-import { Fragment } from 'react'
+import {
+  Fragment,
+  type RefObject,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
@@ -40,6 +46,29 @@ function wrappableName(name: string) {
   ))
 }
 
+/**
+ * Whether the header takes more than half of the panel's height.
+ * If so, it stops being fixed and scrolls together with the text.
+ */
+function useTallHeader(
+  panel: RefObject<HTMLElement | null>,
+  header: RefObject<HTMLElement | null>,
+) {
+  const [tall, setTall] = useState(false)
+  useLayoutEffect(() => {
+    const panelEl = panel.current
+    const headerEl = header.current
+    if (!panelEl || !headerEl) return
+    const observer = new ResizeObserver(() =>
+      setTall(headerEl.offsetHeight > panelEl.clientHeight / 2),
+    )
+    observer.observe(panelEl)
+    observer.observe(headerEl)
+    return () => observer.disconnect()
+  }, [panel, header])
+  return tall
+}
+
 /** The documentation of an inventory item, covering the inventory */
 export function Documentation({ tile }: { tile: ApiInventoryTile }) {
   const { t } = useTranslation()
@@ -70,13 +99,26 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
   const introducedIn = doc?.introducedIn ?? []
   const mathlibDoc = doc?.mathlibDoc
 
+  const panelRef = useRef<HTMLDivElement>(null)
+  const headerRef = useRef<HTMLDivElement>(null)
+  const tall = useTallHeader(panelRef, headerRef)
+
   return (
-    <div className="absolute inset-0 z-10 flex-col bg-(--bg)">
+    <div
+      ref={panelRef}
+      className={twMerge(
+        'absolute inset-0 z-10 flex-col bg-(--bg)',
+        tall && 'overflow-y-auto [scrollbar-gutter:stable]',
+      )}
+    >
       {/* the X fixed at every height, with its own strip (pr-8) so they don't overlap */}
       <div className="sticky top-0 z-10 h-0 shrink-0 self-end">
         <div
-          // room for the scrollbar, so the X lines up with the title
-          className="[scrollbar-gutter:stable] overflow-hidden pt-4 pb-1 pl-1"
+          className={twMerge(
+            'pt-4 pb-1 pl-1',
+            // room for the scrollbar, so the X stays in place
+            !tall && 'overflow-hidden [scrollbar-gutter:stable]',
+          )}
         >
           <button
             type="button"
@@ -90,8 +132,12 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
         </div>
       </div>
       <div
-        // room for the scrollbar, as in the text below
-        className="shrink-0 [scrollbar-gutter:stable] overflow-hidden border-b border-(--border) pt-4 pr-8 pl-4"
+        ref={headerRef}
+        className={twMerge(
+          'shrink-0 border-b border-(--border) pt-4 pr-8 pl-4',
+          // room for the scrollbar, so the title keeps its width
+          !tall && 'overflow-hidden [scrollbar-gutter:stable]',
+        )}
       >
         <h1 className="mt-2 mb-1 text-2xl font-black wrap-anywhere text-(--text-h)">
           {/* with the medium rules, locked items can be unlocked by hand */}
@@ -122,7 +168,10 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
         </h1>
       </div>
       <div
-        className="min-h-0 grow [scrollbar-gutter:stable] overflow-auto pt-1 pr-8 pb-4 pl-4"
+        className={twMerge(
+          'min-h-0 grow overflow-auto pt-1 pr-8 pb-4 pl-4 [scrollbar-gutter:stable]',
+          tall && 'shrink-0 overflow-visible',
+        )}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
       >
