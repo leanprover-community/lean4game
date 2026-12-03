@@ -71,10 +71,13 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
   const mathlibDoc = doc?.mathlibDoc
 
   return (
-    <div className="absolute inset-0 z-10 flex-col overflow-y-auto bg-(--bg)">
+    <div className="absolute inset-0 z-10 flex-col bg-(--bg)">
       {/* the X fixed at every height, with its own strip (pr-8) so they don't overlap */}
       <div className="sticky top-0 z-10 h-0 shrink-0 self-end">
-        <div className="pt-4">
+        <div
+          // room for the scrollbar, so the X lines up with the title
+          className="[scrollbar-gutter:stable] overflow-hidden pt-4 pb-1 pl-1"
+        >
           <button
             type="button"
             className={twMerge(iconButtonClass, 'mt-2 text-xl')}
@@ -86,7 +89,10 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
           </button>
         </div>
       </div>
-      <div className="p-4 pr-8">
+      <div
+        // room for the scrollbar, as in the text below
+        className="shrink-0 [scrollbar-gutter:stable] overflow-hidden border-b border-(--border) pt-4 pr-8 pl-4"
+      >
         <h1 className="mt-2 mb-1 text-2xl font-black wrap-anywhere text-(--text-h)">
           {/* with the medium rules, locked items can be unlocked by hand */}
           {locked &&
@@ -114,6 +120,12 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
             ))}
           {wrappableName(tile.displayName)}
         </h1>
+      </div>
+      <div
+        className="min-h-0 grow [scrollbar-gutter:stable] overflow-auto pt-1 pr-8 pb-4 pl-4"
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+      >
         {doc?.statement && (
           <p className="mb-2">
             <code className="text-sm">{doc.statement}</code>
