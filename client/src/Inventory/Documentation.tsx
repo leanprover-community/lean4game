@@ -24,8 +24,21 @@ const iconButtonClass = twMerge(
   'hover:bg-primary/15',
 )
 
-/** The lock before the name of a locked item, like a superscript */
-const lockClass = 'mr-1 align-super text-xs text-gray-400'
+/**
+ * The lock before the name of a locked item, like a superscript.
+ * A float, so the name never drops below it.
+ */
+const lockClass = 'float-left mt-1 mr-1 text-xs leading-none text-gray-400'
+
+/** Adds a `<wbr>` after each `_` or `.`, so a long name wraps there */
+function wrappableName(name: string) {
+  return name.split(/(?<=[._])/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ))
+}
 
 /** The documentation of an inventory item, covering the inventory */
 export function Documentation({ tile }: { tile: ApiInventoryTile }) {
@@ -74,7 +87,7 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
         </div>
       </div>
       <div className="p-4 pr-8">
-        <h1 className="mt-2 mb-1 text-2xl font-black text-(--text-h)">
+        <h1 className="mt-2 mb-1 text-2xl font-black wrap-anywhere text-(--text-h)">
           {/* with the medium rules, locked items can be unlocked by hand */}
           {locked &&
             (difficulty === 1 ? (
@@ -99,7 +112,7 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
                 <span className="sr-only">{t('inventory.notUnlocked')}</span>
               </span>
             ))}
-          {tile.displayName}
+          {wrappableName(tile.displayName)}
         </h1>
         {doc?.statement && (
           <p className="mb-2">
