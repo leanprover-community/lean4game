@@ -58,83 +58,94 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
   const mathlibDoc = doc?.mathlibDoc
 
   return (
-    <div className="absolute inset-0 z-10 overflow-y-auto bg-(--bg) p-4">
-      <button
-        type="button"
-        className={twMerge(iconButtonClass, 'float-right text-xl')}
-        title={t('inventory.close')}
-        aria-label={t('inventory.close')}
-        onClick={closeDoc}
-      >
-        <FontAwesomeIcon icon={faXmark} />
-      </button>
-      <h1 className="mt-2 mb-1 text-2xl font-black text-(--text-h)">
-        {/* with the medium rules, locked items can be unlocked by hand */}
-        {locked &&
-          (difficulty === 1 ? (
-            <button
-              type="button"
-              className={twMerge(
-                lockClass,
-                'cursor-pointer hover:text-primary',
+    <div className="absolute inset-0 z-10 flex-col overflow-y-auto bg-(--bg)">
+      {/* the X fixed at every height, with its own strip (pr-8) so they don't overlap */}
+      <div className="sticky top-0 z-10 h-0 shrink-0 self-end">
+        <div className="pt-4">
+          <button
+            type="button"
+            className={twMerge(iconButtonClass, 'mt-2 text-xl')}
+            title={t('inventory.close')}
+            aria-label={t('inventory.close')}
+            onClick={closeDoc}
+          >
+            <FontAwesomeIcon icon={faXmark} />
+          </button>
+        </div>
+      </div>
+      <div className="p-4 pr-8">
+        <h1 className="mt-2 mb-1 text-2xl font-black text-(--text-h)">
+          {/* with the medium rules, locked items can be unlocked by hand */}
+          {locked &&
+            (difficulty === 1 ? (
+              <button
+                type="button"
+                className={twMerge(
+                  lockClass,
+                  'cursor-pointer hover:text-primary',
+                )}
+                title={t('inventory.unlock')}
+                aria-label={t('inventory.unlock')}
+                onClick={() => {
+                  addToInventory([tile.name])
+                  closeDoc()
+                }}
+              >
+                <FontAwesomeIcon icon={faLock} />
+              </button>
+            ) : (
+              <span className={lockClass} title={t('inventory.notUnlocked')}>
+                <FontAwesomeIcon icon={faLock} />
+                <span className="sr-only">{t('inventory.notUnlocked')}</span>
+              </span>
+            ))}
+          {tile.displayName}
+        </h1>
+        {doc?.statement && (
+          <p className="mb-2">
+            <code className="text-sm">{doc.statement}</code>
+          </p>
+        )}
+        <Markdown game={gameId?.replace(/^g\//, '')}>
+          {gameT(doc?.content ?? '')}
+        </Markdown>
+        {(proven || introducedIn.length > 0 || mathlibDoc) && (
+          <>
+            <h2 className="mt-4 mb-1 text-xl font-bold text-(--text-h)">
+              {t('inventory.furtherDetails')}
+            </h2>
+            <ul className="mx-6 list-disc">
+              {introducedIn.length > 0 && (
+                <li>
+                  {t('inventory.introducedIn')}{' '}
+                  {introducedIn.map((it, i) => (
+                    <Fragment key={`${it.world}-${it.level}`}>
+                      {i > 0 && ', '}
+                      {levelLink(it.world, it.level)}
+                    </Fragment>
+                  ))}
+                </li>
               )}
-              title={t('inventory.unlock')}
-              aria-label={t('inventory.unlock')}
-              onClick={() => {
-                addToInventory([tile.name])
-                closeDoc()
-              }}
-            >
-              <FontAwesomeIcon icon={faLock} />
-            </button>
-          ) : (
-            <span className={lockClass} title={t('inventory.notUnlocked')}>
-              <FontAwesomeIcon icon={faLock} />
-              <span className="sr-only">{t('inventory.notUnlocked')}</span>
-            </span>
-          ))}
-        {tile.displayName}
-      </h1>
-      {doc?.statement && (
-        <p className="mb-2">
-          <code className="text-sm">{doc.statement}</code>
-        </p>
-      )}
-      <Markdown game={gameId?.replace(/^g\//, '')}>
-        {gameT(doc?.content ?? '')}
-      </Markdown>
-      {(proven || introducedIn.length > 0 || mathlibDoc) && (
-        <>
-          <h2 className="mt-4 mb-1 text-xl font-bold text-(--text-h)">
-            {t('inventory.furtherDetails')}
-          </h2>
-          <ul className="mx-6 list-disc">
-            {introducedIn.length > 0 && (
-              <li>
-                {t('inventory.introducedIn')}{' '}
-                {introducedIn.map((it, i) => (
-                  <Fragment key={`${it.world}-${it.level}`}>
-                    {i > 0 && ', '}
-                    {levelLink(it.world, it.level)}
-                  </Fragment>
-                ))}
-              </li>
-            )}
-            {proven && (
-              <li>
-                {t('inventory.provenIn')} {levelLink(world, tile.level!)}
-              </li>
-            )}
-            {mathlibDoc && (
-              <li>
-                <a href={mathlibDoc} target="_blank" rel="noopener noreferrer">
-                  {t('inventory.mathlibDoc')}
-                </a>
-              </li>
-            )}
-          </ul>
-        </>
-      )}
+              {proven && (
+                <li>
+                  {t('inventory.provenIn')} {levelLink(world, tile.level!)}
+                </li>
+              )}
+              {mathlibDoc && (
+                <li>
+                  <a
+                    href={mathlibDoc}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t('inventory.mathlibDoc')}
+                  </a>
+                </li>
+              )}
+            </ul>
+          </>
+        )}
+      </div>
     </div>
   )
 }
