@@ -1,5 +1,5 @@
 import type { ApiProofStep } from '../../api'
-import type { LineMark } from '../../components/code/CodeArea'
+import type { LineMark, LineRange } from '../../components/code/CodeArea'
 import { solvesGoal } from '../../state/proof-atoms'
 
 /**
@@ -61,7 +61,7 @@ const markRank: Record<LineMark['severity'], number> = {
   error: 3,
 }
 
-const severityOf: Record<number, LineMark['severity']> = {
+const severityOf: Record<number, LineRange['severity']> = {
   1: 'error',
   2: 'warning',
 }
