@@ -1,36 +1,14 @@
-import {
-  type ComponentProps,
-  type ComponentType,
-  type RefObject,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { type ComponentProps, type RefObject, useMemo } from 'react'
 import { twMerge } from 'tailwind-merge'
 
-import {
-  highlightLines,
-  identifiersOf,
-  type Token,
-  tokenClass,
-} from './lean-highlight'
-import {
-  type LineMark,
-  messagesAt,
-  occurrenceColumns,
-  selectedName,
-  severityByColumn,
-  underlines,
-} from './marks'
+import { highlightLines, type Token, tokenClass } from './lean-highlight'
 
-export type { LineMark, LineRange } from './marks'
-
-/** What a hover is shown for: a tactic, or another name, e.g. of a theorem */
-export type HoverComponent = ComponentType<{
-  name: string
-  kind: 'tactic' | 'name'
-}>
+/** What the check says about a line of the text, shown in the gutter and the text */
+export interface LineMark {
+  severity: 'error' | 'warning' | 'information' | 'solved'
+  /** the column from which the message applies, underlined to the end of the line */
+  from?: number
+}
 
 /**
  * The layout both layers share, so that the highlighted copy wraps exactly like the text
@@ -87,7 +65,6 @@ export function CodeArea({
   marks,
   currentLine,
   stale = false,
-  NameHover,
   className,
   textareaClassName,
   disabled,
@@ -99,34 +76,9 @@ export function CodeArea({
   marks?: ReadonlyMap<number, LineMark>
   currentLine?: number
   stale?: boolean
-  /** shown when hovering a name in the code, e.g. its documentation */
-  NameHover?: HoverComponent
   textareaClassName?: string
 }) {
   const lines = useMemo(() => highlightLines(value), [value])
-  const container = useRef<HTMLDivElement>(null)
-  // the name that is selected, whose other occurrences are highlighted
-  const [occurrence, setOccurrence] = useState<string>()
-  useEffect(() => {
-    const textarea = ref.current
-    if (!textarea) return
-    const update = () => {
-      const name =
-        document.activeElement === textarea
-          ? selectedName(
-              textarea.value,
-              textarea.selectionStart,
-              textarea.selectionEnd,
-            )
-          : undefined
-      setOccurrence(name)
-    }
-    const events = ['select', 'keyup', 'mouseup', 'input', 'focus', 'blur']
-    for (const event of events) textarea.addEventListener(event, update)
-    return () => {
-      for (const event of events) textarea.removeEventListener(event, update)
-    }
-  }, [ref])
   // room for the widest number and a mark
   const gutterWidth = gutter
     ? `${String(lines.length).length + 3}ch`
@@ -134,7 +86,6 @@ export function CodeArea({
 
   return (
     <div
-      ref={container}
       className={twMerge(
         'group/code relative grid min-h-0 overflow-y-auto',
         'focus-within:ring-1 focus-within:ring-primary',
@@ -198,13 +149,7 @@ export function CodeArea({
                   <span>{i + 1}</span>
                 </span>
               )}
-              <Line
-                tokens={tokens}
-                mark={stale ? undefined : mark}
-                lineIndex={i}
-                occurrence={occurrence}
-                hoverNames={NameHover !== undefined}
-              />
+              <Line tokens={tokens} mark={stale ? undefined : mark} />
             </div>
           )
         })}
@@ -230,280 +175,50 @@ export function CodeArea({
         style={{ paddingLeft: gutterWidth && `calc(${gutterWidth} + 0.5rem)` }}
         {...props}
       />
-      <CodeHover
-        container={container}
-        value={value}
-        marks={stale ? undefined : marks}
-        NameHover={NameHover}
-      />
     </div>
   )
 }
 
-/**
- * A line's tokens, with the parts that the mark's messages apply to underlined. These
- * parts take the mouse, which the text field above them does not, so that `DiagnosticHover`
- * finds them with `elementsFromPoint`: `data-diag-line` and `data-diag-col` say where.
- */
-function Line({
-  tokens,
-  mark,
-  lineIndex,
-  occurrence,
-  hoverNames,
-}: {
-  tokens: Token[]
-  mark?: LineMark
-  lineIndex: number
-  occurrence?: string
-  /** the names in the line take the mouse, to show something when hovering them */
-  hoverNames: boolean
-}) {
+/** A line's tokens, underlined from the mark's column */
+function Line({ tokens, mark }: { tokens: Token[]; mark?: LineMark }) {
   // an empty line still needs its height
   if (tokens.length === 0) return '​'
-  const text = tokens.map(t => t.text).join('')
-  const severities = severityByColumn(text, underlines(text, mark?.ranges))
-  // the other occurrences of the selected name, but not in comments or strings
-  const named = occurrence ? occurrenceColumns(text, occurrence) : undefined
-  if (named) {
-    let at = 0
-    for (const token of tokens) {
-      if (token.kind === 'comment' || token.kind === 'string')
-        named.fill(false, at, at + token.text.length)
-      at += token.text.length
-    }
-  }
-  // the names which are not tactics, which have a token of their own
-  const words = Array.from<{ name: string; from: number } | undefined>({
-    length: text.length,
-  })
-  if (hoverNames) {
-    let at = 0
-    for (const token of tokens) {
-      if (token.kind === 'text')
-        for (const id of identifiersOf(token.text)) {
-          const word = { name: id.name, from: at + id.from }
-          for (let c = word.from; c < at + id.to; c++) words[c] = word
-        }
-      at += token.text.length
-    }
-  }
-  if (
-    severities.every(s => s === undefined) &&
-    !named?.includes(true) &&
-    words.every(w => w === undefined)
-  )
-    return tokens.map((t, i) => (
-      <TokenSpan
-        key={i}
-        token={t}
-        tactic={t.kind === 'tactic' ? t.text : undefined}
-      />
-    ))
+  const underline = mark && markClass[mark.severity].text
+  if (!underline) return tokens.map((t, i) => <TokenSpan key={i} token={t} />)
 
-  // the way each column is shown
-  const key = (column: number) =>
-    `${severities[column] ?? ''}${named?.[column] ? '*' : ''}${words[column]?.from ?? ''}`
+  const text = tokens.map(t => t.text).join('')
+  const end = text.trimEnd().length
+  const start = Math.max(0, Math.min(mark.from ?? 0, end - 1))
+  // at least the indentation is not underlined
+  const from = Math.max(start, text.length - text.trimStart().length)
   const out = []
   let offset = 0
   for (const [i, token] of tokens.entries()) {
-    // cut the token where the way it is shown changes
-    let start = 0
-    for (let c = 1; c <= token.text.length; c++) {
-      if (c < token.text.length && key(offset + c) === key(offset + start))
-        continue
-      const severity = severities[offset + start]
-      const isOccurrence = named?.[offset + start] === true
+    const tokenEnd = offset + token.text.length
+    // before the underline, underlined, after it: each cut at or after the one before
+    const before = Math.max(offset, Math.min(from, tokenEnd))
+    const after = Math.max(before, Math.min(end, tokenEnd))
+    const cuts = [offset, before, after, tokenEnd]
+    for (let c = 0; c < 3; c++) {
+      const piece = token.text.slice(cuts[c] - offset, cuts[c + 1] - offset)
+      if (piece.length === 0) continue
       out.push(
         <TokenSpan
-          key={`${i}-${start}`}
-          token={{ ...token, text: token.text.slice(start, c) }}
-          className={twMerge(
-            severity && markClass[severity].text,
-            isOccurrence && 'rounded-xs bg-primary/20',
-          )}
-          diag={severity ? { line: lineIndex, col: offset + start } : undefined}
-          occurrence={isOccurrence}
-          tactic={token.kind === 'tactic' ? token.text : undefined}
-          name={words[offset + start]?.name}
+          key={`${i}-${c}`}
+          token={{ ...token, text: piece }}
+          className={c === 1 ? underline : undefined}
         />,
       )
-      start = c
     }
-    offset += token.text.length
+    offset = tokenEnd
   }
   return out
 }
 
-function TokenSpan({
-  token,
-  className,
-  diag,
-  occurrence,
-  tactic,
-  name,
-}: {
-  token: Token
-  className?: string
-  diag?: { line: number; col: number }
-  occurrence?: boolean
-  /** the name of the tactic this is a part of, to show its documentation on hover */
-  tactic?: string
-  /** the name this is a part of, which is not a tactic */
-  name?: string
-}) {
+function TokenSpan({ token, className }: { token: Token; className?: string }) {
   const kind = tokenClass[token.kind]
-  if (!kind && !className && !name) return token.text
-  return (
-    <span
-      className={twMerge(
-        kind,
-        className,
-        (diag || tactic || name) && 'pointer-events-auto',
-      )}
-      data-diag-line={diag?.line}
-      data-diag-col={diag?.col}
-      data-tactic={tactic}
-      data-name={name}
-      data-occurrence={occurrence || undefined}
-    >
-      {token.text}
-    </span>
-  )
-}
-
-const hoverColor = {
-  error: 'text-red-700 dark:text-red-400',
-  warning: 'text-amber-700 dark:text-amber-400',
-  information: 'text-sky-700 dark:text-sky-400',
-}
-
-/**
- * Shows what there is to know about the text under the pointer, like the hover of an
- * editor: the messages of the check on the text they are underlined in, and the
- * documentation of a tactic. The text field is above the highlighted text, so what is
- * under the pointer is found by `elementsFromPoint`.
- */
-function CodeHover({
-  container,
-  value,
-  marks,
-  NameHover,
-}: {
-  container: RefObject<HTMLDivElement | null>
-  value: string
-  marks?: ReadonlyMap<number, LineMark>
-  NameHover?: HoverComponent
-}) {
-  const [hover, setHover] = useState<{
-    x: number
-    y: number
-    messages: ReturnType<typeof messagesAt>
-    target?: { name: string; kind: 'tactic' | 'name' }
-    // what is shown belongs to a text and its check
-    value: string
-    marks?: ReadonlyMap<number, LineMark>
-  } | null>(null)
-
-  const active = marks !== undefined || NameHover !== undefined
-  useEffect(() => {
-    const element = container.current
-    if (!element || !active) return
-    const lines = value.split('\n')
-    const move = (e: MouseEvent) => {
-      const found = document
-        .elementsFromPoint(e.clientX, e.clientY)
-        .find(
-          (el): el is HTMLElement =>
-            el instanceof HTMLElement &&
-            (el.dataset.diagLine !== undefined ||
-              el.dataset.tactic !== undefined ||
-              el.dataset.name !== undefined),
-        )
-      if (!found) return setHover(null)
-      const line = Number(found.dataset.diagLine)
-      const col = Number(found.dataset.diagCol)
-      const messages =
-        found.dataset.diagLine === undefined
-          ? []
-          : messagesAt(lines[line] ?? '', marks?.get(line)?.ranges, col)
-      const target = !NameHover
-        ? undefined
-        : found.dataset.tactic !== undefined
-          ? { name: found.dataset.tactic, kind: 'tactic' as const }
-          : found.dataset.name !== undefined
-            ? { name: found.dataset.name, kind: 'name' as const }
-            : undefined
-      if (messages.length === 0 && target === undefined) return setHover(null)
-      setHover({
-        x: e.clientX,
-        y: e.clientY,
-        messages,
-        target,
-        value,
-        marks,
-      })
-    }
-    const hide = () => setHover(null)
-    element.addEventListener('mousemove', move)
-    element.addEventListener('mouseleave', hide)
-    element.addEventListener('scroll', hide)
-    element.addEventListener('keydown', hide)
-    return () => {
-      element.removeEventListener('mousemove', move)
-      element.removeEventListener('mouseleave', hide)
-      element.removeEventListener('scroll', hide)
-      element.removeEventListener('keydown', hide)
-    }
-  }, [container, value, marks, NameHover, active])
-
-  if (!hover || hover.value !== value || hover.marks !== marks) return null
-  const below = hover.y < window.innerHeight * 0.6
-  return (
-    <div
-      role="tooltip"
-      data-diag-tooltip
-      className={twMerge(
-        'pointer-events-none fixed z-50 max-h-64 w-max max-w-md overflow-hidden',
-        'rounded-sm border border-(--border) bg-(--bg) px-2 py-1.5 shadow-lg',
-        'font-mono text-xs whitespace-pre-wrap wrap-break-word text-(--text-h)',
-        // hidden unless it has something to show, e.g. for a name without documentation
-        'hidden has-[div:not(:empty)]:block',
-      )}
-      style={{
-        left: Math.max(8, Math.min(hover.x + 12, window.innerWidth - 448 - 16)),
-        ...(below
-          ? { top: hover.y + 18 }
-          : { bottom: window.innerHeight - hover.y + 12 }),
-      }}
-    >
-      {hover.messages.map((m, i) => (
-        <div
-          key={i}
-          className={twMerge(
-            i > 0 && 'mt-1.5 border-t border-(--border) pt-1.5',
-          )}
-        >
-          <span className={twMerge('font-bold', hoverColor[m.severity])}>
-            {m.severity}:{' '}
-          </span>
-          {m.message}
-        </div>
-      ))}
-      {hover.target !== undefined && (
-        <div
-          className={twMerge(
-            hover.messages.length > 0 &&
-              'mt-1.5 border-t border-(--border) pt-1.5',
-          )}
-        >
-          {NameHover && (
-            <NameHover name={hover.target.name} kind={hover.target.kind} />
-          )}
-        </div>
-      )}
-    </div>
-  )
+  if (!kind && !className) return token.text
+  return <span className={twMerge(kind, className)}>{token.text}</span>
 }
 
 /** Highlighted Lean code that is not edited, e.g. an entered command */

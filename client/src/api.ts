@@ -120,12 +120,6 @@ export interface ApiDiagnostic {
   /** 0-based line relative to the first tactic */
   line: number
   character: number
-  /**
-   * The end of the range of the message, like `line` and `character`. Missing for games
-   * which use an older GameServer.
-   */
-  endLine?: number
-  endCharacter?: number
 }
 
 /** A game to be displayed on the landing page */

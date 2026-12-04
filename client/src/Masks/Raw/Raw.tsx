@@ -12,7 +12,6 @@ import { GoalTabs } from '../../GoalView/GoalTabs'
 import { HoverProvider } from '../../GoalView/HoverCode'
 import { useAbbreviations } from '../../hooks/useAbbreviations'
 import { useFocusOnLevelOpen } from '../../hooks/useFocusOnLevelOpen'
-import { NameHover } from '../../Inventory/NameHover'
 import { proofOfCode } from '../../state/progress-schema'
 import {
   hasError,
@@ -22,12 +21,7 @@ import {
   proofCheckHeldAtom,
 } from '../../state/proof-atoms'
 import { levelInfoAtom } from '../../state/query-atoms'
-import {
-  insertText,
-  lineAt,
-  newLineAt,
-  toggleComment,
-} from '../../utils/textarea'
+import { insertText, lineAt, newLineAt } from '../../utils/textarea'
 import { useLeanPhaseText } from '../LeanProgress'
 import { AbbreviationBar } from '../Typewriter/CommandInput'
 import { lineMarks, stepAtLine } from './proof-lines'
@@ -124,7 +118,6 @@ export function Raw() {
               ref={textareaRef}
               gutter
               marks={marks}
-              NameHover={NameHover}
               currentLine={caretLine}
               stale={stale}
               rows={3}
@@ -161,19 +154,6 @@ export function Raw() {
                   )
                   abbreviations.input()
                   updateCursorLine()
-                }
-                // Ctrl+/ (Cmd+/) comments or uncomments the selected lines
-                if (
-                  (ev.ctrlKey || ev.metaKey) &&
-                  !ev.altKey &&
-                  (ev.key === '/' || ev.code === 'Slash') &&
-                  !ev.nativeEvent.isComposing
-                ) {
-                  ev.preventDefault()
-                  if (toggleComment(ev.currentTarget)) {
-                    abbreviations.input()
-                    updateCursorLine()
-                  }
                 }
                 // otherwise Tab moves the focus as usual
                 if (ev.key === 'Tab' && abbreviations.tracking) {

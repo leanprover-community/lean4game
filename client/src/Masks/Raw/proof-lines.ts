@@ -1,5 +1,5 @@
 import type { ApiProofStep } from '../../api'
-import type { LineMark, LineRange } from '../../components/code/CodeArea'
+import type { LineMark } from '../../components/code/CodeArea'
 import { solvesGoal } from '../../state/proof-atoms'
 
 /**
@@ -51,9 +51,6 @@ function indentOf(line: string) {
   return line.length - line.trimStart().length
 }
 
-/** The indentation the server gives each tactic in the document it checks, see `proofCheck.ts` */
-const TACTIC_INDENT = 2
-
 const markRank: Record<LineMark['severity'], number> = {
   information: 0,
   solved: 1,
@@ -61,15 +58,14 @@ const markRank: Record<LineMark['severity'], number> = {
   error: 3,
 }
 
-const severityOf: Record<number, LineRange['severity']> = {
+const severityOf: Record<number, LineMark['severity']> = {
   1: 'error',
   2: 'warning',
 }
 
 /**
  * What the check of `steps` says about each line of `text`, by 0-based line: the most
- * severe of its messages, with the parts of the line they apply to, or that its step
- * solves a goal
+ * severe of its messages, from their column, or that its step solves a goal
  */
 export function lineMarks(steps: ApiProofStep[], text: string) {
   const textLines = text.split('\n')
@@ -80,50 +76,19 @@ export function lineMarks(steps: ApiProofStep[], text: string) {
   const put = (textLine: number | undefined, mark: LineMark) => {
     if (textLine === undefined) return
     const old = marks.get(textLine)
-    marks.set(textLine, {
-      severity:
-        !old || markRank[mark.severity] > markRank[old.severity]
-          ? mark.severity
-          : old.severity,
-      ranges: [...(old?.ranges ?? []), ...(mark.ranges ?? [])],
-    })
+    if (!old || markRank[mark.severity] > markRank[old.severity])
+      marks.set(textLine, mark)
   }
-  /**
-   * The column in the text of a column in the check: the server indents the tactics, and
-   * `proofOfCode` removed the indentation of the first line from them.
-   */
-  const column = (textLine: number, character: number) =>
-    Math.max(
-      0,
-      character - TACTIC_INDENT + Math.min(indentOf(textLines[textLine]), base),
-    )
   const starts = stepStarts(steps)
   steps.forEach((step, i) => {
     for (const d of step.diagnostics) {
       if (d.message.trim().length === 0) continue
-      const first = d.line
-      const textLine = lines[first] as number | undefined
+      const textLine = lines[d.line] as number | undefined
       if (textLine === undefined) continue
-      const severity = severityOf[d.severity] ?? 'information'
-      // messages of games with an older GameServer have no end: they go to the line's end
-      const last = Math.min(
-        Math.max(d.endLine ?? first, first),
-        lines.length - 1,
-      )
-      for (let k = first; k <= last; k++) {
-        const lineAt = lines[k]
-        const from = k === first ? column(lineAt, d.character) : 0
-        const to =
-          d.endLine === undefined
-            ? undefined
-            : k === last && k === d.endLine
-              ? column(lineAt, d.endCharacter ?? 0)
-              : textLines[lineAt].length
-        put(lineAt, {
-          severity,
-          ranges: [{ severity, from, to, message: d.message }],
-        })
-      }
+      put(textLine, {
+        severity: severityOf[d.severity] ?? 'information',
+        from: d.character + Math.min(indentOf(textLines[textLine]), base),
+      })
     }
     const start = starts[i]
     if (start !== undefined && solvesGoal(steps, i))

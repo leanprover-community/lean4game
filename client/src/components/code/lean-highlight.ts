@@ -54,18 +54,6 @@ const keywords = new Set([
 /** Tokens after which an identifier is a tactic, besides the start of a line */
 const tacticAfter = new Set(['by', ';', '<;>', '·', '.', '|', 'then', 'else'])
 
-/** An identifier, possibly qualified like `Nat.add_comm`, but `λ` is a keyword */
-const identifier = String.raw`(?![λΠΣ])[\p{L}_][\p{L}\p{N}_'!?₀-₉ₐ-ₜᵢ-ᵪ]*(?:\.[\p{L}_][\p{L}\p{N}_'!?₀-₉ₐ-ₜᵢ-ᵪ]*)*`
-
-/** The identifiers of a line of code, with their columns */
-export function identifiersOf(line: string) {
-  return [...line.matchAll(new RegExp(identifier, 'gu'))].map(m => ({
-    name: m[0],
-    from: m.index,
-    to: m.index + m[0].length,
-  }))
-}
-
 const tokenPattern = new RegExp(
   [
     // a string, possibly not closed yet
@@ -74,7 +62,7 @@ const tokenPattern = new RegExp(
     String.raw`\?[\p{L}_][\p{L}\p{N}_'!?]*|\?_|_(?![\p{L}\p{N}_])`,
     String.raw`\d+(?:\.\d+)?`,
     // an identifier, possibly qualified like `Nat.add_comm`, but `λ` is a keyword
-    identifier,
+    String.raw`(?![λΠΣ])[\p{L}_][\p{L}\p{N}_'!?₀-₉ₐ-ₜᵢ-ᵪ]*(?:\.[\p{L}_][\p{L}\p{N}_'!?₀-₉ₐ-ₜᵢ-ᵪ]*)*`,
     String.raw`<;>|:=|[λΠΣ]`,
     String.raw`[()[\]{}⟨⟩]`,
     String.raw`\s+`,

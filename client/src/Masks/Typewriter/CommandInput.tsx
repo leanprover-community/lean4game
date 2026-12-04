@@ -18,7 +18,6 @@ import {
   abbreviationSuggestions,
   useAbbreviations,
 } from '../../hooks/useAbbreviations'
-import { NameHover } from '../../Inventory/NameHover'
 import { mobileAtom } from '../../state/preferences-atoms'
 import { insertText, newLineAt } from '../../utils/textarea'
 
@@ -140,7 +139,6 @@ export function CommandInput({
         rows={1}
         value={value}
         disabled={disabled}
-        NameHover={NameHover}
         aria-label={placeholder}
         placeholder={placeholder}
         className={twMerge(
