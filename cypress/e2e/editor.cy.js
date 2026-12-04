@@ -19,6 +19,30 @@ function openLevel(mask, checks) {
   }
 }
 
+/**
+ * Moves the pointer over the first element matching `selector`, which is under the text
+ * field, until the tooltip shows all of `texts`, or nothing if there are none. The pointer
+ * moves again on every try: a new result of the check replaces the marks, which resets a
+ * hover, and a real pointer keeps moving, but a single event may come too early.
+ */
+function hoverShows(selector, texts = []) {
+  cy.get('textarea').should($textarea => {
+    const target = Cypress.$(selector).first()[0]
+    expect(target, `an element for ${selector}`).not.to.equal(undefined)
+    const rect = target.getBoundingClientRect()
+    $textarea[0].dispatchEvent(
+      new MouseEvent('mousemove', {
+        bubbles: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+      }),
+    )
+    const tooltip = Cypress.$('[data-diag-tooltip]:visible')
+    if (texts.length === 0) expect(tooltip.length, 'a tooltip').to.equal(0)
+    for (const text of texts) expect(tooltip.text()).to.contain(text)
+  })
+}
+
 describe('Raw mask', () => {
   it('keeps the indentation on a new line, deeper after `by`', () => {
     const checks = []
@@ -38,15 +62,20 @@ describe('Raw mask gutter', () => {
     cy.get('[data-line-number="1"]').should('not.have.attr', 'data-mark')
   })
 
-  it('underlines an error from the column Lean reported', () => {
+  it('underlines exactly the part of the error and shows it on hover', () => {
     const checks = []
     openLevel('raw', checks)
-    cy.get('textarea').type('rw [nope]')
-    cy.get('[data-line-number="1"]').should('have.attr', 'data-mark', 'error')
-    // from `nope` on, not from 2 columns later: the server indents the tactics
-    cy.get('[class*="decoration-wavy"]').then($spans => {
-      expect($spans.text()).to.equal('nope]')
+    cy.get('textarea').type('rw [h]{enter}{enter}rw [nope]')
+    cy.get('[data-line-number="3"]').should('have.attr', 'data-mark', 'error')
+    // the range of the message, not the rest of the line
+    cy.get('[data-diag-line="2"]').then($spans => {
+      expect($spans.text()).to.equal('nope')
     })
+    cy.get('[data-diag-tooltip]').should('not.exist')
+    hoverShows('[data-diag-line="2"]', ['error', 'nope'])
+    // gone when the pointer leaves
+    cy.get('textarea').parent().trigger('mouseleave')
+    cy.get('[data-diag-tooltip]').should('not.exist')
   })
 
   it('wraps the highlighted copy exactly like the text field', () => {
