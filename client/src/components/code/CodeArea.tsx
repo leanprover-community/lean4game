@@ -1,5 +1,6 @@
 import {
   type ComponentProps,
+  type ComponentType,
   type RefObject,
   useEffect,
   useMemo,
@@ -75,6 +76,7 @@ export function CodeArea({
   marks,
   currentLine,
   stale = false,
+  TacticHover,
   className,
   textareaClassName,
   disabled,
@@ -86,6 +88,8 @@ export function CodeArea({
   marks?: ReadonlyMap<number, LineMark>
   currentLine?: number
   stale?: boolean
+  /** shown when hovering the tactic `name`, e.g. its documentation */
+  TacticHover?: ComponentType<{ name: string }>
   textareaClassName?: string
 }) {
   const lines = useMemo(() => highlightLines(value), [value])
@@ -214,10 +218,11 @@ export function CodeArea({
         style={{ paddingLeft: gutterWidth && `calc(${gutterWidth} + 0.5rem)` }}
         {...props}
       />
-      <DiagnosticHover
+      <CodeHover
         container={container}
         value={value}
         marks={stale ? undefined : marks}
+        TacticHover={TacticHover}
       />
     </div>
   )
@@ -254,7 +259,13 @@ function Line({
     }
   }
   if (severities.every(s => s === undefined) && !named?.includes(true))
-    return tokens.map((t, i) => <TokenSpan key={i} token={t} />)
+    return tokens.map((t, i) => (
+      <TokenSpan
+        key={i}
+        token={t}
+        tactic={t.kind === 'tactic' ? t.text : undefined}
+      />
+    ))
 
   // the way each column is shown
   const key = (column: number) =>
@@ -279,6 +290,7 @@ function Line({
           )}
           diag={severity ? { line: lineIndex, col: offset + start } : undefined}
           occurrence={isOccurrence}
+          tactic={token.kind === 'tactic' ? token.text : undefined}
         />,
       )
       start = c
@@ -293,19 +305,27 @@ function TokenSpan({
   className,
   diag,
   occurrence,
+  tactic,
 }: {
   token: Token
   className?: string
   diag?: { line: number; col: number }
   occurrence?: boolean
+  /** the name of the tactic this is a part of, to show its documentation on hover */
+  tactic?: string
 }) {
   const kind = tokenClass[token.kind]
   if (!kind && !className) return token.text
   return (
     <span
-      className={twMerge(kind, className, diag && 'pointer-events-auto')}
+      className={twMerge(
+        kind,
+        className,
+        (diag || tactic) && 'pointer-events-auto',
+      )}
       data-diag-line={diag?.line}
       data-diag-col={diag?.col}
+      data-tactic={tactic}
       data-occurrence={occurrence || undefined}
     >
       {token.text}
@@ -320,49 +340,63 @@ const hoverColor = {
 }
 
 /**
- * Shows the messages of the check on hovering the text they are underlined in, like the
- * hover of an editor. The text field is above the underlined text, so the underlined
- * text under the pointer is found by `elementsFromPoint`.
+ * Shows what there is to know about the text under the pointer, like the hover of an
+ * editor: the messages of the check on the text they are underlined in, and the
+ * documentation of a tactic. The text field is above the highlighted text, so what is
+ * under the pointer is found by `elementsFromPoint`.
  */
-function DiagnosticHover({
+function CodeHover({
   container,
   value,
   marks,
+  TacticHover,
 }: {
   container: RefObject<HTMLDivElement | null>
   value: string
   marks?: ReadonlyMap<number, LineMark>
+  TacticHover?: ComponentType<{ name: string }>
 }) {
   const [hover, setHover] = useState<{
     x: number
     y: number
     messages: ReturnType<typeof messagesAt>
+    tactic?: string
     // what is shown belongs to a text and its check
     value: string
-    marks: ReadonlyMap<number, LineMark>
+    marks?: ReadonlyMap<number, LineMark>
   } | null>(null)
 
+  const active = marks !== undefined || TacticHover !== undefined
   useEffect(() => {
     const element = container.current
-    if (!element || !marks) return
+    if (!element || !active) return
     const lines = value.split('\n')
     const move = (e: MouseEvent) => {
       const found = document
         .elementsFromPoint(e.clientX, e.clientY)
         .find(
           (el): el is HTMLElement =>
-            el instanceof HTMLElement && el.dataset.diagLine !== undefined,
+            el instanceof HTMLElement &&
+            (el.dataset.diagLine !== undefined ||
+              el.dataset.tactic !== undefined),
         )
       if (!found) return setHover(null)
       const line = Number(found.dataset.diagLine)
       const col = Number(found.dataset.diagCol)
-      const messages = messagesAt(
-        lines[line] ?? '',
-        marks.get(line)?.ranges,
-        col,
-      )
-      if (messages.length === 0) return setHover(null)
-      setHover({ x: e.clientX, y: e.clientY, messages, value, marks })
+      const messages =
+        found.dataset.diagLine === undefined
+          ? []
+          : messagesAt(lines[line] ?? '', marks?.get(line)?.ranges, col)
+      const tactic = TacticHover ? found.dataset.tactic : undefined
+      if (messages.length === 0 && tactic === undefined) return setHover(null)
+      setHover({
+        x: e.clientX,
+        y: e.clientY,
+        messages,
+        tactic,
+        value,
+        marks,
+      })
     }
     const hide = () => setHover(null)
     element.addEventListener('mousemove', move)
@@ -375,7 +409,7 @@ function DiagnosticHover({
       element.removeEventListener('scroll', hide)
       element.removeEventListener('keydown', hide)
     }
-  }, [container, value, marks])
+  }, [container, value, marks, TacticHover, active])
 
   if (!hover || hover.value !== value || hover.marks !== marks) return null
   const below = hover.y < window.innerHeight * 0.6
@@ -387,6 +421,8 @@ function DiagnosticHover({
         'pointer-events-none fixed z-50 max-h-64 w-max max-w-md overflow-hidden',
         'rounded-sm border border-(--border) bg-(--bg) px-2 py-1.5 shadow-lg',
         'font-mono text-xs whitespace-pre-wrap wrap-break-word text-(--text-h)',
+        // hidden unless it has something to show, e.g. for a tactic without documentation
+        'hidden has-[div:not(:empty)]:block',
       )}
       style={{
         left: Math.max(8, Math.min(hover.x + 12, window.innerWidth - 448 - 16)),
@@ -408,6 +444,16 @@ function DiagnosticHover({
           {m.message}
         </div>
       ))}
+      {hover.tactic !== undefined && (
+        <div
+          className={twMerge(
+            hover.messages.length > 0 &&
+              'mt-1.5 border-t border-(--border) pt-1.5',
+          )}
+        >
+          {TacticHover && <TacticHover name={hover.tactic} />}
+        </div>
+      )}
     </div>
   )
 }
