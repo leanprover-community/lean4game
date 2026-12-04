@@ -143,6 +143,32 @@ describe('Raw mask gutter', () => {
     cy.get('[data-diag-tooltip]').should('not.be.visible')
   })
 
+  it('shows the documentation of a theorem on hover, not of a hypothesis', () => {
+    const checks = []
+    openLevel('raw', checks)
+    cy.get('textarea').type('rw [Nat.add_comm, h]')
+    cy.get('textarea').blur()
+    cy.wait('@check')
+    cy.get('[data-line-number="1"]').should('exist')
+    const hover = name =>
+      cy
+        .get(`[data-name="${name}"]`)
+        .first()
+        .then($span => {
+          const rect = $span[0].getBoundingClientRect()
+          cy.get('textarea').trigger('mousemove', {
+            force: true,
+            clientX: rect.left + rect.width / 2,
+            clientY: rect.top + rect.height / 2,
+          })
+        })
+    hover('Nat.add_comm')
+    cy.get('[data-diag-tooltip]').should('contain.text', 'Commutativity on')
+    // `h` is a hypothesis, which has no documentation
+    hover('h')
+    cy.get('[data-diag-tooltip]').should('not.be.visible')
+  })
+
   it('wraps the highlighted copy exactly like the text field', () => {
     const checks = []
     openLevel('raw', checks)
