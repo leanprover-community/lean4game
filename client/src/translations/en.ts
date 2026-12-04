@@ -139,6 +139,9 @@ export const en = {
   },
   inventory: {
     symbols: 'Symbols',
+    search: 'Search theorems, tactics, definitions',
+    clearSearch: 'Clear the search',
+    noResults: 'Nothing found',
     theorems: 'Theorems',
     tactics: 'Tactics',
     definitions: 'Definitions',

@@ -19,6 +19,21 @@ function openLevel(mask, checks) {
   cy.wait('@check', { requestTimeout: 60_000, responseTimeout: 60_000 })
 }
 
+/** Moves the pointer over the first text with the `data-name` `name`, under the text field */
+function hoverName(name) {
+  return cy
+    .get(`[data-name="${name}"]`)
+    .first()
+    .then($span => {
+      const rect = $span[0].getBoundingClientRect()
+      cy.get('textarea').trigger('mousemove', {
+        force: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+      })
+    })
+}
+
 describe('Raw mask', () => {
   it('checks the proof once typing pauses, not on every keystroke', () => {
     const checks = []
@@ -150,22 +165,10 @@ describe('Raw mask gutter', () => {
     cy.get('textarea').blur()
     cy.wait('@check')
     cy.get('[data-line-number="1"]').should('exist')
-    const hover = name =>
-      cy
-        .get(`[data-name="${name}"]`)
-        .first()
-        .then($span => {
-          const rect = $span[0].getBoundingClientRect()
-          cy.get('textarea').trigger('mousemove', {
-            force: true,
-            clientX: rect.left + rect.width / 2,
-            clientY: rect.top + rect.height / 2,
-          })
-        })
-    hover('Nat.add_comm')
+    hoverName('Nat.add_comm')
     cy.get('[data-diag-tooltip]').should('contain.text', 'Commutativity on')
     // `h` is a hypothesis, which has no documentation
-    hover('h')
+    hoverName('h')
     cy.get('[data-diag-tooltip]').should('not.be.visible')
   })
 
@@ -201,5 +204,37 @@ describe('Typewriter input', () => {
     )
     // nothing was submitted
     cy.wrap(checks).should('have.length', 1)
+  })
+})
+
+describe('Inventory search', () => {
+  it('filters the items of all tabs by keywords and opens their documentation', () => {
+    const checks = []
+    openLevel('raw', checks)
+    cy.get('input[aria-label="Search theorems, tactics, definitions"]').as(
+      'search',
+    )
+    // a theorem and a definition match `add`, the `rw` tactic does not
+    cy.get('@search').type('add')
+    cy.get('[data-search-results]').within(() => {
+      cy.contains('add_comm').should('exist')
+      // the definition `Add`, which is shown as `+`, matches by its name
+      cy.contains('Definitions (1)').should('exist')
+      cy.contains('rw').should('not.exist')
+    })
+    // every word has to match
+    cy.get('@search').type(' comm')
+    cy.get('[data-search-results]').within(() => {
+      cy.contains('add_comm').should('exist')
+      cy.contains('Definitions (').should('not.exist')
+    })
+    // the documentation is that of the item, although it is not in the current tab
+    cy.get('[data-search-results]').contains('add_comm').click()
+    cy.contains('Commutativity on')
+    cy.get('button[aria-label="Close"]:visible').first().click()
+    cy.get('@search').type('{esc}').should('have.value', '')
+    cy.get('[data-search-results]').should('not.exist')
+    cy.get('@search').type('zzzz')
+    cy.contains('Nothing found')
   })
 })

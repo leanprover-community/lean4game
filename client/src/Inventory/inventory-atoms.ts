@@ -211,6 +211,49 @@ export const currentInventoryTilesAtom = atom(get => {
     )
 })
 
+/** The text to search the inventory for, empty if not searching */
+export const inventorySearchAtom = atom('')
+
+/** Whether `tile` has every word of `words` in its names, title or category */
+function matchesWords(tile: ApiInventoryTile, words: string[]) {
+  const text = [tile.displayName, tile.name, tile.altTitle, tile.category]
+    .join(' ')
+    .toLowerCase()
+  return words.every(word => text.includes(word))
+}
+
+/**
+ * The items of all tabs which match the search, `undefined` if not searching. Like in the
+ * tabs, the ones in the user's inventory are unlocked, and hidden ones and locked ones, if
+ * the preferences say so, are not shown. Subtabs do not limit the search.
+ */
+export const inventorySearchResultsAtom = atom(get => {
+  const words = get(inventorySearchAtom)
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+  if (words.length === 0) return undefined
+  const userInventory = get(inventoryAtom) ?? []
+  const showLocked = get(preferencesAtom).showLockedInventory
+  const tiles = get(inventoryTilesAtom)
+  const find = (tab: InventoryTab) =>
+    tiles[tab]
+      .map(tile =>
+        userInventory.includes(tile.name) ? { ...tile, locked: false } : tile,
+      )
+      .filter(
+        tile =>
+          !tile.hidden &&
+          (showLocked || !tile.locked) &&
+          matchesWords(tile, words),
+      )
+  return {
+    [InventoryTab.theorem]: find(InventoryTab.theorem),
+    [InventoryTab.tactic]: find(InventoryTab.tactic),
+    [InventoryTab.definition]: find(InventoryTab.definition),
+  }
+})
+
 /**
  * Completing a level unlocks its new items and its own theorem for good. This also
  * catches up when opening a level which was completed before this was stored.
