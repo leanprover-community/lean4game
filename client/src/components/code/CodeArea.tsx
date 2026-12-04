@@ -12,6 +12,8 @@ import { highlightLines, type Token, tokenClass } from './lean-highlight'
 import {
   type LineMark,
   messagesAt,
+  occurrenceColumns,
+  selectedName,
   severityByColumn,
   underlines,
 } from './marks'
@@ -88,6 +90,28 @@ export function CodeArea({
 }) {
   const lines = useMemo(() => highlightLines(value), [value])
   const container = useRef<HTMLDivElement>(null)
+  // the name that is selected, whose other occurrences are highlighted
+  const [occurrence, setOccurrence] = useState<string>()
+  useEffect(() => {
+    const textarea = ref.current
+    if (!textarea) return
+    const update = () => {
+      const name =
+        document.activeElement === textarea
+          ? selectedName(
+              textarea.value,
+              textarea.selectionStart,
+              textarea.selectionEnd,
+            )
+          : undefined
+      setOccurrence(name)
+    }
+    const events = ['select', 'keyup', 'mouseup', 'input', 'focus', 'blur']
+    for (const event of events) textarea.addEventListener(event, update)
+    return () => {
+      for (const event of events) textarea.removeEventListener(event, update)
+    }
+  }, [ref])
   // room for the widest number and a mark
   const gutterWidth = gutter
     ? `${String(lines.length).length + 3}ch`
@@ -163,6 +187,7 @@ export function CodeArea({
                 tokens={tokens}
                 mark={stale ? undefined : mark}
                 lineIndex={i}
+                occurrence={occurrence}
               />
             </div>
           )
@@ -207,20 +232,33 @@ function Line({
   tokens,
   mark,
   lineIndex,
+  occurrence,
 }: {
   tokens: Token[]
   mark?: LineMark
   lineIndex: number
+  occurrence?: string
 }) {
   // an empty line still needs its height
   if (tokens.length === 0) return '​'
   const text = tokens.map(t => t.text).join('')
   const severities = severityByColumn(text, underlines(text, mark?.ranges))
-  if (severities.every(s => s === undefined))
+  // the other occurrences of the selected name, but not in comments or strings
+  const named = occurrence ? occurrenceColumns(text, occurrence) : undefined
+  if (named) {
+    let at = 0
+    for (const token of tokens) {
+      if (token.kind === 'comment' || token.kind === 'string')
+        named.fill(false, at, at + token.text.length)
+      at += token.text.length
+    }
+  }
+  if (severities.every(s => s === undefined) && !named?.includes(true))
     return tokens.map((t, i) => <TokenSpan key={i} token={t} />)
 
   // the way each column is shown
-  const key = (column: number) => severities[column] ?? ''
+  const key = (column: number) =>
+    `${severities[column] ?? ''}${named?.[column] ? '*' : ''}`
   const out = []
   let offset = 0
   for (const [i, token] of tokens.entries()) {
@@ -230,12 +268,17 @@ function Line({
       if (c < token.text.length && key(offset + c) === key(offset + start))
         continue
       const severity = severities[offset + start]
+      const isOccurrence = named?.[offset + start] === true
       out.push(
         <TokenSpan
           key={`${i}-${start}`}
           token={{ ...token, text: token.text.slice(start, c) }}
-          className={severity && markClass[severity].text}
+          className={twMerge(
+            severity && markClass[severity].text,
+            isOccurrence && 'rounded-xs bg-primary/20',
+          )}
           diag={severity ? { line: lineIndex, col: offset + start } : undefined}
+          occurrence={isOccurrence}
         />,
       )
       start = c
@@ -249,10 +292,12 @@ function TokenSpan({
   token,
   className,
   diag,
+  occurrence,
 }: {
   token: Token
   className?: string
   diag?: { line: number; col: number }
+  occurrence?: boolean
 }) {
   const kind = tokenClass[token.kind]
   if (!kind && !className) return token.text
@@ -261,6 +306,7 @@ function TokenSpan({
       className={twMerge(kind, className, diag && 'pointer-events-auto')}
       data-diag-line={diag?.line}
       data-diag-col={diag?.col}
+      data-occurrence={occurrence || undefined}
     >
       {token.text}
     </span>

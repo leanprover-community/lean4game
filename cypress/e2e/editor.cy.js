@@ -99,6 +99,28 @@ describe('Raw mask gutter', () => {
     cy.get('[data-diag-tooltip]').should('not.exist')
   })
 
+  it('highlights the other occurrences of the selected name', () => {
+    const checks = []
+    openLevel('raw', checks)
+    cy.get('textarea').type('rw [h]{enter}rw [g, h]')
+    cy.get('[data-occurrence]').should('not.exist')
+    // select the first `h`
+    cy.get('textarea').then($textarea => {
+      $textarea[0].setSelectionRange(4, 5)
+      $textarea[0].dispatchEvent(new Event('select'))
+    })
+    cy.get('[data-occurrence]').should('have.length', 2)
+    cy.get('[data-occurrence]').each($span => {
+      expect($span.text()).to.equal('h')
+    })
+    // `rw` is not selected, and a selection of several words is not a name
+    cy.get('textarea').then($textarea => {
+      $textarea[0].setSelectionRange(0, 6)
+      $textarea[0].dispatchEvent(new Event('select'))
+    })
+    cy.get('[data-occurrence]').should('not.exist')
+  })
+
   it('wraps the highlighted copy exactly like the text field', () => {
     const checks = []
     openLevel('raw', checks)
