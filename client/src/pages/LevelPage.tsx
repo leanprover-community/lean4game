@@ -8,6 +8,7 @@ import { resetSelectedStepEffect } from '../Chat/chat-atoms'
 import { PanelLayout } from '../components/PanelLayout'
 import { Inventory } from '../Inventory/Inventory'
 import { unlockLevelItemsEffect } from '../Inventory/inventory-atoms'
+import { leaveRawMaskEffect } from '../Masks/mask-atoms'
 import { MaskMenu, SelectedMask } from '../Masks/MaskMenu'
 import { mobileAtom } from '../state/preferences-atoms'
 import { completedAtom } from '../state/progress-atoms'
@@ -28,6 +29,7 @@ export function LevelPage() {
   useAtomValue(unlockLevelItemsEffect)
   useAtomValue(restartInstanceEffect)
   useAtomValue(resetSelectedStepEffect)
+  useAtomValue(leaveRawMaskEffect)
   useAtomValue(requestLeanEffect)
   useAtomValue(preloadNextLevelEffect)
   return (
