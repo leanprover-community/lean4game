@@ -59,6 +59,56 @@ describe('Raw mask gutter', () => {
     cy.get('[data-line-number="1"]').should('not.have.attr', 'data-mark')
   })
 
+  it('underlines exactly the part of the error and shows it on hover', () => {
+    const checks = []
+    openLevel('raw', checks)
+    cy.get('textarea').type('rw [h]{enter}{enter}rw [nope]').blur()
+    cy.get('[data-line-number="3"]').should('have.attr', 'data-mark', 'error')
+    // the range of the message, not the rest of the line
+    cy.get('[data-diag-line="2"]').then($spans => {
+      expect($spans.text()).to.equal('nope')
+    })
+    cy.get('[data-diag-tooltip]').should('not.exist')
+    // the text field covers the underlined text, so move the pointer over it by position
+    cy.get('[data-diag-line="2"]')
+      .first()
+      .then($span => {
+        const rect = $span[0].getBoundingClientRect()
+        cy.get('textarea').trigger('mousemove', {
+          force: true,
+          clientX: rect.left + rect.width / 2,
+          clientY: rect.top + rect.height / 2,
+        })
+      })
+    cy.get('[data-diag-tooltip]').should('contain.text', 'error')
+    cy.get('[data-diag-tooltip]').should('contain.text', 'nope')
+    // gone when the pointer leaves
+    cy.get('textarea').parent().trigger('mouseleave')
+    cy.get('[data-diag-tooltip]').should('not.exist')
+  })
+
+  it('highlights the other occurrences of the selected name', () => {
+    const checks = []
+    openLevel('raw', checks)
+    cy.get('textarea').type('rw [h]{enter}rw [g, h]')
+    cy.get('[data-occurrence]').should('not.exist')
+    // select the first `h`
+    cy.get('textarea').then($textarea => {
+      $textarea[0].setSelectionRange(4, 5)
+      $textarea[0].dispatchEvent(new Event('select'))
+    })
+    cy.get('[data-occurrence]').should('have.length', 2)
+    cy.get('[data-occurrence]').each($span => {
+      expect($span.text()).to.equal('h')
+    })
+    // `rw` is not selected, and a selection of several words is not a name
+    cy.get('textarea').then($textarea => {
+      $textarea[0].setSelectionRange(0, 6)
+      $textarea[0].dispatchEvent(new Event('select'))
+    })
+    cy.get('[data-occurrence]').should('not.exist')
+  })
+
   it('wraps the highlighted copy exactly like the text field', () => {
     const checks = []
     openLevel('raw', checks)
