@@ -21,9 +21,10 @@ import {
 import { levelInfoAtom } from '../../state/query-atoms'
 import { useLeanPhaseText } from '../LeanProgress'
 import { AbbreviationBar } from '../Typewriter/CommandInput'
+import { LineNumbers } from './LineNumbers'
 import { stepAtLine } from './proof-lines'
 import { rawToastAtom } from './raw-insert-atoms'
-import { Transcript } from './Transcript'
+import { Transcript, useTranscriptEntries } from './Transcript'
 
 /** Whether two proofs have the same steps */
 function sameProof(a: string[], b: string[]) {
@@ -71,6 +72,9 @@ export function Raw() {
     setCursorLine(lines.length - (atLineStart ? 2 : 1))
   }
 
+  const entries = useTranscriptEntries(text)
+  const messageLines = new Set(entries.map(entry => entry.line))
+
   // focus input when page loaded
   useFocusOnLevelOpen(textareaRef, true)
 
@@ -87,7 +91,12 @@ export function Raw() {
           {levelInfo?.descrFormat ?? ''}
         </pre>
         <div className="relative flex-col min-h-0 flex-1">
-          <div className="relative flex-col max-h-1/2 min-h-0 bg-(--bg) pl-[2ch]">
+          <div className="relative flex-col max-h-1/2 min-h-0 bg-(--bg) pl-[3ch]">
+            <LineNumbers
+              text={text}
+              textareaRef={textareaRef}
+              shown={messageLines}
+            />
             <textarea
               ref={textareaRef}
               className={twMerge(
@@ -130,10 +139,10 @@ export function Raw() {
             <AbbreviationBar
               abbreviations={abbreviations}
               below
-              className="left-[2ch] mt-px"
+              className="left-[3ch] mt-px"
             />
           </div>
-          <Transcript text={text} />
+          <Transcript entries={entries} />
         </div>
         <CursorGoals text={text} cursorLine={cursorLine} />
       </div>
