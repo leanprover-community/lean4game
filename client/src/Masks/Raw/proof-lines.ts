@@ -46,6 +46,34 @@ export function stepAtLine(
   return index
 }
 
+/**
+ * The hypothesis `name` as it is for the tactic on the 0-based line `textLine` of `text`:
+ * in the goals before its step, or else after it, where a tactic like `intro` has put it.
+ * For a name like `h.1` it is the one of `h`. `undefined` if there is no such hypothesis.
+ */
+export function hypothesisAt(
+  steps: ApiProofStep[],
+  text: string,
+  textLine: number,
+  name: string,
+) {
+  const hypothesis = name.split('.')[0]
+  const index = stepAtLine(steps, text, textLine)
+  // there is no step before the initial state
+  const candidates: (ApiProofStep | undefined)[] = [
+    steps[index - 1],
+    steps[index],
+  ]
+  for (const step of candidates) {
+    for (const goal of step?.goals ?? []) {
+      const found = goal.hyps.find(h => h.names.includes(hypothesis))
+      if (found)
+        return { name: hypothesis, type: found.type, value: found.value }
+    }
+  }
+  return undefined
+}
+
 /** The number of spaces at the start of `line` */
 function indentOf(line: string) {
   return line.length - line.trimStart().length

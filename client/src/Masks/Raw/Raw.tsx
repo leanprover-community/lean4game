@@ -2,6 +2,7 @@ import { faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -12,7 +13,11 @@ import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
 import { selectedStepAtom } from '../../Chat/chat-atoms'
-import { CodeArea, HighlightedCode } from '../../components/code/CodeArea'
+import {
+  CodeArea,
+  HighlightedCode,
+  type TypeOf,
+} from '../../components/code/CodeArea'
 import { Toast } from '../../components/Toast'
 import { WorldImage } from '../../components/WorldImage'
 import { GoalTabs } from '../../GoalView/GoalTabs'
@@ -33,7 +38,7 @@ import { codeFieldProps } from '../../utils/text-field'
 import { insertText, lineAt, newLineAt } from '../../utils/textarea'
 import { useLeanPhaseText } from '../LeanProgress'
 import { AbbreviationBar } from '../Typewriter/CommandInput'
-import { lineMarks, stepAtLine } from './proof-lines'
+import { hypothesisAt, lineMarks, stepAtLine } from './proof-lines'
 import { rawToastAtom } from './raw-insert-atoms'
 import { Transcript, useTranscriptEntries } from './Transcript'
 
@@ -126,6 +131,11 @@ export function Raw() {
   const typing =
     abbreviation !== undefined || !sameProof(proofOfCode(text), proof)
   const stale = typing || check.isPlaceholderData
+  // the types of local names are those of the checked text, so not while it is stale
+  const typeOf = useCallback<TypeOf>(
+    (name, line) => (steps ? hypothesisAt(steps, text, line, name) : undefined),
+    [steps, text],
+  )
 
   // focus input when page loaded
   useFocusOnLevelOpen(textareaRef, true)
@@ -150,6 +160,7 @@ export function Raw() {
               gutter
               marks={marks}
               NameHover={NameHover}
+              typeOf={stale ? undefined : typeOf}
               currentLine={caretLine}
               stale={stale}
               rows={3}

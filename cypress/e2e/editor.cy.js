@@ -5,12 +5,12 @@ typewriter, in the frontend with the test game.
 
 const level = '/g/test/testgame/helloworld/1'
 
-/** Opens level 1 with the mask named `mask` selected, recording the proofs sent to be checked in `checks` */
-function openLevel(mask, checks) {
+/** Opens level 1, or the level at `path`, with the mask named `mask` selected, recording the proofs sent to be checked in `checks` */
+function openLevel(mask, checks, path = level) {
   cy.intercept('POST', '/api/lean/instances/*/check', req => {
     checks.push(req.body.tactics)
   }).as('check')
-  cy.visit(level)
+  cy.visit(path)
   // the empty proof, once Lean is ready
   cy.wait('@check', { requestTimeout: 60_000, responseTimeout: 60_000 })
   if (mask === 'raw') {
@@ -116,6 +116,23 @@ describe('Raw mask gutter', () => {
     hoverShows('[data-name="Nat.add_comm"]', ['Commutativity on'])
     // `h` is a hypothesis, which has no documentation
     hoverShows('[data-name="h"]')
+  })
+
+  it('shows the type of a hypothesis on hover', () => {
+    const checks = []
+    openLevel('raw', checks)
+    // the level has `h : x = 2` and `g : y = 4`
+    cy.get('textarea').type('rw [h]{enter}rw [g]')
+    hoverShows('[data-name="h"]', ['h : x = 2'])
+    // the hypothesis of the line is shown, and not that of the first
+    hoverShows('[data-name="g"]', ['g : y = 4'])
+  })
+
+  it('shows the type of a name which a tactic introduces', () => {
+    const checks = []
+    openLevel('raw', checks, '/g/test/testgame/helloworld/3')
+    cy.get('textarea').type('intro x')
+    hoverShows('[data-name="x"]', ['x : Nat'])
   })
 
   it('wraps the highlighted copy exactly like the text field', () => {
