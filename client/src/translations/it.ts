@@ -67,7 +67,6 @@ export const it: DeepPartialTranslation<typeof en> = {
     language: 'Lingua',
     languageNote:
       'Se un gioco non esiste nella lingua selezionata, questa opzione non ha effetto e viene usata la lingua predefinita del gioco.',
-    useFlags: 'Usa le bandiere dei paesi per rappresentare le lingue',
     layout: 'Layout',
     layouts: {
       mobile: 'Mobile',
@@ -82,7 +81,8 @@ export const it: DeepPartialTranslation<typeof en> = {
       dark: 'Scuro',
     },
     browserStorage: 'Memoria del browser',
-    browserStorageNote: 'Le impostazioni vengono salvate nella memoria del browser.',
+    browserStorageNote:
+      'Le impostazioni vengono salvate nella memoria del browser.',
     reset: 'Ripristina le impostazioni predefinite',
   },
   layout: {

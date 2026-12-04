@@ -90,28 +90,42 @@ sudo apt update
 sudo apt install nginx
 ```
 
-The configuration is in [`deploy/nginx/leangame.conf`](../../deploy/nginx/leangame.conf). Adjust
-`server_name` and the certificate paths, then enable it:
+The configuration is in [`deploy/nginx/leangame.conf`](../../deploy/nginx/leangame.conf), with the
+list of priority networks in
+[`deploy/nginx/leangame-priority.conf`](../../deploy/nginx/leangame-priority.conf). Adjust
+`server_name` and the certificate paths, copy the priority file into `/etc/nginx/`, and enable it:
 
 ```bash
 sudo unlink /etc/nginx/sites-enabled/default
+sudo cp /path/to/leangame/deploy/nginx/leangame-priority.conf /etc/nginx/leangame-priority.conf
 sudo ln -s /path/to/leangame/deploy/nginx/leangame.conf /etc/nginx/sites-enabled/leangame.conf
 sudo nginx -t
 sudo nginx -s reload
 ```
 
-Linking the file from the repository keeps the server's configuration up to date with
-`git pull`; reload nginx after it changed. Copy the file to `/etc/nginx/sites-available/`
-instead if you need local changes.
+Linking `leangame.conf` from the repository keeps the server's configuration up to date with
+`git pull`; reload nginx after it changed. Copy it to `/etc/nginx/sites-available/` instead if you
+need local changes. Keep `/etc/nginx/leangame-priority.conf` as a local copy so your IP list never
+conflicts with `git pull`.
 
 Notes on the configuration:
 
 - **Privacy**: the access log anonymizes IP addresses, the error log is disabled because it
   would contain them, and the client's IP address isn't forwarded to the Node server.
+- **Priority networks**: when RAM gets full, the server stops starting new games for regular
+  visitors (`MAX_MEMORY_USAGE`, 90% by default; landing page links pause at 80%). If you want
+  certain networks (like a campus subnet or VPN) to still start games via direct game URLs
+  (`/g/<owner>/<repo>`) up to `PRIORITY_MAX_MEMORY_USAGE` (97% by default), add their CIDR ranges
+  to `/etc/nginx/leangame-priority.conf` and reload nginx.
+
+  Nginx only sends a `0` or `1` flag (`X-Priority-Access`) to Node.
+  Make sure `/etc/nginx/leangame-priority.conf` exists (even if it only has comments), because nginx's `geo` `include` fails if the file is missing.
+
 - **Timeouts**: nginx waits up to 3 minutes for the Node server, longer than a proof check may
   take (`LEAN_CHECK_TIMEOUT_MS`, 2 minutes by default).
-- **Other sites**: the file contains the HTTP→HTTPS redirect as `default_server` and the `map`
-  for anonymized IPs. If the server hosts further sites in other files, keep these only once.
+- **Other sites**: the file contains the HTTP→HTTPS redirect as `default_server`, the `map` for
+  anonymized IPs, and the `geo` block for priority networks. If the server hosts further sites in
+  other files, keep these only once.
 - **Statistics**: to restrict `/stats` to certain addresses, uncomment the prepared `location`
   block.
 

@@ -10,6 +10,7 @@ import {
 } from './database/db.js'
 import { importedGames } from './import/imported.js'
 import type { LeanInstance } from './lean/leanInstances.js'
+import { logPrefix } from './lean/logging.js'
 
 /**
  * The import statistics of all imported games, featured or not, including games which
@@ -104,7 +105,10 @@ export function recordCheck(
     })
   } catch (error) {
     // statistics must never break a check
-    console.error('Could not record the play statistics:', error)
+    console.error(
+      `${logPrefix(instance)} could not record the play statistics:`,
+      error,
+    )
   }
 }
 
@@ -127,7 +131,10 @@ export function recordClose(instance: LeanInstance) {
     })
   } catch (error) {
     // statistics must never break the cleanup
-    console.error('Could not record the play statistics:', error)
+    console.error(
+      `${logPrefix(instance)} could not record the play statistics:`,
+      error,
+    )
   }
 }
 

@@ -68,7 +68,6 @@ export const ru: DeepPartialTranslation<typeof en> = {
     language: 'Язык',
     languageNote:
       'Если игра не переведена на выбранный язык, эта настройка не действует и используется язык игры по умолчанию.',
-    useFlags: 'Использовать флаги стран для обозначения языков',
     layout: 'Режим отображения',
     layouts: {
       mobile: 'Мобильный',

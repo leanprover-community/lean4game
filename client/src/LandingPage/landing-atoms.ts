@@ -8,7 +8,7 @@ import { fetchJson } from '../utils/fetch'
 // Disable game links on the start page when RAM gets too high,
 // and only turn them back on once it cools down a bit
 export const OVERLOAD_DISABLE_MEMORY = 0.8
-export const OVERLOAD_ENABLE_MEMORY = 0.7
+export const OVERLOAD_ENABLE_MEMORY = 0.78
 
 /** The featured games, and the local games in development */
 export const featuredGamesAtom = atomWithQuery(() => ({
@@ -27,7 +27,7 @@ const overloadedStateAtom = atom(false)
 
 /**
 True when RAM is too high (>= 80%), and stays true until it drops back down
-to <= 70% so the page doesn't keep flickering on and off.
+to <= 78%.
 */
 export const serverOverloadedAtom = withAtomEffect(
   atom(get => {

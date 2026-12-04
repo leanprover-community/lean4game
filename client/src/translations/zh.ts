@@ -67,7 +67,6 @@ export const zh: DeepPartialTranslation<typeof en> = {
     language: '语言',
     languageNote:
       '如果游戏没有所选语言的版本，此设置不起作用，将使用游戏的默认语言。',
-    useFlags: '使用国旗表示语言',
     layout: '布局',
     layouts: {
       mobile: '移动端',

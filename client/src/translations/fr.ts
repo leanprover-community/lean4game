@@ -68,7 +68,6 @@ export const fr: DeepPartialTranslation<typeof en> = {
     language: 'Langue',
     languageNote:
       "Si un jeu n'existe pas dans la langue sélectionnée, ce paramètre n'a aucun effet et la langue par défaut du jeu est utilisée.",
-    useFlags: 'Utiliser des drapeaux pour représenter les langues',
     layout: 'Disposition',
     layouts: {
       mobile: 'Mobile',
@@ -83,7 +82,8 @@ export const fr: DeepPartialTranslation<typeof en> = {
       dark: 'Sombre',
     },
     browserStorage: 'Stockage du navigateur',
-    browserStorageNote: 'Les paramètres sont enregistrés dans le stockage du navigateur.',
+    browserStorageNote:
+      'Les paramètres sont enregistrés dans le stockage du navigateur.',
     reset: 'Réinitialiser les paramètres par défaut',
   },
   layout: {
@@ -212,7 +212,7 @@ export const fr: DeepPartialTranslation<typeof en> = {
     capacity: {
       title: 'Capacité du serveur',
       description:
-        "Comme ce serveur exécute Lean sur nos machines universitaires, il a une capacité limitée. Nous estimons que notre configuration permettra de prendre en charge environ {{count}} parties simultanées.",
+        'Comme ce serveur exécute Lean sur nos machines universitaires, il a une capacité limitée. Nous estimons que notre configuration permettra de prendre en charge environ {{count}} parties simultanées.',
       players: 'Joueurs actifs : <strong>{{count}}</strong>',
       memory: 'RAM : <strong>{{value}} %</strong> utilisé.',
       cpu: 'CPU : <strong>{{value}} %</strong> utilisé.',

@@ -6,8 +6,9 @@
     { "iso": "fr", "name": "Français", "flag": "FR" },
     { "iso": "it", "name": "Italiano", "flag": "IT" },
     { "iso": "ko", "name": "한국어", "flag": "KR" },
+    { "iso": "nl", "name": "Nederlands", "flag": "NL" },
     { "iso": "pt-BR", "name": "Português", "flag": "BR" },
-    { "iso": "ru", "name": "Русский", "flag": "xx" },
+    { "iso": "ru", "name": "Русский", "flag": "RU" },
     { "iso": "uk", "name": "Українська", "flag": "UA" },
     { "iso": "zh", "name": "中文", "flag": "CN" }
   ]

@@ -57,11 +57,6 @@ export function PreferencesPage() {
           ))}
         </select>
         <p>{t('preferences.languageNote')}</p>
-        <Switch
-          checked={preferences.useFlags}
-          onChange={useFlags => update({ useFlags })}
-          label={t('preferences.useFlags')}
-        />
       </Category>
 
       <Category title={t('preferences.layout')}>

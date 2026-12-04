@@ -20,7 +20,7 @@ function getGlobeIcon(timezone: string) {
 }
 
 /** Globe Icon, rotated to fit the user's timezone */
-export default function RotatingGlobe() {
+export function RotatingGlobe() {
   const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone
   const icon = getGlobeIcon(timezone)
 

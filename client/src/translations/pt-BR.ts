@@ -68,7 +68,6 @@ export const ptBR: DeepPartialTranslation<typeof en> = {
     language: 'Idioma',
     languageNote:
       'Se um jogo não existir no idioma selecionado, esta configuração não tem efeito e o idioma padrão do jogo é usado.',
-    useFlags: 'Usar bandeiras de países para representar idiomas',
     layout: 'Layout',
     layouts: {
       mobile: 'Celular',
@@ -83,8 +82,57 @@ export const ptBR: DeepPartialTranslation<typeof en> = {
       dark: 'Escuro',
     },
     browserStorage: 'Armazenamento do navegador',
-    browserStorageNote: 'As configurações são salvas no armazenamento do navegador.',
+    browserStorageNote:
+      'As configurações são salvas no armazenamento do navegador.',
     reset: 'Restaurar padrões',
+  },
+  import: {
+    title: 'Importar um jogo',
+    description:
+      'O jogo precisa estar publicado em um repositório público no GitHub e ter um workflow de CI ativo que compile o jogo e envie um artefato para o GitHub. Verifique se o seu jogo tem o workflow do <skeletonLink>GameSkeleton</skeletonLink>.',
+    owner: 'Usuário do GitHub',
+    repo: 'Repositório',
+    start: 'Iniciar importação',
+    messages: 'Mensagens do servidor',
+    states: {
+      running: 'Importando…',
+      done: 'A importação foi concluída.',
+      failed: 'A importação falhou.',
+    },
+    invalidName: 'Este não é um nome válido de usuário ou repositório.',
+    rateLimited:
+      'Este jogo foi importado com muita frequência. Tente de novo em {{seconds}} s.',
+    startError: 'Não foi possível iniciar a importação: {{error}}',
+    statusError: 'Não foi possível carregar o status da importação: {{error}}',
+  },
+  masks: {
+    select: 'Escolher a interface',
+    proof: 'Prova',
+    checking: 'Verificando a prova…',
+    phase: {
+      starting: 'Iniciando o Lean…',
+      loading: 'Carregando as bibliotecas do jogo…',
+      loadingHint: 'A primeira vez pode demorar um pouco.',
+      checking: 'Verificando a prova…',
+    },
+    elapsed: '{{seconds}} s',
+    transcript: 'Mensagens',
+    inserted: "'{{text}}' inserido",
+    noGoal: 'Não há nenhum objetivo onde inserir o item',
+    copied: "'{{text}}' copiado para a área de transferência",
+    copyFailed:
+      "Não foi possível copiar '{{text}}' para a área de transferência",
+    line: 'Linha {{line}}',
+    kinds: {
+      error: 'Erro',
+      warning: 'Aviso',
+      information: 'Informação',
+      introduction: 'Introdução',
+      hint: 'Dica',
+      conclusion: 'Conclusão',
+    },
+    name_typewriter: 'Máquina de escrever',
+    name_raw: 'Código-fonte',
   },
   layout: {
     openPanel: 'Abrir {{title}}',
@@ -100,6 +148,7 @@ export const ptBR: DeepPartialTranslation<typeof en> = {
     nextHint: 'Próxima dica',
   },
   inventory: {
+    symbols: 'Símbolos',
     theorems: 'Teoremas',
     tactics: 'Táticas',
     definitions: 'Definições',
@@ -208,6 +257,12 @@ export const ptBR: DeepPartialTranslation<typeof en> = {
       worlds: 'Mundos',
       levels: 'Níveis',
       languages: 'Idiomas',
+    },
+    overload: {
+      title: '⚠️ Servidor sobrecarregado',
+      message:
+        'O servidor está perto do limite de sua capacidade, por isso não é possível começar novos jogos no momento. Tente de novo em alguns minutos.',
+      retry: 'Tentar de novo',
     },
     capacity: {
       title: 'Capacidade do servidor',

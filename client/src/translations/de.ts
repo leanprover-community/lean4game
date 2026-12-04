@@ -68,7 +68,6 @@ export const de: DeepPartialTranslation<typeof en> = {
     language: 'Sprache',
     languageNote:
       'Wenn ein Spiel nicht in der ausgewählten Sprache existiert, dann hat diese Einstellung keine Wirkung und die Standardsprache des Spiels wird verwendet.',
-    useFlags: 'Sprachen durch Flaggen darstellen',
     layout: 'Seitenlayout',
     layouts: { mobile: 'Mobil', auto: 'Auto', desktop: 'Desktop' },
     showLockedInventory: 'Gesperrte Inventar-Einträge anzeigen',

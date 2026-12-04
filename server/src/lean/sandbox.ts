@@ -46,7 +46,7 @@ export function spawnGame(
   if (noBwrap) {
     const reason = isDevMode() ? 'NODE_ENV=development' : 'NO_BWRAP=true'
     console.warn(
-      `WARNING: running \`${command.join(' ')}\` in ${gamePath} without bubblewrap (${reason}).`,
+      `[bwrap] WARNING: running \`${command.join(' ')}\` in ${gamePath} without bubblewrap (${reason}).`,
     )
     return spawn(command[0], command.slice(1), {
       cwd: gamePath,

@@ -20,7 +20,7 @@ import { lastPageAtom } from '../state/navigation-atoms'
 import { completedAtom, difficultyAtom } from '../state/progress-atoms'
 import { gameInfoAtom, worldConclusionAtom } from '../state/query-atoms'
 import { NavButton } from './NavButton'
-import RotatingGlobe from './RotatingGlobe'
+import { RotatingGlobe } from './RotatingGlobe'
 
 /**
  * Back and forward through a game: from the game overview `/owner/repo` to a world

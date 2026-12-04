@@ -67,7 +67,6 @@ export const ko: DeepPartialTranslation<typeof en> = {
     language: '언어',
     languageNote:
       '게임이 선택한 언어로 제공되지 않으면 이 설정은 효과가 없으며 게임의 기본 언어가 쓰입니다.',
-    useFlags: '언어를 국기로 표시하기',
     layout: '레이아웃',
     layouts: {
       mobile: '모바일',
