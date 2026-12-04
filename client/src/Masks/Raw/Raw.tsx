@@ -1,7 +1,7 @@
 import { faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtom, useAtomValue } from 'jotai'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
@@ -26,6 +26,9 @@ import { stepAtLine } from './proof-lines'
 import { rawToastAtom } from './raw-insert-atoms'
 import { Transcript, useTranscriptEntries } from './Transcript'
 
+/** How long typing has to pause before the proof is checked */
+const CHECK_DELAY_MS = 600
+
 /** Whether two proofs have the same steps */
 function sameProof(a: string[], b: string[]) {
   return a.length === b.length && a.every((step, i) => step === b[i])
@@ -41,13 +44,13 @@ export function Raw() {
   const [proof, setProof] = useAtom(proofAtom)
   const instance = useAtomValue(leanInstanceAtom)
   const check = useAtomValue(proofCheckAtom)
+  // the text as typed (e.g. including newlines)
+  const [text, setText] = useState(() => proof.join('\n'))
   // the Lean instance is starting, or the proof is checked
   const waiting = instance.isPending || check.isFetching
   // before the first result, e.g. while the imports of the game are loaded
   const phaseText = useLeanPhaseText()
   const waitingText = check.data === undefined ? phaseText : t('masks.checking')
-  // the text as typed, which keeps e.g. empty lines that are not part of the proof
-  const [text, setText] = useState(() => proof.join('\n'))
 
   // take over a proof changed elsewhere, e.g. when going to another level
   const [shownProof, setShownProof] = useState(proof)
@@ -56,13 +59,22 @@ export function Raw() {
     if (!sameProof(proofOfCode(text), proof)) setText(proof.join('\n'))
   }
 
-  const onChange = (value: string) => {
-    setText(value)
-    const newProof = proofOfCode(value)
-    if (!sameProof(newProof, proof)) setProof(newProof)
-  }
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const abbreviations = useAbbreviations(textareaRef, text, onChange)
+  const abbreviations = useAbbreviations(textareaRef, text, setText)
+  // the abbreviation still to be completed
+  const abbreviation = useSyncExternalStore(
+    abbreviations.subscribe,
+    abbreviations.typed,
+  )
+
+  // only check once typing stopped and abbreviations are resolved
+  useEffect(() => {
+    const newProof = proofOfCode(text)
+    if (abbreviation !== undefined || sameProof(newProof, proof)) return
+    const timeout = setTimeout(() => setProof(newProof), CHECK_DELAY_MS)
+    return () => clearTimeout(timeout)
+  }, [text, proof, setProof, abbreviation])
+
   const [cursorLine, setCursorLine] = useState(-1)
   const updateCursorLine = () => {
     const textarea = textareaRef.current
