@@ -1,14 +1,22 @@
-import { type ComponentProps, type RefObject, useMemo } from 'react'
+import {
+  type ComponentProps,
+  type RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { twMerge } from 'tailwind-merge'
 
 import { highlightLines, type Token, tokenClass } from './lean-highlight'
+import {
+  type LineMark,
+  messagesAt,
+  severityByColumn,
+  underlines,
+} from './marks'
 
-/** What the check says about a line of the text, shown in the gutter and the text */
-export interface LineMark {
-  severity: 'error' | 'warning' | 'information' | 'solved'
-  /** the column from which the message applies, underlined to the end of the line */
-  from?: number
-}
+export type { LineMark, LineRange } from './marks'
 
 /**
  * The layout both layers share, so that the highlighted copy wraps exactly like the text
@@ -79,6 +87,7 @@ export function CodeArea({
   textareaClassName?: string
 }) {
   const lines = useMemo(() => highlightLines(value), [value])
+  const container = useRef<HTMLDivElement>(null)
   // room for the widest number and a mark
   const gutterWidth = gutter
     ? `${String(lines.length).length + 3}ch`
@@ -86,6 +95,7 @@ export function CodeArea({
 
   return (
     <div
+      ref={container}
       className={twMerge(
         'group/code relative grid min-h-0 overflow-y-auto',
         'focus-within:ring-1 focus-within:ring-primary',
@@ -149,7 +159,11 @@ export function CodeArea({
                   <span>{i + 1}</span>
                 </span>
               )}
-              <Line tokens={tokens} mark={stale ? undefined : mark} />
+              <Line
+                tokens={tokens}
+                mark={stale ? undefined : mark}
+                lineIndex={i}
+              />
             </div>
           )
         })}
@@ -175,50 +189,181 @@ export function CodeArea({
         style={{ paddingLeft: gutterWidth && `calc(${gutterWidth} + 0.5rem)` }}
         {...props}
       />
+      <DiagnosticHover
+        container={container}
+        value={value}
+        marks={stale ? undefined : marks}
+      />
     </div>
   )
 }
 
-/** A line's tokens, underlined from the mark's column */
-function Line({ tokens, mark }: { tokens: Token[]; mark?: LineMark }) {
+/**
+ * A line's tokens, with the parts that the mark's messages apply to underlined. These
+ * parts take the mouse, which the text field above them does not, so that `DiagnosticHover`
+ * finds them with `elementsFromPoint`: `data-diag-line` and `data-diag-col` say where.
+ */
+function Line({
+  tokens,
+  mark,
+  lineIndex,
+}: {
+  tokens: Token[]
+  mark?: LineMark
+  lineIndex: number
+}) {
   // an empty line still needs its height
   if (tokens.length === 0) return '​'
-  const underline = mark && markClass[mark.severity].text
-  if (!underline) return tokens.map((t, i) => <TokenSpan key={i} token={t} />)
-
   const text = tokens.map(t => t.text).join('')
-  const end = text.trimEnd().length
-  const start = Math.max(0, Math.min(mark.from ?? 0, end - 1))
-  // at least the indentation is not underlined
-  const from = Math.max(start, text.length - text.trimStart().length)
+  const severities = severityByColumn(text, underlines(text, mark?.ranges))
+  if (severities.every(s => s === undefined))
+    return tokens.map((t, i) => <TokenSpan key={i} token={t} />)
+
+  // the way each column is shown
+  const key = (column: number) => severities[column] ?? ''
   const out = []
   let offset = 0
   for (const [i, token] of tokens.entries()) {
-    const tokenEnd = offset + token.text.length
-    // before the underline, underlined, after it: each cut at or after the one before
-    const before = Math.max(offset, Math.min(from, tokenEnd))
-    const after = Math.max(before, Math.min(end, tokenEnd))
-    const cuts = [offset, before, after, tokenEnd]
-    for (let c = 0; c < 3; c++) {
-      const piece = token.text.slice(cuts[c] - offset, cuts[c + 1] - offset)
-      if (piece.length === 0) continue
+    // cut the token where the way it is shown changes
+    let start = 0
+    for (let c = 1; c <= token.text.length; c++) {
+      if (c < token.text.length && key(offset + c) === key(offset + start))
+        continue
+      const severity = severities[offset + start]
       out.push(
         <TokenSpan
-          key={`${i}-${c}`}
-          token={{ ...token, text: piece }}
-          className={c === 1 ? underline : undefined}
+          key={`${i}-${start}`}
+          token={{ ...token, text: token.text.slice(start, c) }}
+          className={severity && markClass[severity].text}
+          diag={severity ? { line: lineIndex, col: offset + start } : undefined}
         />,
       )
+      start = c
     }
-    offset = tokenEnd
+    offset += token.text.length
   }
   return out
 }
 
-function TokenSpan({ token, className }: { token: Token; className?: string }) {
+function TokenSpan({
+  token,
+  className,
+  diag,
+}: {
+  token: Token
+  className?: string
+  diag?: { line: number; col: number }
+}) {
   const kind = tokenClass[token.kind]
   if (!kind && !className) return token.text
-  return <span className={twMerge(kind, className)}>{token.text}</span>
+  return (
+    <span
+      className={twMerge(kind, className, diag && 'pointer-events-auto')}
+      data-diag-line={diag?.line}
+      data-diag-col={diag?.col}
+    >
+      {token.text}
+    </span>
+  )
+}
+
+const hoverColor = {
+  error: 'text-red-700 dark:text-red-400',
+  warning: 'text-amber-700 dark:text-amber-400',
+  information: 'text-sky-700 dark:text-sky-400',
+}
+
+/**
+ * Shows the messages of the check on hovering the text they are underlined in, like the
+ * hover of an editor. The text field is above the underlined text, so the underlined
+ * text under the pointer is found by `elementsFromPoint`.
+ */
+function DiagnosticHover({
+  container,
+  value,
+  marks,
+}: {
+  container: RefObject<HTMLDivElement | null>
+  value: string
+  marks?: ReadonlyMap<number, LineMark>
+}) {
+  const [hover, setHover] = useState<{
+    x: number
+    y: number
+    messages: ReturnType<typeof messagesAt>
+    // what is shown belongs to a text and its check
+    value: string
+    marks: ReadonlyMap<number, LineMark>
+  } | null>(null)
+
+  useEffect(() => {
+    const element = container.current
+    if (!element || !marks) return
+    const lines = value.split('\n')
+    const move = (e: MouseEvent) => {
+      const found = document
+        .elementsFromPoint(e.clientX, e.clientY)
+        .find(
+          (el): el is HTMLElement =>
+            el instanceof HTMLElement && el.dataset.diagLine !== undefined,
+        )
+      if (!found) return setHover(null)
+      const line = Number(found.dataset.diagLine)
+      const col = Number(found.dataset.diagCol)
+      const messages = messagesAt(
+        lines[line] ?? '',
+        marks.get(line)?.ranges,
+        col,
+      )
+      if (messages.length === 0) return setHover(null)
+      setHover({ x: e.clientX, y: e.clientY, messages, value, marks })
+    }
+    const hide = () => setHover(null)
+    element.addEventListener('mousemove', move)
+    element.addEventListener('mouseleave', hide)
+    element.addEventListener('scroll', hide)
+    element.addEventListener('keydown', hide)
+    return () => {
+      element.removeEventListener('mousemove', move)
+      element.removeEventListener('mouseleave', hide)
+      element.removeEventListener('scroll', hide)
+      element.removeEventListener('keydown', hide)
+    }
+  }, [container, value, marks])
+
+  if (!hover || hover.value !== value || hover.marks !== marks) return null
+  const below = hover.y < window.innerHeight * 0.6
+  return (
+    <div
+      role="tooltip"
+      data-diag-tooltip
+      className={twMerge(
+        'pointer-events-none fixed z-50 max-h-64 w-max max-w-md overflow-hidden',
+        'rounded-sm border border-(--border) bg-(--bg) px-2 py-1.5 shadow-lg',
+        'font-mono text-xs whitespace-pre-wrap wrap-break-word text-(--text-h)',
+      )}
+      style={{
+        left: Math.max(8, Math.min(hover.x + 12, window.innerWidth - 448 - 16)),
+        ...(below
+          ? { top: hover.y + 18 }
+          : { bottom: window.innerHeight - hover.y + 12 }),
+      }}
+    >
+      {hover.messages.map((m, i) => (
+        <div
+          key={i}
+          className={twMerge(
+            i > 0 && 'mt-1.5 border-t border-(--border) pt-1.5',
+          )}
+        >
+          <span className={twMerge('font-bold', hoverColor[m.severity])}>
+            {m.severity}:{' '}
+          </span>
+          {m.message}
+        </div>
+      ))}
+    </div>
+  )
 }
 
 /** Highlighted Lean code that is not edited, e.g. an entered command */
