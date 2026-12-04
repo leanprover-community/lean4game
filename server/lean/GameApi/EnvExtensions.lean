@@ -6,15 +6,13 @@ namespace GameServer
 
 open Std
 
--- TODO: Is there a better place?
-/-- Keywords that the server should not consider as tactics.
+/-- Tactics that are always allowed and not considered part of the inventory.
 
-Note: Added `clear` tactic because currently it is very useful in combination with
-`Branch` and `Hint` (i.e. using `clear` before a `Hint` in order to remove any irrelevant
-hypotheses).
+Note: `clear` is useful in combination with `Branch` and `Hint` (i.e. using `clear` before a
+`Hint` in order to remove any irrelevant hypotheses).
 -/
-def GameServer.ALLOWED_KEYWORDS : List String :=
-  ["with", "fun", "at", "only", "by", "generalizing", "using", "skip", "if", "then", "else", "clear"]
+def GameServer.ALLOWED_TACTICS : List String :=
+  ["if", "skip", "clear"]
 
 /-- The default game name if `Game "MyGame"` is not used. -/
 def defaultGameName: String := "MyGame"
@@ -30,6 +28,14 @@ defined in this file.
 -/
 
 open Lean
+
+/-- If a tactic, the leading atom's value. Ignores symbols like `·` and `ALLOWED_TACTICS`. -/
+def getTacticName? (env : Environment) (stx : Syntax) : Option String := do
+  let cat ← Parser.getParserCategory? env `tactic
+  guard (cat.kinds.contains stx.getKind)
+  let .atom _ val := stx[0] | none
+  guard (val.front.isAlpha && !GameServer.ALLOWED_TACTICS.contains val)
+  return val
 
 /-! ## Inventory (documentation)
 

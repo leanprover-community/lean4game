@@ -164,16 +164,12 @@ partial def collectUsedInventory (stx : Syntax) (acc : UsedInventory := {}) : Co
   | .missing => return acc
   | .node _info ``GameServer.Tactic.Branch _args => return acc
   | .node _info ``GameServer.Tactic.Hint _args => return acc
+  | .atom .. => return acc
   | .node _info _kind args =>
+    let acc := match getTacticName? (← getEnv) stx with
+      | some val => {acc with tactics := acc.tactics.insert val}
+      | none => acc
     return ← args.foldlM (fun acc arg => collectUsedInventory arg acc) acc
-  | .atom _info val =>
-    -- ignore syntax elements that do not start with a letter
-    -- and ignore some standard keywords
-    let allowed := GameServer.ALLOWED_KEYWORDS
-    if 0 < val.length ∧ val.toList[0]!.isAlpha ∧ not (allowed.contains val) then
-      return {acc with tactics := acc.tactics.insert val}
-    else
-      return acc
   | .ident _info _rawVal val _preresolved =>
       let ns ←
         try resolveGlobalConst (mkIdent val)
