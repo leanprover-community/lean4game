@@ -68,3 +68,22 @@ export function messagesAt(
     .map(u => ({ severity: u.severity, message: u.message }))
     .filter((m, i, all) => all.findIndex(o => o.message === m.message) === i)
 }
+
+/** A word of Lean code, e.g. a name; its dots separate words, like in an editor */
+const wordPattern = /[\p{L}_][\p{L}\p{N}_']*/gu
+
+/** The selected text if it is a single name, else nothing */
+export function selectedName(value: string, start: number, end: number) {
+  const text = value.slice(start, end)
+  return /^[\p{L}_][\p{L}\p{N}_']*$/u.test(text) ? text : undefined
+}
+
+/** Whether each character of the line `text` belongs to a word that equals `name` */
+export function occurrenceColumns(text: string, name: string) {
+  const out = Array.from<boolean>({ length: text.length }).fill(false)
+  for (const match of text.matchAll(wordPattern)) {
+    if (match[0] !== name) continue
+    out.fill(true, match.index, match.index + name.length)
+  }
+  return out
+}
