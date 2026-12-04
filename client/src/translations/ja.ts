@@ -201,7 +201,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
     funding: {
       title: '資金提供',
       description:
-        'このサーバーはハインリッヒ・ハイネ大学ホストでされています。Leanゲームのソフトウェアは、<i>Stiftung Innovation in der Hochschullehre</i>の<i>Freiraum 2022</i>プログラムの助成を受けた<adamLink>ADAM: Anticipating the Digital Age of Mathematics</adamLink>というプロジェクトの一部として開発されました。行われている保守および開発は、<i>Renaissance Philanthropy</i>による<i>AI for Math Fund</i>を通じて、寛大に支援されています。',
+        'このサーバーはハインリッヒ・ハイネ大学でホストされています。Leanゲームのソフトウェアは、<i>Stiftung Innovation in der Hochschullehre</i>の<i>Freiraum 2022</i>プログラムの助成を受けた<adamLink>ADAM: Anticipating the Digital Age of Mathematics</adamLink>というプロジェクトの一部として開発されました。行われている保守および開発は、<i>Renaissance Philanthropy</i>による<i>AI for Math Fund</i>を通じて、寛大に支援されています。',
     },
   },
   progress: {
@@ -279,7 +279,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
     funding: {
       title: '資金提供',
       description:
-        'このサーバーはハインリッヒ・ハイネ大学ホストでされています。Leanゲームのソフトウェアは、<i>Stiftung Innovation in der Hochschullehre</i>の<i>Freiraum 2022</i>プログラムの助成を受けた<adamLink>ADAM: Anticipating the Digital Age of Mathematics</adamLink>というプロジェクトの一部として開発されました。行われている保守および開発は、<i>Renaissance Philanthropy</i>による<i>AI for Math Fund</i>を通じて、寛大に支援されています。',
+        'このサーバーはハインリッヒ・ハイネ大学でホストされています。Leanゲームのソフトウェアは、<i>Stiftung Innovation in der Hochschullehre</i>の<i>Freiraum 2022</i>プログラムの助成を受けた<adamLink>ADAM: Anticipating the Digital Age of Mathematics</adamLink>というプロジェクトの一部として開発されました。行われている保守および開発は、<i>Renaissance Philanthropy</i>による<i>AI for Math Fund</i>を通じて、寛大に支援されています。',
     },
   },
 } as const
