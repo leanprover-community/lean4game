@@ -79,6 +79,29 @@ export const firstIncompleteLevelAtomFamily = atomFamily((worldId: string) =>
   }),
 )
 
+/**
+ * returns one of the next levels to play.
+ *
+ * Note that this is ambiguous if the tree branches. It will chose a level from a wor
+ */
+export const nextLevelAtom = atom<{
+  worldId: string
+  level: number
+} | null>(get => {
+  const { data: gameInfo } = get(gameInfoAtom)
+  const worlds = Object.keys(gameInfo?.worlds?.nodes ?? {})
+  const nextWorld = worlds.find(world => {
+    const unlocked = get(worldDependenciesCompletedAtomFamily(world))
+    const completed = get(worldCompletedAtom(world))
+
+    return unlocked && !completed
+  })
+  if (!nextWorld) return null
+  const nextLevel =
+    get(levelsCompletedAtomFamily(nextWorld)).findIndex(it => !it) + 1
+  return { worldId: nextWorld, level: nextLevel }
+})
+
 /** A world is unlocked if all dependency worlds have been completed */
 export const worldDependenciesCompletedAtomFamily = atomFamily(
   (worldId: string) =>

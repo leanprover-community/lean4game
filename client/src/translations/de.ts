@@ -137,6 +137,7 @@ export const de: DeepPartialTranslation<typeof en> = {
     conclusion: 'Abschluss',
     chat: 'Chat',
     inventory: 'Inventar',
+    worldOverview: 'Wähle einen Level',
   },
   chat: {
     nextHint: 'Nächster Hinweis',
