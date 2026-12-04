@@ -87,4 +87,6 @@ structure CheckResult where
   hovers : Array Hover := #[]
   /-- Docstrings referenced by `hovers`. -/
   hoverDocs : Array String := #[]
+  /-- TODO: debugging only. The proof as Paperproof's `getProof` returns it. -/
+  paperproof : Option Json := none
   deriving FromJson, ToJson

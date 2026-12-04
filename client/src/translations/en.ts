@@ -122,6 +122,7 @@ export const en = {
     },
     // the name of each mask, see `Mask`
     name_typewriter: 'Typewriter',
+    name_paperproof: 'PaperProof',
     name_raw: 'Raw code',
   },
   layout: {

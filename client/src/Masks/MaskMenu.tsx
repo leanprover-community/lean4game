@@ -9,6 +9,7 @@ import { Spinner } from '../components/Spinner'
 import { Dropdown } from '../Navigation/Dropdown'
 import { NavButton } from '../Navigation/NavButton'
 import { Mask, maskAtom, masks } from './mask-atoms'
+import { PaperProof } from './PaperProof/PaperProof'
 
 // lazy loaded, so that only the selected mask is loaded, and only on level pages
 const Raw = lazy(() => import('./Raw/Raw').then(m => ({ default: m.Raw })))
@@ -31,6 +32,8 @@ function MaskOf({ mask }: { mask: Mask }): JSX.Element {
       return <Raw />
     case Mask.Typewriter:
       return <Typewriter />
+    case Mask.PaperProof:
+      return <PaperProof />
   }
 }
 

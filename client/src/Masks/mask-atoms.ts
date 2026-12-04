@@ -8,14 +8,10 @@ import { mobileAtom } from '../state/preferences-atoms'
 import { insertInRawAtom } from './Raw/raw-insert-atoms'
 import { insertInTypewriterAtom } from './Typewriter/typewriter-insert-atoms'
 
-/**
- * The interfaces to play a level with, shown in the center of the level page. An object
- * instead of an `enum`, which `erasableSyntaxOnly` does not allow; use it the same way,
- * e.g. `Mask.Typewriter`. The values are stored, and they are the i18next context of
- * the translations `masks.name_…`.
- */
+/** The interfaces to play a level with, shown in the center of the level page. */
 export const Mask = {
   Typewriter: 'typewriter',
+  PaperProof: 'paperproof',
   Raw: 'raw',
 } as const
 

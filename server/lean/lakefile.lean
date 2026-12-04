@@ -8,6 +8,8 @@ def leanVersion : String := s!"v{Lean.versionString}"
 
 require "leanprover-community" / batteries @ git leanVersion
 require "hhu-adam" / i18n @ git leanVersion
+-- TODO: debugging only, remove again
+require Paperproof from git "https://github.com/Paper-Proof/paperproof" @ "main" / "lean"
 
 -- dev dependency
 require "leanprover-community" / importGraph @ git leanVersion
