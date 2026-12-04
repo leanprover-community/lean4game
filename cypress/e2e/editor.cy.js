@@ -70,6 +70,31 @@ describe('Raw mask gutter', () => {
     })
   })
 
+  it('comments and uncomments the selected lines with Ctrl+/', () => {
+    const checks = []
+    openLevel('raw', checks)
+    // an indented line, and an empty one: Enter keeps the indentation, which is removed
+    cy.get('textarea').type(
+      'rw [h]{enter}  rw [g]{enter}{backspace}{backspace}{enter}rfl',
+    )
+    const original = 'rw [h]\n  rw [g]\n\nrfl'
+    cy.get('textarea').should('have.value', original)
+    // the line of the caret
+    cy.get('textarea').type('{ctrl}/')
+    cy.get('textarea').should('have.value', 'rw [h]\n  rw [g]\n\n-- rfl')
+    cy.get('textarea').type('{ctrl}/')
+    cy.get('textarea').should('have.value', original)
+    // all lines at the smallest indentation, empty lines stay empty
+    cy.get('textarea').type('{selectall}{ctrl}/')
+    cy.get('textarea').should('have.value', '-- rw [h]\n--   rw [g]\n\n-- rfl')
+    // the selection stays, so that the same keys undo it
+    cy.get('textarea').type('{ctrl}/')
+    cy.get('textarea').should('have.value', original)
+    // a caret at the end of a line stays there
+    cy.get('textarea').type('{movetoend}{ctrl}/X')
+    cy.get('textarea').should('have.value', 'rw [h]\n  rw [g]\n\n-- rflX')
+  })
+
   it('wraps the highlighted copy exactly like the text field', () => {
     const checks = []
     openLevel('raw', checks)
