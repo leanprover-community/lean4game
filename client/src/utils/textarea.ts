@@ -38,3 +38,59 @@ export function lineAt(value: string, cursor: number) {
     line++
   return line
 }
+
+/**
+ * The lines a selection touches, with their comments toggled like an editor does: if each
+ * line with code is a `--` comment, the markers are removed, else they are added to all
+ * of them, at the smallest indentation. Empty lines stay. A selection which ends at the
+ * start of a line does not touch it. `undefined` if there is no code.
+ */
+export function toggleLineComments(value: string, start: number, end: number) {
+  const from = value.lastIndexOf('\n', start - 1) + 1
+  const last = end > start && value[end - 1] === '\n' ? end - 1 : end
+  const lineEnd = value.indexOf('\n', last)
+  const to = lineEnd === -1 ? value.length : lineEnd
+  const lines = value.slice(from, to).split('\n')
+  const code = lines.filter(line => line.trim().length > 0)
+  if (code.length === 0) return undefined
+  const uncomment = code.every(line => /^\s*--/.test(line))
+  const indent = Math.min(
+    ...code.map(line => line.length - line.trimStart().length),
+  )
+  const toggled = lines.map(line => {
+    if (line.trim().length === 0) return line
+    return uncomment
+      ? line.replace(/^(\s*)-- ?/, '$1')
+      : `${line.slice(0, indent)}-- ${line.slice(indent)}`
+  })
+  return { from, to, lines, toggled }
+}
+
+/**
+ * Toggles the comments of the lines of the selection of `textarea`, see
+ * `toggleLineComments`, and can be undone with Ctrl+Z. The selection stays on the lines,
+ * and a caret keeps its place in the text. Returns whether anything changed.
+ */
+export function toggleComment(textarea: HTMLTextAreaElement) {
+  const { value, selectionStart: start, selectionEnd: end } = textarea
+  const edit = toggleLineComments(value, start, end)
+  if (!edit) return false
+  const { from, to, lines, toggled } = edit
+  textarea.setSelectionRange(from, to)
+  insertText(textarea, toggled.join('\n'))
+  if (start !== end) {
+    textarea.setSelectionRange(from, from + toggled.join('\n').length)
+    return true
+  }
+  // a caret is in one line: it moves with the text after the marker
+  const [before, after] = [lines[0], toggled[0]]
+  let marker = 0
+  while (marker < before.length && before[marker] === after[marker]) marker++
+  const column = start - from
+  const moved =
+    column <= marker
+      ? column
+      : Math.max(marker, column + after.length - before.length)
+  textarea.setSelectionRange(from + moved, from + moved)
+  return true
+}

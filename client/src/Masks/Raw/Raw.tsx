@@ -22,7 +22,12 @@ import {
   proofCheckHeldAtom,
 } from '../../state/proof-atoms'
 import { levelInfoAtom } from '../../state/query-atoms'
-import { insertText, lineAt, newLineAt } from '../../utils/textarea'
+import {
+  insertText,
+  lineAt,
+  newLineAt,
+  toggleComment,
+} from '../../utils/textarea'
 import { useLeanPhaseText } from '../LeanProgress'
 import { AbbreviationBar } from '../Typewriter/CommandInput'
 import { lineMarks, stepAtLine } from './proof-lines'
@@ -156,6 +161,19 @@ export function Raw() {
                   )
                   abbreviations.input()
                   updateCursorLine()
+                }
+                // Ctrl+/ (Cmd+/) comments or uncomments the selected lines
+                if (
+                  (ev.ctrlKey || ev.metaKey) &&
+                  !ev.altKey &&
+                  (ev.key === '/' || ev.code === 'Slash') &&
+                  !ev.nativeEvent.isComposing
+                ) {
+                  ev.preventDefault()
+                  if (toggleComment(ev.currentTarget)) {
+                    abbreviations.input()
+                    updateCursorLine()
+                  }
                 }
                 // otherwise Tab moves the focus as usual
                 if (ev.key === 'Tab' && abbreviations.tracking) {
