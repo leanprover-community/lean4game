@@ -231,7 +231,6 @@ function LevelIcon({
   )
 }
 
-/** A play-icon */
 function PlayIcon({
   cx,
   cy,
