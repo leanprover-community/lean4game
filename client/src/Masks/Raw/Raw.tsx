@@ -18,7 +18,7 @@ import { GoalTabs } from '../../GoalView/GoalTabs'
 import { HoverProvider } from '../../GoalView/HoverCode'
 import { useAbbreviations } from '../../hooks/useAbbreviations'
 import { useFocusOnLevelOpen } from '../../hooks/useFocusOnLevelOpen'
-import { TacticHover } from '../../Inventory/TacticHover'
+import { NameHover } from '../../Inventory/NameHover'
 import { proofOfCode } from '../../state/progress-schema'
 import {
   hasError,
@@ -134,7 +134,7 @@ export function Raw() {
               ref={textareaRef}
               gutter
               marks={marks}
-              TacticHover={TacticHover}
+              NameHover={NameHover}
               currentLine={caretLine}
               stale={stale}
               rows={3}

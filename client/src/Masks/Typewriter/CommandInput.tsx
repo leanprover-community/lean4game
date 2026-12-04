@@ -18,7 +18,7 @@ import {
   abbreviationSuggestions,
   useAbbreviations,
 } from '../../hooks/useAbbreviations'
-import { TacticHover } from '../../Inventory/TacticHover'
+import { NameHover } from '../../Inventory/NameHover'
 import { mobileAtom } from '../../state/preferences-atoms'
 import { codeFieldProps } from '../../utils/text-field'
 import { insertText, newLineAt } from '../../utils/textarea'
@@ -141,7 +141,7 @@ export function CommandInput({
         rows={1}
         value={value}
         disabled={disabled}
-        TacticHover={TacticHover}
+        NameHover={NameHover}
         aria-label={placeholder}
         placeholder={placeholder}
         className={twMerge(

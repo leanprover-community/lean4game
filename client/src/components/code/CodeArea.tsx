@@ -9,7 +9,12 @@ import {
 } from 'react'
 import { twMerge } from 'tailwind-merge'
 
-import { highlightLines, type Token, tokenClass } from './lean-highlight'
+import {
+  highlightLines,
+  identifiersOf,
+  type Token,
+  tokenClass,
+} from './lean-highlight'
 import {
   type LineMark,
   messagesAt,
@@ -20,6 +25,12 @@ import {
 } from './marks'
 
 export type { LineMark, LineRange } from './marks'
+
+/** What a hover is shown for: a tactic, or another name, e.g. of a theorem */
+export type HoverComponent = ComponentType<{
+  name: string
+  kind: 'tactic' | 'name'
+}>
 
 /**
  * The layout both layers share, so that the highlighted copy wraps exactly like the text
@@ -76,7 +87,7 @@ export function CodeArea({
   marks,
   currentLine,
   stale = false,
-  TacticHover,
+  NameHover,
   className,
   textareaClassName,
   disabled,
@@ -88,8 +99,8 @@ export function CodeArea({
   marks?: ReadonlyMap<number, LineMark>
   currentLine?: number
   stale?: boolean
-  /** shown when hovering the tactic `name`, e.g. its documentation */
-  TacticHover?: ComponentType<{ name: string }>
+  /** shown when hovering a name in the code, e.g. its documentation */
+  NameHover?: HoverComponent
   textareaClassName?: string
 }) {
   const lines = useMemo(() => highlightLines(value), [value])
@@ -192,6 +203,7 @@ export function CodeArea({
                 mark={stale ? undefined : mark}
                 lineIndex={i}
                 occurrence={occurrence}
+                hoverNames={NameHover !== undefined}
               />
             </div>
           )
@@ -218,7 +230,7 @@ export function CodeArea({
         container={container}
         value={value}
         marks={stale ? undefined : marks}
-        TacticHover={TacticHover}
+        NameHover={NameHover}
       />
     </div>
   )
@@ -234,11 +246,14 @@ function Line({
   mark,
   lineIndex,
   occurrence,
+  hoverNames,
 }: {
   tokens: Token[]
   mark?: LineMark
   lineIndex: number
   occurrence?: string
+  /** the names in the line take the mouse, to show something when hovering them */
+  hoverNames: boolean
 }) {
   // an empty line still needs its height
   if (tokens.length === 0) return '​'
@@ -254,7 +269,26 @@ function Line({
       at += token.text.length
     }
   }
-  if (severities.every(s => s === undefined) && !named?.includes(true))
+  // the names which are not tactics, which have a token of their own
+  const words = Array.from<{ name: string; from: number } | undefined>({
+    length: text.length,
+  })
+  if (hoverNames) {
+    let at = 0
+    for (const token of tokens) {
+      if (token.kind === 'text')
+        for (const id of identifiersOf(token.text)) {
+          const word = { name: id.name, from: at + id.from }
+          for (let c = word.from; c < at + id.to; c++) words[c] = word
+        }
+      at += token.text.length
+    }
+  }
+  if (
+    severities.every(s => s === undefined) &&
+    !named?.includes(true) &&
+    words.every(w => w === undefined)
+  )
     return tokens.map((t, i) => (
       <TokenSpan
         key={i}
@@ -265,7 +299,7 @@ function Line({
 
   // the way each column is shown
   const key = (column: number) =>
-    `${severities[column] ?? ''}${named?.[column] ? '*' : ''}`
+    `${severities[column] ?? ''}${named?.[column] ? '*' : ''}${words[column]?.from ?? ''}`
   const out = []
   let offset = 0
   for (const [i, token] of tokens.entries()) {
@@ -287,6 +321,7 @@ function Line({
           diag={severity ? { line: lineIndex, col: offset + start } : undefined}
           occurrence={isOccurrence}
           tactic={token.kind === 'tactic' ? token.text : undefined}
+          name={words[offset + start]?.name}
         />,
       )
       start = c
@@ -302,6 +337,7 @@ function TokenSpan({
   diag,
   occurrence,
   tactic,
+  name,
 }: {
   token: Token
   className?: string
@@ -309,19 +345,22 @@ function TokenSpan({
   occurrence?: boolean
   /** the name of the tactic this is a part of, to show its documentation on hover */
   tactic?: string
+  /** the name this is a part of, which is not a tactic */
+  name?: string
 }) {
   const kind = tokenClass[token.kind]
-  if (!kind && !className) return token.text
+  if (!kind && !className && !name) return token.text
   return (
     <span
       className={twMerge(
         kind,
         className,
-        (diag || tactic) && 'pointer-events-auto',
+        (diag || tactic || name) && 'pointer-events-auto',
       )}
       data-diag-line={diag?.line}
       data-diag-col={diag?.col}
       data-tactic={tactic}
+      data-name={name}
       data-occurrence={occurrence || undefined}
     >
       {token.text}
@@ -345,24 +384,24 @@ function CodeHover({
   container,
   value,
   marks,
-  TacticHover,
+  NameHover,
 }: {
   container: RefObject<HTMLDivElement | null>
   value: string
   marks?: ReadonlyMap<number, LineMark>
-  TacticHover?: ComponentType<{ name: string }>
+  NameHover?: HoverComponent
 }) {
   const [hover, setHover] = useState<{
     x: number
     y: number
     messages: ReturnType<typeof messagesAt>
-    tactic?: string
+    target?: { name: string; kind: 'tactic' | 'name' }
     // what is shown belongs to a text and its check
     value: string
     marks?: ReadonlyMap<number, LineMark>
   } | null>(null)
 
-  const active = marks !== undefined || TacticHover !== undefined
+  const active = marks !== undefined || NameHover !== undefined
   useEffect(() => {
     const element = container.current
     if (!element || !active) return
@@ -374,7 +413,8 @@ function CodeHover({
           (el): el is HTMLElement =>
             el instanceof HTMLElement &&
             (el.dataset.diagLine !== undefined ||
-              el.dataset.tactic !== undefined),
+              el.dataset.tactic !== undefined ||
+              el.dataset.name !== undefined),
         )
       if (!found) return setHover(null)
       const line = Number(found.dataset.diagLine)
@@ -383,13 +423,19 @@ function CodeHover({
         found.dataset.diagLine === undefined
           ? []
           : messagesAt(lines[line] ?? '', marks?.get(line)?.ranges, col)
-      const tactic = TacticHover ? found.dataset.tactic : undefined
-      if (messages.length === 0 && tactic === undefined) return setHover(null)
+      const target = !NameHover
+        ? undefined
+        : found.dataset.tactic !== undefined
+          ? { name: found.dataset.tactic, kind: 'tactic' as const }
+          : found.dataset.name !== undefined
+            ? { name: found.dataset.name, kind: 'name' as const }
+            : undefined
+      if (messages.length === 0 && target === undefined) return setHover(null)
       setHover({
         x: e.clientX,
         y: e.clientY,
         messages,
-        tactic,
+        target,
         value,
         marks,
       })
@@ -405,7 +451,7 @@ function CodeHover({
       element.removeEventListener('scroll', hide)
       element.removeEventListener('keydown', hide)
     }
-  }, [container, value, marks, TacticHover, active])
+  }, [container, value, marks, NameHover, active])
 
   if (!hover || hover.value !== value || hover.marks !== marks) return null
   const below = hover.y < window.innerHeight * 0.6
@@ -417,7 +463,7 @@ function CodeHover({
         'pointer-events-none fixed z-50 max-h-64 w-max max-w-md overflow-hidden',
         'rounded-sm border border-(--border) bg-(--bg) px-2 py-1.5 shadow-lg',
         'font-mono text-xs whitespace-pre-wrap wrap-break-word text-(--text-h)',
-        // hidden unless it has something to show, e.g. for a tactic without documentation
+        // hidden unless it has something to show, e.g. for a name without documentation
         'hidden has-[div:not(:empty)]:block',
       )}
       style={{
@@ -440,14 +486,16 @@ function CodeHover({
           {m.message}
         </div>
       ))}
-      {hover.tactic !== undefined && (
+      {hover.target !== undefined && (
         <div
           className={twMerge(
             hover.messages.length > 0 &&
               'mt-1.5 border-t border-(--border) pt-1.5',
           )}
         >
-          {TacticHover && <TacticHover name={hover.tactic} />}
+          {NameHover && (
+            <NameHover name={hover.target.name} kind={hover.target.kind} />
+          )}
         </div>
       )}
     </div>
