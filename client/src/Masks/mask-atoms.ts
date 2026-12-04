@@ -1,7 +1,9 @@
 import { atom } from 'jotai'
+import { atomEffect } from 'jotai-effect'
 import { atomWithStorage } from 'jotai/utils'
 
 import { rightPanelOpenAtom } from '../state/layout-atoms'
+import { levelIdAtom, worldIdAtom } from '../state/location-atoms'
 import { mobileAtom } from '../state/preferences-atoms'
 import { insertInRawAtom } from './Raw/raw-insert-atoms'
 import { insertInTypewriterAtom } from './Typewriter/typewriter-insert-atoms'
@@ -31,6 +33,17 @@ export const maskAtom = atomWithStorage<Mask>(
     getOnInit: true,
   },
 )
+
+/** When going to another level, leave the Raw mask and switch to typewriter
+ *
+ * TODO: this might get owerhauled either when a third mask is added or when games
+ * get the options to define which level should use which mask.
+ */
+export const leaveRawMaskEffect = atomEffect((get, set) => {
+  get(worldIdAtom)
+  get(levelIdAtom)
+  if (get.peek(maskAtom) === Mask.Raw) set(maskAtom, Mask.Typewriter)
+})
 
 /**
  * What to insert into the active mask: a tactic by its template, see `TacticDoc` on the
