@@ -8,6 +8,7 @@ namespace GameServer
 
 structure CheckHypothesis where
   names : Array String
+  fvarIds : Array String
   type : String
   /-- value of a `let` variable -/
   value : Option String
@@ -20,6 +21,7 @@ structure CheckHypothesis where
   deriving FromJson, ToJson
 
 structure CheckGoal where
+  mvarId : String
   userName : Option String
   hyps : Array CheckHypothesis
   type : String
@@ -29,11 +31,13 @@ structure CheckGoal where
   deriving FromJson, ToJson
 
 def CheckGoal.ofInteractive (goal : InteractiveGoal) (hints : Array GameHint) : CheckGoal where
+  mvarId := goal.mvarId.name.toString
   userName := goal.userName?
   type := goal.type.stripTags
   hints := hints
   hyps := goal.hyps.map fun hyp => {
     names := hyp.names
+    fvarIds := hyp.fvarIds.map (·.name.toString)
     type := hyp.type.stripTags
     value := hyp.val?.map (·.stripTags)
     isAssumption := hyp.isAssumption?.getD false }

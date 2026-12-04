@@ -20,13 +20,13 @@ function toPaperProofSteps(steps: ApiProofStep[]): PaperProofStep[] {
     const prev = steps[i]
     return {
       tacticString: step.tactic,
-      goalBefore: toGoalInfo(prev.goals[0]),
-      goalsAfter: step.goals.map(goal => toGoalInfo(goal)),
-      tacticDependsOn: [step.tactic],
-      spawnedGoals: [],
+      goalBefore: toGoalInfo(prev.goals[0]), // TODO
+      goalsAfter: step.goals.map(goal => toGoalInfo(goal)), // TODO
+      tacticDependsOn: [step.tactic], // TODO
+      spawnedGoals: [], // TODO
       position: {
-        start: { line: i, character: 0 },
-        stop: { line: i + step.tactic.split('\n').length, character: 0 },
+        start: { line: i, character: 0 }, // TODO
+        stop: { line: i + step.tactic.split('\n').length, character: 0 }, // TODO
       },
       theorems: [],
     } satisfies PaperProofStep
@@ -35,15 +35,15 @@ function toPaperProofSteps(steps: ApiProofStep[]): PaperProofStep[] {
 
 function toGoalInfo(goal: ApiGoal): GoalInfo {
   return {
-    username: goal.userName ?? '???',
+    username: goal.userName ?? '???', // TODO
     type: goal.type,
-    hyps: goal.hyps.map(it => ({
-      username: it.names[0],
+    hyps: goal.hyps.flatMap(it => (it.names.map((name, i) => ({
+      username: name,
       type: it.type,
       value: it.value,
-      id: it.names[0], // TODO
-      isProof: it.isAssumption ? 'proof' : 'data',
-    })),
-    id: goal.type,
+      id: it.fvarIds[i],
+      isProof: it.isAssumption ? 'proof' : 'data', // TODO
+    })))),
+    id: goal.mvarId,
   }
 }
