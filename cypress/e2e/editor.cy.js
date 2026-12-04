@@ -109,6 +109,40 @@ describe('Raw mask gutter', () => {
     cy.get('[data-occurrence]').should('not.exist')
   })
 
+  it('shows the documentation of a tactic on hover', () => {
+    const checks = []
+    openLevel('raw', checks)
+    cy.get('textarea').type('rw [h]{enter}notatactic [h]')
+    // the check replaces the marks, which resets the hover, so let it finish
+    cy.get('textarea').blur()
+    cy.wait('@check')
+    cy.get('[data-line-number="2"]').should('exist')
+    cy.get('[data-tactic="rw"]')
+      .first()
+      .then($span => {
+        const rect = $span[0].getBoundingClientRect()
+        cy.get('textarea').trigger('mousemove', {
+          force: true,
+          clientX: rect.left + rect.width / 2,
+          clientY: rect.top + rect.height / 2,
+        })
+      })
+    cy.get('[data-diag-tooltip]').should(
+      'contain.text',
+      'To change the goal using equalities.',
+    )
+    // an identifier which is not a tactic of the game has no tooltip
+    cy.get('[data-tactic="notatactic"]').then($span => {
+      const rect = $span[0].getBoundingClientRect()
+      cy.get('textarea').trigger('mousemove', {
+        force: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+      })
+    })
+    cy.get('[data-diag-tooltip]').should('not.be.visible')
+  })
+
   it('wraps the highlighted copy exactly like the text field', () => {
     const checks = []
     openLevel('raw', checks)
