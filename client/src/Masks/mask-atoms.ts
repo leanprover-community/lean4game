@@ -1,6 +1,6 @@
 import { atom } from 'jotai'
 import { atomEffect } from 'jotai-effect'
-import { atomWithStorage } from 'jotai/utils'
+import { atomWithStorage, createJSONStorage } from 'jotai/utils'
 
 import { rightPanelOpenAtom } from '../state/layout-atoms'
 import { levelIdAtom, worldIdAtom } from '../state/location-atoms'
@@ -24,11 +24,11 @@ export type Mask = (typeof Mask)[keyof typeof Mask]
 /** All masks, in the order of the menu */
 export const masks: Mask[] = Object.values(Mask)
 
-/** The mask the player has selected, kept in local storage */
+/** The mask the player has selected, kept in session storage */
 export const maskAtom = atomWithStorage<Mask>(
   'mask',
   Mask.Typewriter,
-  undefined,
+  createJSONStorage(() => sessionStorage),
   {
     getOnInit: true,
   },
