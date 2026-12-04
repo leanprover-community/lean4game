@@ -10,6 +10,7 @@
     { "iso": "pt-BR", "name": "Português", "flag": "BR" },
     { "iso": "ru", "name": "Русский", "flag": "RU" },
     { "iso": "uk", "name": "Українська", "flag": "UA" },
-    { "iso": "zh", "name": "中文", "flag": "CN" }
+    { "iso": "zh", "name": "中文", "flag": "CN" },
+	{ "iso": "ja", "name": "日本語", "flag": "JP" }
   ]
 }
