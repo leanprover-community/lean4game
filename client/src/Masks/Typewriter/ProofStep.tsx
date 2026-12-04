@@ -7,6 +7,7 @@ import { twMerge } from 'tailwind-merge'
 
 import type { ApiDiagnostic, ApiProofStep } from '../../api'
 import { InlineHints } from '../../Chat/Chat'
+import { HighlightedCode } from '../../components/code/CodeArea'
 import { GoalTabs } from '../../GoalView/GoalTabs'
 import { useStepSelection } from '../../hooks/useStepSelection'
 import { mobileAtom } from '../../state/preferences-atoms'
@@ -89,20 +90,15 @@ function Command({
     return (
       <div className="mb-4 flex-col rounded-sm bg-(--section-bg) p-2">
         <i>{t('typewriter.failedCommand')}:</i>
-        <span className="font-mono whitespace-pre-wrap">{step.tactic}</span>
+        <HighlightedCode code={step.tactic} className="inline text-base" />
       </div>
     )
   }
   if (editingStep === index) return <EditCommand step={step} index={index} />
   return (
     <div className="mb-4 flex gap-2 rounded-sm bg-gray-300 p-2 dark:bg-gray-700">
-      <div
-        className={twMerge(
-          'flex-1 bg-(--bg) px-2.5 pt-1.5 font-mono text-sm whitespace-pre-wrap',
-          'text-(--text-h)',
-        )}
-      >
-        {step.tactic}
+      <div className="min-w-0 flex-1 rounded-sm bg-(--bg) px-2 py-1.5 text-(--text-h)">
+        <HighlightedCode code={step.tactic} />
       </div>
       <button
         type="button"
