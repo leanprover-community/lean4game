@@ -368,7 +368,7 @@ export function WorldTree() {
   const dy = s * (bounds.y2 - bounds.y1) + 2 * padding
 
   return (
-    <div ref={treeRef} className="h-full overflow-auto">
+    <div ref={treeRef} className="h-full overflow-auto pb-13">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width={ds * dx}

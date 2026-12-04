@@ -133,6 +133,8 @@ export const en = {
     conclusion: 'Conclusion',
     chat: 'Chat',
     inventory: 'Inventory',
+    worldOverview: 'Choose a Level',
+    start: 'Play',
   },
   chat: {
     nextHint: 'Next hint',
