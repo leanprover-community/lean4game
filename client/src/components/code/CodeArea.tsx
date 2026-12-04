@@ -26,6 +26,12 @@ import {
 
 export type { LineMark, LineRange } from './marks'
 
+/** The type of the local name `name` at the 0-based `line`, and its value if it has one */
+export type TypeOf = (
+  name: string,
+  line: number,
+) => { name: string; type: string; value?: string } | undefined
+
 /** What a hover is shown for: a tactic, or another name, e.g. of a theorem */
 export type HoverComponent = ComponentType<{
   name: string
@@ -88,6 +94,7 @@ export function CodeArea({
   currentLine,
   stale = false,
   NameHover,
+  typeOf,
   className,
   textareaClassName,
   disabled,
@@ -101,6 +108,8 @@ export function CodeArea({
   stale?: boolean
   /** shown when hovering a name in the code, e.g. its documentation */
   NameHover?: HoverComponent
+  /** the type of the local name at a line, e.g. of a hypothesis, shown when hovering it */
+  typeOf?: TypeOf
   textareaClassName?: string
 }) {
   const lines = useMemo(() => highlightLines(value), [value])
@@ -231,6 +240,7 @@ export function CodeArea({
         value={value}
         marks={stale ? undefined : marks}
         NameHover={NameHover}
+        typeOf={typeOf}
       />
     </div>
   )
@@ -322,6 +332,7 @@ function Line({
           occurrence={isOccurrence}
           tactic={token.kind === 'tactic' ? token.text : undefined}
           name={words[offset + start]?.name}
+          nameLine={lineIndex}
         />,
       )
       start = c
@@ -338,6 +349,7 @@ function TokenSpan({
   occurrence,
   tactic,
   name,
+  nameLine,
 }: {
   token: Token
   className?: string
@@ -347,6 +359,8 @@ function TokenSpan({
   tactic?: string
   /** the name this is a part of, which is not a tactic */
   name?: string
+  /** the line of `name`, to look up its type */
+  nameLine?: number
 }) {
   const kind = tokenClass[token.kind]
   if (!kind && !className && !name) return token.text
@@ -361,6 +375,7 @@ function TokenSpan({
       data-diag-col={diag?.col}
       data-tactic={tactic}
       data-name={name}
+      data-name-line={name === undefined ? undefined : nameLine}
       data-occurrence={occurrence || undefined}
     >
       {token.text}
@@ -385,23 +400,27 @@ function CodeHover({
   value,
   marks,
   NameHover,
+  typeOf,
 }: {
   container: RefObject<HTMLDivElement | null>
   value: string
   marks?: ReadonlyMap<number, LineMark>
   NameHover?: HoverComponent
+  typeOf?: TypeOf
 }) {
   const [hover, setHover] = useState<{
     x: number
     y: number
     messages: ReturnType<typeof messagesAt>
     target?: { name: string; kind: 'tactic' | 'name' }
+    typed?: ReturnType<TypeOf>
     // what is shown belongs to a text and its check
     value: string
     marks?: ReadonlyMap<number, LineMark>
   } | null>(null)
 
-  const active = marks !== undefined || NameHover !== undefined
+  const active =
+    marks !== undefined || NameHover !== undefined || typeOf !== undefined
   useEffect(() => {
     const element = container.current
     if (!element || !active) return
@@ -430,12 +449,19 @@ function CodeHover({
           : found.dataset.name !== undefined
             ? { name: found.dataset.name, kind: 'name' as const }
             : undefined
-      if (messages.length === 0 && target === undefined) return setHover(null)
+      // a local name, like a hypothesis, shows its type instead of the documentation
+      const typed =
+        found.dataset.name !== undefined && found.dataset.nameLine !== undefined
+          ? typeOf?.(found.dataset.name, Number(found.dataset.nameLine))
+          : undefined
+      if (messages.length === 0 && target === undefined && !typed)
+        return setHover(null)
       setHover({
         x: e.clientX,
         y: e.clientY,
         messages,
         target,
+        typed,
         value,
         marks,
       })
@@ -451,7 +477,7 @@ function CodeHover({
       element.removeEventListener('scroll', hide)
       element.removeEventListener('keydown', hide)
     }
-  }, [container, value, marks, NameHover, active])
+  }, [container, value, marks, NameHover, typeOf, active])
 
   if (!hover || hover.value !== value || hover.marks !== marks) return null
   const below = hover.y < window.innerHeight * 0.6
@@ -486,7 +512,20 @@ function CodeHover({
           {m.message}
         </div>
       ))}
-      {hover.target !== undefined && (
+      {hover.typed && (
+        <div
+          className={twMerge(
+            hover.messages.length > 0 &&
+              'mt-1.5 border-t border-(--border) pt-1.5',
+          )}
+          data-hover-type
+        >
+          <span className="font-bold">{hover.typed.name}</span> :{' '}
+          {hover.typed.type}
+          {hover.typed.value !== undefined && ` := ${hover.typed.value}`}
+        </div>
+      )}
+      {!hover.typed && hover.target !== undefined && (
         <div
           className={twMerge(
             hover.messages.length > 0 &&
