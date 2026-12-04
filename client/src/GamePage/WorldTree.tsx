@@ -14,6 +14,7 @@ import {
   firstIncompleteLevelAtomFamily,
   levelCompletedAtomFamily,
   levelKey,
+  nextLevelAtom,
   worldCompletedAtom,
   worldDependenciesCompletedAtomFamily,
   worldProgressAtomFamily,
@@ -293,6 +294,7 @@ function WorldIcon({
         cx={s * position.x}
         cy={s * position.y}
         r={R}
+        data-world={world}
         className={
           completed
             ? 'fill-green-700'
@@ -312,8 +314,6 @@ function WorldIcon({
         className="overflow-visible"
       >
         <div
-          // the old client scrolled the tree to the world which can be played next
-          data-playable={unlocked && !completed ? true : undefined}
           className={twMerge(
             'rounded-lg p-0.5',
             completed
@@ -363,6 +363,7 @@ export function WorldTree() {
   const gameId = useAtomValue(gameIdAtom)
   const { data: gameInfo } = useAtomValue(gameInfoAtom)
   const treeRef = useRef<HTMLDivElement>(null)
+  const nextWorldId = useAtomValue(nextLevelAtom)?.worldId
 
   const worlds = gameInfo?.worlds
   const worldSize = gameInfo?.worldSize
@@ -374,11 +375,19 @@ export function WorldTree() {
 
   // scroll to the world which can be played next
   useEffect(() => {
-    if (!layout) return
-    treeRef.current
-      ?.querySelector('[data-playable]')
-      ?.scrollIntoView({ block: 'center', inline: 'center' })
-  }, [layout])
+    const container = treeRef.current
+    if (!layout || !container || !nextWorldId) return
+    const world = container.querySelector(
+      `[data-world="${CSS.escape(nextWorldId)}"]`,
+    )
+    if (!world) return
+    const target = world.getBoundingClientRect()
+    const view = container.getBoundingClientRect()
+    container.scrollBy({
+      left: target.left + target.width / 2 - (view.left + view.width / 2),
+      top: target.top + target.height / 2 - (view.top + view.height / 2),
+    })
+  }, [layout, nextWorldId])
 
   if (!worlds || !worldSize || !layout) return null
   const { nodes, bounds } = layout

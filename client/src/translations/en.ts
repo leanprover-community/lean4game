@@ -134,7 +134,6 @@ export const en = {
     chat: 'Chat',
     inventory: 'Inventory',
     worldOverview: 'Choose a Level',
-    start: 'Play',
   },
   chat: {
     nextHint: 'Next hint',

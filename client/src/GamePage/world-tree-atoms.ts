@@ -80,10 +80,11 @@ export const firstIncompleteLevelAtomFamily = atomFamily((worldId: string) =>
 )
 
 /**
- * returns one of the next levels to play. Note that this is ambiguous
- * if the tree branches.
+ * returns one of the next levels to play.
+ *
+ * Note that this is ambiguous if the tree branches. It will chose a level from a wor
  */
-export const nextLevelAtomFamily = atom<{
+export const nextLevelAtom = atom<{
   worldId: string
   level: number
 } | null>(get => {
