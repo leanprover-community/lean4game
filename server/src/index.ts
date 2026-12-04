@@ -32,6 +32,7 @@ import { getServerLoad } from './serverLoad.js'
 // TODO: import { listGameActivity, listImportStats, recordCheck } from './stats.js'
 import { recordCheck } from './stats.js'
 import { isDevMode } from './utils/devMode.js'
+import { realPathInside } from './utils/path.js'
 import { sendJsonFile } from './utils/response.js'
 import {
   docSchema,
@@ -286,7 +287,7 @@ app.get('/api/data/:owner/:game/game', (req, res) => {
   const params = validate(gameInfoSchema, req.params, res)
   const gamePath = params && requireGame(params.owner, params.game, res)
   if (!gamePath) return
-  void sendJsonFile(res, gameDataFilePath(gamePath, 'game.json'))
+  void sendJsonFile(res, gameDataFilePath(gamePath, 'game.json'), gamePath)
 })
 
 app.get('/api/data/:owner/:game/inventory', (req, res) => {
@@ -296,6 +297,7 @@ app.get('/api/data/:owner/:game/inventory', (req, res) => {
   void sendJsonFile(
     res,
     path.join(gamePath, '.lake', 'gamedata', 'inventory.json'),
+    gamePath,
   )
 })
 
@@ -306,6 +308,7 @@ app.get('/api/data/:owner/:game/level/:world/:level', (req, res) => {
   void sendJsonFile(
     res,
     gameDataFilePath(gamePath, `level__${params.world}__${params.level}.json`),
+    gamePath,
   )
 })
 
@@ -316,17 +319,24 @@ app.get('/api/data/:owner/:game/doc/:kind/:name', (req, res) => {
   void sendJsonFile(
     res,
     gameDataFilePath(gamePath, `doc__${params.kind}__${params.name}.json`),
+    gamePath,
   )
 })
 
-app.get('/api/data/:owner/:game/images/*file', (req, res) => {
+app.get('/api/data/:owner/:game/images/*file', async (req, res) => {
   const params = validate(imagesSchema, req.params, res)
   const gamePath = params && requireGame(params.owner, params.game, res)
   if (!params || !gamePath) return
   // with `root`, `sendFile` refuses paths outside the `images/` folder and only refuses
   // dotfiles below it, not the `.lake` folder in `root` itself
   const root = path.join(gamePath, '.lake', 'gamedata', 'images')
-  res.sendFile(params.file.join('/'), { root }, err => {
+  const file = params.file.join('/')
+  // `sendFile` follows symlinks, so check where they point
+  if (!(await realPathInside(path.join(root, file), gamePath))) {
+    res.status(404).json({ error: 'Not found' })
+    return
+  }
+  res.sendFile(file, { root }, err => {
     if (err && !res.headersSent) res.status(404).json({ error: 'Not found' })
   })
 })
@@ -335,7 +345,7 @@ app.get('/api/i18n/:owner/:game/:lang', (req, res) => {
   const params = validate(i18nSchema, req.params, res)
   const gamePath = params && requireGame(params.owner, params.game, res)
   if (!params || !gamePath) return
-  void sendJsonFile(res, i18nFilePath(gamePath, params.lang))
+  void sendJsonFile(res, i18nFilePath(gamePath, params.lang), gamePath)
 })
 
 // // TODO: this endpoint needs some sort of authentification

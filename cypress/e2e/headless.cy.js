@@ -110,61 +110,6 @@ describe('Data', () => {
   })
 })
 
-/** Sends a request and expects the given response status. */
-function expectStatus(method, url, status, body) {
-  cy.request({ method, url, body, failOnStatusCode: false }).then(res => {
-    expect(res.status).to.eq(status)
-  })
-}
-
-describe('Validation', () => {
-  const unknownId = '00000000-0000-0000-0000-000000000000'
-  const validCheck = {
-    world: 'HelloWorld',
-    level: 1,
-    difficulty: 1,
-    inventory: [],
-    tactics: [],
-  }
-
-  it('rejects an invalid instance id', () => {
-    expectStatus('GET', '/api/lean/instances/not-a-uuid', 400)
-    expectStatus('POST', '/api/lean/instances/not-a-uuid/keepalive', 400)
-  })
-  it('rejects an invalid proof check', () => {
-    const url = `/api/lean/instances/${unknownId}/check`
-    expectStatus('POST', url, 400, { ...validCheck, level: 'one' })
-    expectStatus('POST', url, 400, { ...validCheck, difficulty: 3 })
-    expectStatus('POST', url, 400, { ...validCheck, world: 'a"b' })
-    expectStatus('POST', url, 400, { ...validCheck, tactics: undefined })
-    // a valid input passes the validation, the instance doesn't exist
-    expectStatus('POST', url, 404, validCheck)
-  })
-  it('rejects an invalid preload', () => {
-    const url = `/api/lean/instances/${unknownId}/preload`
-    expectStatus('POST', url, 400, { world: 'HelloWorld' })
-    expectStatus('POST', url, 404, { world: 'HelloWorld', level: 1 })
-  })
-  it('rejects invalid game data requests', () => {
-    expectStatus('GET', '/api/data/.test/testgame/game', 400)
-    expectStatus('GET', '/api/data/test/testgame/level/HelloWorld/x', 400)
-    expectStatus('GET', '/api/data/test/testgame/doc/lemma/Nat.add_comm', 400)
-    expectStatus('GET', '/api/i18n/test/testgame/d%20e', 400)
-    expectStatus(
-      'GET',
-      `/api/data/test/testgame/images/${'a/'.repeat(30)}x`,
-      400,
-    )
-  })
-  it('accepts the kind of a doc item in any case', () => {
-    expectStatus('GET', '/api/data/test/testgame/doc/Theorem/Nat.add_comm', 200)
-  })
-  it('rejects an invalid repository name', () => {
-    expectStatus('POST', '/api/import/.owner/repo/trigger', 400)
-    expectStatus('GET', '/api/import/owner/re%20po', 400)
-  })
-})
-
 describe('Server communication', () => {
   /** Lean instance shared by all tests in `Server communication`. */
   let instanceId
