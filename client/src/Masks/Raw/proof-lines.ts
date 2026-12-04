@@ -51,6 +51,9 @@ function indentOf(line: string) {
   return line.length - line.trimStart().length
 }
 
+/** The indentation the server gives each tactic in the document it checks, see `proofCheck.ts` */
+const TACTIC_INDENT = 2
+
 const markRank: Record<LineMark['severity'], number> = {
   information: 0,
   solved: 1,
@@ -87,7 +90,14 @@ export function lineMarks(steps: ApiProofStep[], text: string) {
       if (textLine === undefined) continue
       put(textLine, {
         severity: severityOf[d.severity] ?? 'information',
-        from: d.character + Math.min(indentOf(textLines[textLine]), base),
+        // the server indents the tactics, and `proofOfCode` removed the indentation of
+        // the first line from them
+        from: Math.max(
+          0,
+          d.character -
+            TACTIC_INDENT +
+            Math.min(indentOf(textLines[textLine]), base),
+        ),
       })
     }
     const start = starts[i]

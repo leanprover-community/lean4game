@@ -59,6 +59,17 @@ describe('Raw mask gutter', () => {
     cy.get('[data-line-number="1"]').should('not.have.attr', 'data-mark')
   })
 
+  it('underlines an error from the column Lean reported', () => {
+    const checks = []
+    openLevel('raw', checks)
+    cy.get('textarea').type('rw [nope]').blur()
+    cy.get('[data-line-number="1"]').should('have.attr', 'data-mark', 'error')
+    // from `nope` on, not from 2 columns later: the server indents the tactics
+    cy.get('[class*="decoration-wavy"]').then($spans => {
+      expect($spans.text()).to.equal('nope]')
+    })
+  })
+
   it('wraps the highlighted copy exactly like the text field', () => {
     const checks = []
     openLevel('raw', checks)
