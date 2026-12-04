@@ -1,4 +1,10 @@
-import { faBan, faLock, faReply } from '@fortawesome/free-solid-svg-icons'
+import {
+  faBan,
+  faLock,
+  faMagnifyingGlass,
+  faReply,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useTranslation } from 'react-i18next'
@@ -13,6 +19,8 @@ import {
   currentInventoryTilesAtom,
   inventoryCurrentTabNewTilesAtom,
   inventoryCurrentTabRecentTilesAtom,
+  inventorySearchAtom,
+  inventorySearchResultsAtom,
   inventorySubtabAtom,
   inventorySubtabOptionsAtom,
   InventoryTab,
@@ -39,19 +47,140 @@ export function Inventory() {
   const doc = useAtomValue(selectedDocTileAtom)
   const symbols = useAtomValue(insertableSymbolsAtom)
   const symbolsOpen = useAtomValue(symbolsTabOpenAtom) && symbols.length > 0
+  const searching = useAtomValue(inventorySearchResultsAtom) !== undefined
   return (
     <div className="relative flex-col h-full text-left">
-      <TabBar />
-      {symbolsOpen ? (
-        <SymbolList symbols={symbols} />
+      <SearchBox />
+      {searching ? (
+        <SearchResults />
       ) : (
         <>
-          <SubtabBar />
-          <InventoryList />
+          <TabBar />
+          {symbolsOpen ? (
+            <SymbolList symbols={symbols} />
+          ) : (
+            <>
+              <SubtabBar />
+              <InventoryList />
+            </>
+          )}
         </>
       )}
       {doc && <Documentation tile={doc} />}
     </div>
+  )
+}
+
+/** Filters the items of all tabs by keywords, Escape clears it */
+function SearchBox() {
+  const { t } = useTranslation()
+  const [query, setQuery] = useAtom(inventorySearchAtom)
+  return (
+    <div className="relative flex shrink-0 items-center border-b border-(--border)">
+      <FontAwesomeIcon
+        icon={faMagnifyingGlass}
+        className="pointer-events-none absolute left-3 text-sm text-(--text)"
+      />
+      <input
+        type="text"
+        value={query}
+        placeholder={t('inventory.search')}
+        aria-label={t('inventory.search')}
+        autoComplete="off"
+        spellCheck={false}
+        className={twMerge(
+          'min-w-0 flex-1 bg-transparent py-1.5 pr-8 pl-8 text-(--text-h) outline-none',
+          'placeholder:text-(--text) focus:bg-primary/8',
+        )}
+        onChange={e => setQuery(e.target.value)}
+        onKeyDown={e => {
+          if (e.key === 'Escape') setQuery('')
+        }}
+      />
+      {query && (
+        <button
+          type="button"
+          className="absolute right-1 flex size-6 cursor-pointer items-center justify-center rounded hover:bg-primary/15"
+          title={t('inventory.clearSearch')}
+          aria-label={t('inventory.clearSearch')}
+          onClick={() => setQuery('')}
+        >
+          <FontAwesomeIcon icon={faXmark} />
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** The items of all tabs which match the search, under the name of their tab */
+function SearchResults() {
+  const { t } = useTranslation()
+  const results = useAtomValue(inventorySearchResultsAtom)
+  const recentTiles = useAtomValue(inventoryTabRecentTilesAtom)
+  const difficulty = useAtomValue(difficultyAtom)
+  if (!results) return null
+  const tabs = Object.values(InventoryTab).filter(
+    tab => results[tab].length > 0,
+  )
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto" data-search-results>
+      {tabs.length === 0 && (
+        <p className="p-3 text-(--text)">{t('inventory.noResults')}</p>
+      )}
+      {tabs.map(tab => (
+        <section key={tab}>
+          <h2 className="border-b border-(--border) bg-(--section-bg) px-3 py-0.5 text-sm font-bold text-(--text)">
+            {t(tabTitles[tab])} ({results[tab].length})
+          </h2>
+          <TileGrid tab={tab}>
+            {sortTiles(results[tab], tab).map(tile => (
+              <InventoryItem
+                key={`${tile.category}-${tile.name}`}
+                tab={tab}
+                tile={tile}
+                recent={recentTiles[tab].some(it => it.name === tile.name)}
+                enableAll={difficulty === 0}
+              />
+            ))}
+          </TileGrid>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+/** The items in as many columns as fit the panel */
+function TileGrid({
+  tab,
+  className,
+  children,
+}: {
+  tab: InventoryTab
+  className?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div
+      className={twMerge(
+        'grid content-start',
+        tab === InventoryTab.theorem
+          ? 'grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]'
+          : 'grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** The items by availability, then alphabetically: theorems are `available > disabled > locked` */
+function sortTiles(tiles: ApiInventoryTile[], tab: InventoryTab) {
+  const isTheorem = tab === InventoryTab.theorem
+  return tiles.toSorted(
+    (x, y) =>
+      (isTheorem && (+x.locked - +y.locked || +x.disabled - +y.disabled)) ||
+      x.displayName.localeCompare(y.displayName),
   )
 }
 
@@ -173,32 +302,19 @@ function InventoryList() {
   const tiles = useAtomValue(currentInventoryTilesAtom)
   const recentTiles = useAtomValue(inventoryCurrentTabRecentTilesAtom)
   const difficulty = useAtomValue(difficultyAtom)
-  const isTheorem = tab === InventoryTab.theorem
-  const sorted = tiles.toSorted(
-    // theorems are sorted `available > disabled > locked`, then alphabetically
-    (x, y) =>
-      (isTheorem && (+x.locked - +y.locked || +x.disabled - +y.disabled)) ||
-      x.displayName.localeCompare(y.displayName),
-  )
   return (
-    <div
-      className={twMerge(
-        'grid min-h-0 flex-1 content-start overflow-y-auto',
-        isTheorem
-          ? 'grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]'
-          : 'grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]',
-      )}
-    >
-      {sorted.map(tile => (
+    <TileGrid tab={tab} className="min-h-0 flex-1 overflow-y-auto">
+      {sortTiles(tiles, tab).map(tile => (
         <InventoryItem
           key={`${tile.category}-${tile.name}`}
+          tab={tab}
           tile={tile}
           recent={recentTiles.some(it => it.name === tile.name)}
           // on the easiest difficulty, everything can be used
           enableAll={difficulty === 0}
         />
       ))}
-    </div>
+    </TileGrid>
   )
 }
 
@@ -207,18 +323,22 @@ function InventoryList() {
  * level, and violet if it is the theorem of the previous level
  */
 function InventoryItem({
+  tab,
   tile,
   recent,
   enableAll,
 }: {
+  /** the tab of the item, which is not the current one in the results of a search */
+  tab: InventoryTab
   tile: ApiInventoryTile
   recent: boolean
   enableAll: boolean
 }) {
   const { t } = useTranslation()
   const setDoc = useSetAtom(selectedDocTileAtom)
+  const setTab = useSetAtom(inventoryTabAtom)
   const insert = useSetAtom(insertAtom)
-  const isTactic = useAtomValue(inventoryTabAtom) === InventoryTab.tactic
+  const isTactic = tab === InventoryTab.tactic
   const levelId = useAtomValue(levelIdAtom)
   const locked = !enableAll && tile.locked
   const insertable =
@@ -246,7 +366,11 @@ function InventoryItem({
           'hover:underline',
         )}
         title={title}
-        onClick={() => setDoc(tile)}
+        onClick={() => {
+          // the documentation is that of the item of the current tab
+          setTab(tab)
+          setDoc(tile)
+        }}
       >
         {locked && <FontAwesomeIcon icon={faLock} className="mr-1" />}
         {!locked && tile.disabled && (
