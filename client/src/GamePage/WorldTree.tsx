@@ -231,6 +231,27 @@ function LevelIcon({
   )
 }
 
+/** A play-icon */
+function PlayIcon({
+  cx,
+  cy,
+  size,
+  className,
+}: {
+  cx: number
+  cy: number
+  size: number
+  className?: string
+}) {
+  const h = (size * Math.sqrt(3)) / 2
+  return (
+    <polygon
+      points={`${cx - size / 2},${cy - h} ${cx - size / 2},${cy + h} ${cx + size},${cy}`}
+      className={twMerge('fill-white', className)}
+    />
+  )
+}
+
 /** svg object of one world in the game tree */
 function WorldIcon({
   world,
@@ -281,6 +302,9 @@ function WorldIcon({
               : 'fill-gray-400'
         }
       />
+      {unlocked && !completed && (
+        <PlayIcon cx={s * position.x} cy={s * position.y} size={0.45 * R} />
+      )}
       <foreignObject
         x={s * position.x - 75}
         y={s * position.y + labelOffset}
@@ -368,7 +392,7 @@ export function WorldTree() {
   const dy = s * (bounds.y2 - bounds.y1) + 2 * padding
 
   return (
-    <div ref={treeRef} className="h-full overflow-auto pb-13">
+    <div ref={treeRef} className="h-full overflow-auto">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width={ds * dx}
