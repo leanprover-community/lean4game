@@ -60,6 +60,7 @@ export const insertAtom = atom(null, (get, set, insertion: Insertion) => {
   if (get(mobileAtom)) set(rightPanelOpenAtom, false)
   switch (get(maskAtom)) {
     case Mask.Typewriter:
+    case Mask.PaperProof:
       set(insertInTypewriterAtom, insertion)
       break
     case Mask.Raw:

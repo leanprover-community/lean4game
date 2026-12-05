@@ -178,6 +178,10 @@ export const en = {
     startError: 'The Lean server could not be started:',
     checkError: 'The proof could not be checked:',
   },
+  paperproof: {
+    undo: 'Undo',
+    undoTitle: 'Undo the last step',
+  },
   popup: {
     close: 'Close',
   },
