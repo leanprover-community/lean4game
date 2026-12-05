@@ -3,6 +3,7 @@ import GameServer.CheckProof.CheckResult
 import GameServer.CheckProof.FilterUnsolvedGoal
 import GameServer.CheckProof.FindHints
 import GameServer.Lean.InteractiveGoal
+import Paperproof -- TODO: debugging only
 
 open Lean Server Widget RequestM
 
@@ -112,7 +113,13 @@ def checkProof (p : CheckProofParams) : RequestM (RequestTask CheckResult) := do
           goals
           diagnostics := stepDiags.map (CheckDiagnostic.ofInteractive p.proofStartLine) }
 
+      -- TODO: debugging only
+      let paperproof ← match snaps.find? (·.endPos >= startPos) with
+        | some snap => try Paperproof.getProof snap catch _ => pure none
+        | none => pure none
+
       return {
+        paperproof
         steps,
         completed,
         completedWithWarnings

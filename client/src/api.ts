@@ -85,6 +85,8 @@ export interface ApiProofStep {
 }
 
 export interface ApiGoal {
+  /** unique id of the goal (metavariable id) */
+  mvarId: string
   userName?: string
   hyps: ApiHypothesis[]
   type: string
@@ -95,6 +97,8 @@ export interface ApiGoal {
 
 export interface ApiHypothesis {
   names: string[]
+  /** unique ids of the local variables, one per entry of `names`; unchanged hypotheses keep their id */
+  fvarIds: string[]
   type: string
   /** value of a `let` variable */
   value?: string
