@@ -1,0 +1,246 @@
+import { type ComponentProps, type RefObject, useMemo } from 'react'
+import { twMerge } from 'tailwind-merge'
+
+import { highlightLines, type Token, tokenClass } from './lean-highlight'
+
+/** What the check says about a line of the text, shown in the gutter and the text */
+export interface LineMark {
+  severity: 'error' | 'warning' | 'information' | 'solved'
+  /** the column from which the message applies, underlined to the end of the line */
+  from?: number
+}
+
+/**
+ * The layout both layers share, so that the highlighted copy wraps exactly like the text
+ * of the text field. Everything that changes the width of a character must be here.
+ */
+const layer = twMerge(
+  'm-0 box-border border-0 px-2 py-1.5 font-mono text-sm leading-normal',
+  'tracking-normal [font-variant-ligatures:none] [tab-size:2]',
+  'whitespace-pre-wrap wrap-break-word',
+)
+
+const markClass: Record<LineMark['severity'], { line: string; text: string }> =
+  {
+    error: {
+      line: 'bg-red-500/10',
+      text: 'underline decoration-wavy decoration-red-600 dark:decoration-red-400 underline-offset-[3px]',
+    },
+    warning: {
+      line: 'bg-amber-500/10',
+      text: 'underline decoration-wavy decoration-amber-600 dark:decoration-amber-400 underline-offset-[3px]',
+    },
+    information: { line: '', text: '' },
+    solved: { line: '', text: '' },
+  }
+
+const gutterClass: Record<LineMark['severity'], string> = {
+  error: 'text-red-700 dark:text-red-400 font-bold',
+  warning: 'text-amber-700 dark:text-amber-400',
+  information: 'text-sky-700 dark:text-sky-400',
+  solved: 'text-green-700 dark:text-green-400',
+}
+
+const gutterIcon: Record<LineMark['severity'], string> = {
+  error: '✕',
+  warning: '!',
+  information: 'i',
+  solved: '✓',
+}
+
+/**
+ * A text field for Lean code with syntax highlighting: the text field's own text is
+ * transparent, and a highlighted copy lies below it in the same grid cell, so both have
+ * the same size and wrap the same way. The field grows with its content; `className`
+ * limits its height, then it scrolls.
+ *
+ * With `gutter`, each line gets its number, coloured by its `marks`, which also tint and
+ * underline the line, e.g. an error. `currentLine` is highlighted while focused. `stale`
+ * dims the marks, e.g. while the text is changed and not checked again yet.
+ */
+export function CodeArea({
+  ref,
+  value,
+  gutter = false,
+  marks,
+  currentLine,
+  stale = false,
+  className,
+  textareaClassName,
+  disabled,
+  ...props
+}: Omit<ComponentProps<'textarea'>, 'value' | 'ref'> & {
+  ref: RefObject<HTMLTextAreaElement | null>
+  value: string
+  gutter?: boolean
+  marks?: ReadonlyMap<number, LineMark>
+  currentLine?: number
+  stale?: boolean
+  textareaClassName?: string
+}) {
+  const lines = useMemo(() => highlightLines(value), [value])
+  // room for the widest number and a mark
+  const gutterWidth = gutter
+    ? `${String(lines.length).length + 3}ch`
+    : undefined
+
+  return (
+    <div
+      className={twMerge(
+        'group/code relative grid min-h-0 overflow-y-auto',
+        'focus-within:ring-1 focus-within:ring-primary',
+        'bg-(--code-bg) text-(--text-h)',
+        className,
+      )}
+    >
+      {gutter && (
+        // the gutter's background, the numbers are part of the lines below
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 border-r border-(--border) bg-(--section-bg)"
+          style={{ width: gutterWidth }}
+        />
+      )}
+      <div
+        aria-hidden
+        className={twMerge(
+          layer,
+          'pointer-events-none relative [grid-area:1/1] select-none',
+          disabled && 'opacity-60',
+        )}
+        style={{ paddingLeft: gutterWidth && `calc(${gutterWidth} + 0.5rem)` }}
+      >
+        {lines.map((tokens, i) => {
+          const mark = marks?.get(i)
+          const current = i === currentLine
+          return (
+            <div
+              key={i}
+              className={twMerge(
+                'relative -mx-2 px-2',
+                // an error's tint wins over the line of the caret
+                mark && !stale && markClass[mark.severity].line
+                  ? markClass[mark.severity].line
+                  : current && 'group-focus-within/code:bg-primary/8',
+              )}
+              style={
+                gutterWidth
+                  ? {
+                      marginLeft: `calc(-${gutterWidth} - 0.5rem)`,
+                      paddingLeft: `calc(${gutterWidth} + 0.5rem)`,
+                    }
+                  : undefined
+              }
+            >
+              {gutterWidth && (
+                <span
+                  data-line-number={i + 1}
+                  data-mark={mark?.severity}
+                  className={twMerge(
+                    'absolute top-0 left-0 flex justify-end gap-1 pr-1.5 text-(--text) tabular-nums',
+                    'transition-opacity',
+                    current && 'text-(--text-h)',
+                    mark && gutterClass[mark.severity],
+                    stale && 'opacity-50',
+                  )}
+                  style={{ width: gutterWidth }}
+                >
+                  {mark && <span>{gutterIcon[mark.severity]}</span>}
+                  <span>{i + 1}</span>
+                </span>
+              )}
+              <Line tokens={tokens} mark={stale ? undefined : mark} />
+            </div>
+          )
+        })}
+      </div>
+      <textarea
+        ref={ref}
+        value={value}
+        disabled={disabled}
+        className={twMerge(
+          layer,
+          // stretched to the grid row, i.e. the height of the highlighted copy
+          'relative block w-full resize-none overflow-hidden [grid-area:1/1]',
+          'bg-transparent text-transparent caret-(--text-h) outline-none',
+          'selection:bg-primary/25 selection:text-transparent',
+          'placeholder:text-(--text) placeholder:opacity-80',
+          'disabled:cursor-not-allowed',
+          textareaClassName,
+        )}
+        style={{ paddingLeft: gutterWidth && `calc(${gutterWidth} + 0.5rem)` }}
+        {...props}
+      />
+    </div>
+  )
+}
+
+/** A line's tokens, underlined from the mark's column */
+function Line({ tokens, mark }: { tokens: Token[]; mark?: LineMark }) {
+  // an empty line still needs its height
+  if (tokens.length === 0) return '​'
+  const underline = mark && markClass[mark.severity].text
+  if (!underline) return tokens.map((t, i) => <TokenSpan key={i} token={t} />)
+
+  const text = tokens.map(t => t.text).join('')
+  const end = text.trimEnd().length
+  const start = Math.max(0, Math.min(mark.from ?? 0, end - 1))
+  // at least the indentation is not underlined
+  const from = Math.max(start, text.length - text.trimStart().length)
+  const out = []
+  let offset = 0
+  for (const [i, token] of tokens.entries()) {
+    const tokenEnd = offset + token.text.length
+    // before the underline, underlined, after it: each cut at or after the one before
+    const before = Math.max(offset, Math.min(from, tokenEnd))
+    const after = Math.max(before, Math.min(end, tokenEnd))
+    const cuts = [offset, before, after, tokenEnd]
+    for (let c = 0; c < 3; c++) {
+      const piece = token.text.slice(cuts[c] - offset, cuts[c + 1] - offset)
+      if (piece.length === 0) continue
+      out.push(
+        <TokenSpan
+          key={`${i}-${c}`}
+          token={{ ...token, text: piece }}
+          className={c === 1 ? underline : undefined}
+        />,
+      )
+    }
+    offset = tokenEnd
+  }
+  return out
+}
+
+function TokenSpan({ token, className }: { token: Token; className?: string }) {
+  const kind = tokenClass[token.kind]
+  if (!kind && !className) return token.text
+  return <span className={twMerge(kind, className)}>{token.text}</span>
+}
+
+/** Highlighted Lean code that is not edited, e.g. an entered command */
+export function HighlightedCode({
+  code,
+  className,
+}: {
+  code: string
+  className?: string
+}) {
+  const lines = useMemo(() => highlightLines(code), [code])
+  return (
+    <code
+      className={twMerge(
+        'block bg-transparent p-0 font-mono text-sm whitespace-pre-wrap wrap-break-word',
+        className,
+      )}
+    >
+      {lines.map((tokens, i) => (
+        <span key={i}>
+          {i > 0 && '\n'}
+          {tokens.map((t, j) => (
+            <TokenSpan key={j} token={t} />
+          ))}
+        </span>
+      ))}
+    </code>
+  )
+}
