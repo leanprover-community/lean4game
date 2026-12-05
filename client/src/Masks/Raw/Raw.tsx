@@ -19,6 +19,7 @@ import {
   proofCheckAtom,
 } from '../../state/proof-atoms'
 import { levelInfoAtom } from '../../state/query-atoms'
+import { noWritingAssistants } from '../../utils/writing-assistants'
 import { useLeanPhaseText } from '../LeanProgress'
 import { AbbreviationBar } from '../Typewriter/CommandInput'
 import { LineNumbers } from './LineNumbers'
@@ -138,6 +139,7 @@ export function Raw() {
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
+              {...noWritingAssistants}
             />
             {waiting && (
               <output

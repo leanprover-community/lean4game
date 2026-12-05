@@ -19,6 +19,7 @@ import {
   useAbbreviations,
 } from '../../hooks/useAbbreviations'
 import { mobileAtom } from '../../state/preferences-atoms'
+import { noWritingAssistants } from '../../utils/writing-assistants'
 
 /**
  * While an abbreviation is typed, a bar with the first symbols it could become. The first
@@ -157,6 +158,7 @@ export function CommandInput({
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
+        {...noWritingAssistants}
         onChange={() => abbreviations.input()}
         onFocus={onFocus}
         onSelect={ev => {
