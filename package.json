@@ -29,6 +29,9 @@
     "test:ui": "concurrently -n app,cypress -c blue,green \"npm start\" \"cypress open\" -k -s first --hide app",
     "api:check": "cmp server/src/api.ts client/src/api.ts && echo \"api.ts is identical on both sides\""
   },
+  "dependencies": {
+    "paperproof": "^0.3.0"
+  },
   "devDependencies": {
     "concurrently": "^10.0.7",
     "cross-env": "^10.1.0",
@@ -44,8 +47,5 @@
     "esbuild@0.28.2": true,
     "fsevents@2.3.3": true,
     "cypress@16.3.0": true
-  },
-  "dependencies": {
-    "paperproof": "^0.3.0"
   }
 }

@@ -29,11 +29,12 @@ export function PaperProof() {
         {/* <WorldImage className="object-center opacity-50" /> */}
         <Paperproof
           proof={proof}
-          theme='cyan'
+          theme="cyan"
           darkBars={true}
           fit="scale"
           position={position}
-          className="relative h-full overflow-y-auto"/>
+          className="relative h-full overflow-y-auto"
+        />
       </div>
       <PaperProofInput />
       {mobile && <InlineNextButton />}

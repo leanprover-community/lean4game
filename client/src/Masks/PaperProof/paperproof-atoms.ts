@@ -29,25 +29,33 @@ function toPaperProofSteps(steps: ApiProofStep[]): PaperProofStep[] {
 
     if (step.goals.some(g => g.mvarId === activeGoal.mvarId)) return []
 
-    return [{
-      tacticString: step.tactic,
-      goalBefore: toGoalInfo(activeGoal), // tactic always only acts on first goal
-      goalsAfter: step.goals.filter(goal => !prevGoals.has(goal.mvarId)).map(goal => toGoalInfo(goal)), // drop untouched goals
-      tacticDependsOn: findTacticDependsOn(step.tactic, activeGoal),
-      spawnedGoals: [], // a spawned goal would be e.g. the goal inside `have : _ := by rfl`. We don't really support this, so we don't have to collect them
-      position: {
-        start: { line: i, character: 0 },
-        stop: { line: i + step.tactic.split('\n').length, character: 0 },
-      },
-      theorems: [],
-    } satisfies PaperProofStep]
+    return [
+      {
+        tacticString: step.tactic,
+        goalBefore: toGoalInfo(activeGoal), // tactic always only acts on first goal
+        goalsAfter: step.goals
+          .filter(goal => !prevGoals.has(goal.mvarId))
+          .map(goal => toGoalInfo(goal)), // drop untouched goals
+        tacticDependsOn: findTacticDependsOn(step.tactic, activeGoal),
+        spawnedGoals: [], // a spawned goal would be e.g. the goal inside `have : _ := by rfl`. We don't really support this, so we don't have to collect them
+        position: {
+          start: { line: i, character: 0 },
+          stop: { line: i + step.tactic.split('\n').length, character: 0 },
+        },
+        theorems: [],
+      } satisfies PaperProofStep,
+    ]
   })
 
   // close every goal which is still open at the end with a `sorry`.
   // If the erroring last step has no goals, its step was dropped, so we use the goals before it.
   const openGoals =
-    lastHasError && last!.goals.length === 0 ? steps.at(-2)!.goals : (last?.goals ?? [])
-  openGoals.forEach((goal, k) => result.push(sorryStep(goal, steps.length - 1 + k)))
+    lastHasError && last!.goals.length === 0
+      ? steps.at(-2)!.goals
+      : (last?.goals ?? [])
+  openGoals.forEach((goal, k) =>
+    result.push(sorryStep(goal, steps.length - 1 + k)),
+  )
   return result
 }
 
@@ -67,9 +75,9 @@ function sorryStep(goal: ApiGoal, line: number): PaperProofStep {
   }
 }
 
-/** 
+/**
  * Find all hypothesis the tactic is using.
- * 
+ *
  * This is an innaccurate, text-based approximation, since we don't do this on the Lean side.
  */
 function findTacticDependsOn(tactic: string, goal?: ApiGoal): string[] {
@@ -78,7 +86,7 @@ function findTacticDependsOn(tactic: string, goal?: ApiGoal): string[] {
     tokens.add(tok)
     tokens.add(tok.split('.')[0])
   }
-  
+
   if (!goal) return [] // previous step had no goals
   const ids = goal.hyps.flatMap(hyp =>
     hyp.names.flatMap((name, i) => (tokens.has(name) ? [hyp.fvarIds[i]] : [])),
@@ -90,13 +98,15 @@ function toGoalInfo(goal: ApiGoal): GoalInfo {
   return {
     username: goal.userName ?? '[anonymous]',
     type: goal.type,
-    hyps: goal.hyps.flatMap(it => (it.names.map((name, i) => ({
-      username: name,
-      type: it.type,
-      value: it.value,
-      id: it.fvarIds[i],
-      isProof: it.isAssumption ? 'proof' : 'data', // we omit `type` for simplicity
-    })))),
+    hyps: goal.hyps.flatMap(it =>
+      it.names.map((name, i) => ({
+        username: name,
+        type: it.type,
+        value: it.value,
+        id: it.fvarIds[i],
+        isProof: it.isAssumption ? 'proof' : 'data', // we omit `type` for simplicity
+      })),
+    ),
     id: goal.mvarId,
   }
 }
