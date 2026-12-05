@@ -22,6 +22,7 @@ import {
 } from '../../state/proof-atoms'
 import { levelInfoAtom } from '../../state/query-atoms'
 import { codeFieldProps } from '../../utils/text-field'
+import { toggleComment } from '../../utils/textarea'
 import { useLeanPhaseText } from '../LeanProgress'
 import { AbbreviationBar } from '../Typewriter/CommandInput'
 import { LineNumbers } from './LineNumbers'
@@ -151,6 +152,19 @@ export function Raw() {
               onCompositionStart={() => abbreviations.compositionStart()}
               onCompositionEnd={() => abbreviations.compositionEnd()}
               onKeyDown={ev => {
+                // Ctrl+/ (Cmd+/) comments or uncomments the selected lines
+                if (
+                  (ev.ctrlKey || ev.metaKey) &&
+                  !ev.altKey &&
+                  (ev.key === '/' || ev.code === 'Slash') &&
+                  !ev.nativeEvent.isComposing
+                ) {
+                  ev.preventDefault()
+                  if (toggleComment(ev.currentTarget)) {
+                    abbreviations.input()
+                    updateCursorLine()
+                  }
+                }
                 // otherwise Tab moves the focus as usual
                 if (ev.key === 'Tab' && abbreviations.tracking) {
                   ev.preventDefault()
