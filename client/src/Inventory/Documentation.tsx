@@ -30,13 +30,10 @@ const iconButtonClass = twMerge(
   'hover:bg-primary/15',
 )
 
-/**
- * The lock before the name of a locked item, like a superscript.
- * A float, so the name never drops below it.
- */
+/** The lock before the name of a locked item, like a superscript */
 const lockClass = 'float-left mt-1 mr-1 text-xs leading-none text-gray-400'
 
-/** Adds a `<wbr>` after each `_` or `.`, so a long name wraps there */
+/** Wraps the title of inventory items after `.` and `_` */
 function wrappableName(name: string) {
   return name.split(/(?<=[._])/).map((part, i) => (
     <Fragment key={i}>
@@ -46,10 +43,7 @@ function wrappableName(name: string) {
   ))
 }
 
-/**
- * Whether the header takes more than half of the panel's height.
- * If so, it stops being fixed and scrolls together with the text.
- */
+/** Whether the header takes more than half of the panel's height */
 function useTallHeader(
   panel: RefObject<HTMLElement | null>,
   header: RefObject<HTMLElement | null>,
@@ -108,16 +102,14 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
       ref={panelRef}
       className={twMerge(
         'absolute inset-0 z-10 flex-col bg-(--bg)',
-        tall && 'overflow-y-auto [scrollbar-gutter:stable]',
+        tall && 'overflow-y-auto scrollbar-gutter-stable',
       )}
     >
-      {/* the X fixed at every height, with its own strip (pr-8) so they don't overlap */}
       <div className="sticky top-0 z-10 h-0 shrink-0 self-end">
         <div
           className={twMerge(
             'pt-4 pb-1 pl-1',
-            // room for the scrollbar, so the X stays in place
-            !tall && 'overflow-hidden [scrollbar-gutter:stable]',
+            !tall && 'overflow-hidden scrollbar-gutter-stable',
           )}
         >
           <button
@@ -135,8 +127,7 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
         ref={headerRef}
         className={twMerge(
           'shrink-0 border-b border-(--border) pt-4 pr-8 pl-4',
-          // room for the scrollbar, so the title keeps its width
-          !tall && 'overflow-hidden [scrollbar-gutter:stable]',
+          !tall && 'overflow-hidden scrollbar-gutter-stable',
         )}
       >
         <h1 className="mt-2 mb-1 text-2xl font-black wrap-anywhere text-(--text-h)">
@@ -169,9 +160,10 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
       </div>
       <div
         className={twMerge(
-          'min-h-0 grow overflow-auto pt-1 pr-8 pb-4 pl-4 [scrollbar-gutter:stable]',
+          'min-h-0 grow overflow-auto pt-1 pr-8 pb-4 pl-4 scrollbar-gutter-stable',
           tall && 'shrink-0 overflow-visible',
         )}
+        // on firefox focus already works correctly without, but it does not on chromium or safari
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
       >
