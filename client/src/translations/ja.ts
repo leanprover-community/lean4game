@@ -6,7 +6,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
     title: 'しまった！',
     description: 'おかしいことが起こった:',
     createIssue:
-      '<issueLink>GitHub リポジトリ</issueLink>でイシューを作成してください。',
+      '<issueLink>GitHubリポジトリ</issueLink>でイシューを作成してください。',
   },
   notFound: {
     title: 'このページは見つけられなかった',
@@ -162,7 +162,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
     retry: 'やり直す',
     retryTitle: 'ここから証明をやり直す',
     cancelEdit: '編集をキャンセル',
-    failedCommand: 'コマンドは失敗しました',
+    failedCommand: '失敗したコマンド',
     activeGoal: '現在の目標',
     goalN: '{{n}}番目の目標',
     goal: '目標',
