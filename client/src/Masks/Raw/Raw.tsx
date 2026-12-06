@@ -19,6 +19,7 @@ import {
   proofCheckAtom,
 } from '../../state/proof-atoms'
 import { levelInfoAtom } from '../../state/query-atoms'
+import { codeFieldProps } from '../../utils/text-field'
 import { useLeanPhaseText } from '../LeanProgress'
 import { AbbreviationBar } from '../Typewriter/CommandInput'
 import { LineNumbers } from './LineNumbers'
@@ -135,9 +136,7 @@ export function Raw() {
                   void abbreviations.replaceAll()
                 }
               }}
-              spellCheck={false}
-              autoCapitalize="off"
-              autoCorrect="off"
+              {...codeFieldProps}
             />
             {waiting && (
               <output
