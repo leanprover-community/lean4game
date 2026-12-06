@@ -99,8 +99,8 @@ export const ja: DeepPartialTranslation<typeof en> = {
     statusError: 'The status of the import could not be loaded: {{error}}',
   },
   masks: {
-    select: 'Choose the interface',
-    proof: 'Proof',
+    select: '引用仕様を選ぶ',
+    proof: '証明',
     checking: 'Checking the proof…',
     phase: {
       starting: 'Starting Lean…',
@@ -108,24 +108,24 @@ export const ja: DeepPartialTranslation<typeof en> = {
       loadingHint: 'The first time can take a while.',
       checking: 'Checking the proof…',
     },
-    elapsed: '{{seconds}} s',
-    transcript: 'Messages',
-    inserted: "Inserted '{{text}}'",
-    noGoal: 'There is no goal to insert at',
-    copied: "Copied '{{text}}' to the clipboard",
-    copyFailed: "Could not copy '{{text}}' to the clipboard",
+    elapsed: '{{seconds}}秒',
+    transcript: 'メッセージ',
+    inserted: "「{{text}}」を挿入しました",
+    noGoal: '目標がないので、どこにも挿入できません',
+    copied: "「{{text}}」をクリップボードにコピーしました",
+    copyFailed: "「{{text}}」をクリップボードにコピーできなかった",
     line: 'Line {{line}}',
     kinds: {
-      error: 'Error',
-      warning: 'Warning',
-      information: 'Information',
-      introduction: 'Introduction',
-      hint: 'Hint',
-      conclusion: 'Conclusion',
+      error: 'エラー',
+      warning: '警告',
+      information: '情報',
+      introduction: '序文',
+      hint: 'ヒント',
+      conclusion: '結末',
     },
     // the name of each mask, see `Mask`
-    name_typewriter: 'Typewriter',
-    name_raw: 'Raw code',
+    name_typewriter: 'タイプライター',
+    name_raw: 'ソースコード',
   },
   layout: {
     openPanel: '{{title}}を開く',
@@ -194,7 +194,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
         'If you experience any accessibilty barriers, please get in contact with us! We are dedicated to address such barriers to the best of our abilities.',
     },
     development: {
-      title: 'Development',
+      title: '開発',
       description:
         'The game engine has been created by <strong>Alexander Bentkamp</strong>, <strong>Jon Eugster</strong>, under the lead of <strong>Markus Zibrowius</strong>. The source code of this Lean game engine is <githubLink>available on Github</githubLink>. If you experience any problems, please file an <issueLink>Issue on Github</issueLink> or get directly in contact.',
     },
@@ -235,7 +235,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
   landing: {
     title: 'Leanゲームのサーバー',
     subtitle:
-      '定理証明支援系<leanLink>Lean</leanLink> <i>(Lean 4)</i> およびその数学ライブラリ <mathlibLink>mathlib</mathlibLink> の学習ゲームのレポジトリ',
+      '定理証明支援系<leanLink>Lean</leanLink> <i>(Lean 4)</i> およびその数学ライブラリ<mathlibLink>mathlib</mathlibLink>の学習ゲームのレポジトリ',
     games: {
       loading: 'ゲームを読み込んでいます…',
       error: 'ゲームは読み込められなかった。',
@@ -253,13 +253,13 @@ export const ja: DeepPartialTranslation<typeof en> = {
     overload: {
       title: '⚠️ サーバーの負荷は高すぎる',
       message:
-        'サーバーの負荷が現在に高いから、新しいゲームの開始は一時的に利用できません。数分後に再度お試しください。',
+        'サーバーの負荷が現在に高いので、新しいゲームの開始は一時的に利用できません。数分後に再度お試しください。',
       retry: 'もう一度試してみてください',
     },
     capacity: {
       title: 'サーバーの収容能力',
       description:
-        'このサーバーは、本学のコンピュータ上でLeanを実行しているから、収容能力に限りがあります。約{{count}}の同時ゲームに対応できると推定します。',
+        'このサーバーは、本学のコンピュータ上でLeanを実行しているので、収容能力に限りがあります。約{{count}}の同時ゲームに対応できると推定します。',
       players: 'ゲーム内のプレイヤー数：<strong>{{count}}人</strong>',
       memory: 'RAM使用率：<strong>{{value}}%</strong>',
       cpu: 'CPU使用率：<strong>{{value}}%</strong>',
