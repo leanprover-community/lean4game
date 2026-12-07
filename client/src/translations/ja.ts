@@ -101,12 +101,12 @@ export const ja: DeepPartialTranslation<typeof en> = {
   masks: {
     select: '引用仕様を選ぶ',
     proof: '証明',
-    checking: 'Checking the proof…',
+    checking: '証明を確認している…',
     phase: {
-      starting: 'Starting Lean…',
-      loading: 'Loading the libraries of the game…',
-      loadingHint: 'The first time can take a while.',
-      checking: 'Checking the proof…',
+      starting: 'Leanを起動している…',
+      loading: 'ゲームのライブラリを読み込んでいる…',
+      loadingHint: '初回は少し時間がかかることがある。',
+      checking: '証明を確認している…',
     },
     elapsed: '{{seconds}}秒',
     transcript: 'メッセージ',
@@ -114,7 +114,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
     noGoal: '目標がないので、どこにも挿入できません',
     copied: "「{{text}}」をクリップボードにコピーしました",
     copyFailed: "「{{text}}」をクリップボードにコピーできなかった",
-    line: 'Line {{line}}',
+    line: '{{line}}行目',
     kinds: {
       error: 'エラー',
       warning: '警告',
