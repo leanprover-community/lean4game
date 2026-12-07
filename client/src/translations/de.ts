@@ -181,6 +181,10 @@ export const de: DeepPartialTranslation<typeof en> = {
     startError: 'Der Lean-Server konnte nicht gestartet werden:',
     checkError: 'Der Beweis konnte nicht überprüft werden:',
   },
+  paperproof: {
+    undo: 'Zurück',
+    undoTitle: 'Letzten Schritt rückgängig machen',
+  },
   popup: {
     close: 'Schließen',
   },

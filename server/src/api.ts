@@ -85,6 +85,7 @@ export interface ApiProofStep {
 }
 
 export interface ApiGoal {
+  mvarId: string
   userName?: string
   hyps: ApiHypothesis[]
   type: string
@@ -95,6 +96,7 @@ export interface ApiGoal {
 
 export interface ApiHypothesis {
   names: string[]
+  fvarIds: string[]
   type: string
   /** value of a `let` variable */
   value?: string

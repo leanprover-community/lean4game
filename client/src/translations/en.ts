@@ -122,6 +122,7 @@ export const en = {
     },
     // the name of each mask, see `Mask`
     name_typewriter: 'Typewriter',
+    name_paperproof: 'PaperProof',
     name_raw: 'Raw code',
   },
   layout: {
@@ -179,6 +180,10 @@ export const en = {
       'This probably means you solved the level with warnings or Lean encountered a parsing error.',
     startError: 'The Lean server could not be started:',
     checkError: 'The proof could not be checked:',
+  },
+  paperproof: {
+    undo: 'Undo',
+    undoTitle: 'Undo the last step',
   },
   popup: {
     close: 'Close',
