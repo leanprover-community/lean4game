@@ -1,6 +1,6 @@
 {
   "name": "leangame",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "private": true,
   "workspaces": [
     "client",
@@ -35,6 +35,9 @@
     "oxfmt": "^0.72.0",
     "oxlint": "^1.94.0",
     "oxlint-tsgolint": "^7.0.2007"
+  },
+  "overrides": {
+    "katex": "^0.19.1"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

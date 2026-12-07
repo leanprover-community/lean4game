@@ -509,6 +509,27 @@ describe('Server communication', () => {
       expect(indices.size).to.eq(hovers.length)
     })
   })
+  it('can check a proof with an ill-typed hypothesis', () => {
+    const tactic = [
+      'run_tac Lean.Elab.Tactic.liftMetaTactic fun g => open Lean Meta in do',
+      '  let x := (← getLocalDeclFromUserName `x).toExpr',
+      '  let (_, g) ← (← g.assert `k (mkForall `z .default x (mkConst ``True)) x).intro1P',
+      '  return [g]',
+    ].join('\n')
+    checkProof({
+      world: 'HelloWorld',
+      level: 1,
+      tactics: [tactic],
+      inventory: [],
+      difficulty: 0,
+      hovers: true,
+    }).then(({ steps }) => {
+      const k = steps[1].goals[0].hyps.find(hyp => hyp.names.includes('k'))
+      expect(k.type).to.eq('∀ (z : x), True')
+      expect(k.isAssumption).to.eq(false)
+      expect(flatten(k.typeWithHover)).to.eq(k.type)
+    })
+  })
   it('replaces a waiting check by a newer one', () => {
     // parallel requests may reach the server in any order, so the later ones are delayed
     const after = (ms, tactics) =>

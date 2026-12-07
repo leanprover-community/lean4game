@@ -133,12 +133,16 @@ export const en = {
     conclusion: 'Conclusion',
     chat: 'Chat',
     inventory: 'Inventory',
+    worldOverview: 'Choose a Level',
   },
   chat: {
     nextHint: 'Next hint',
   },
   inventory: {
     symbols: 'Symbols',
+    search: 'Search theorems, tactics, definitions',
+    clearSearch: 'Clear the search',
+    noResults: 'Nothing found',
     theorems: 'Theorems',
     tactics: 'Tactics',
     definitions: 'Definitions',

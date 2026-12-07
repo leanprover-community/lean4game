@@ -2,12 +2,7 @@ import path from 'node:path'
 
 import express from 'express'
 
-import type {
-  ApiClientConfig,
-  ApiLeanInstance,
-  ApiPreloadInput,
-  ApiProofCheckInput,
-} from './api.js'
+import type { ApiClientConfig, ApiLeanInstance } from './api.js'
 import { serveClient } from './client.js'
 import { readConfig } from './config.js'
 import {
@@ -17,11 +12,7 @@ import {
   listGames,
   requireGame,
 } from './gameData.js'
-import {
-  getImportStatus,
-  isValidRepoName,
-  startImport,
-} from './import/gameImport.js'
+import { getImportStatus, startImport } from './import/gameImport.js'
 import {
   countActiveInstances,
   getInstance,
@@ -41,7 +32,21 @@ import { getServerLoad } from './serverLoad.js'
 // TODO: import { listGameActivity, listImportStats, recordCheck } from './stats.js'
 import { recordCheck } from './stats.js'
 import { isDevMode } from './utils/devMode.js'
+import { realPathInside } from './utils/path.js'
 import { sendJsonFile } from './utils/response.js'
+import {
+  docSchema,
+  startGameSchema,
+  i18nSchema,
+  importSchema,
+  instanceSchema,
+  levelSchema,
+  preloadSchema,
+  proofCheckSchema,
+  validate,
+  imagesSchema,
+  gameInfoSchema,
+} from './validation.js'
 
 const PORT = Number(process.env.PORT) || 8000
 /** e.g. `127.0.0.1` to only accept connections from a reverse proxy on the same machine */
@@ -68,8 +73,9 @@ const app = express()
 app.use(express.json())
 
 app.post('/api/lean/start/:owner/:game', (req, res) => {
-  const game = req.params.game
-  const owner = req.params.owner
+  const params = validate(startGameSchema, req.params, res)
+  if (!params) return
+  const { owner, game } = params
   const gamePath = requireGame(owner, game, res)
   if (!gamePath) return
   const { memory } = getServerLoad()
@@ -122,7 +128,9 @@ app.get('/api/lean/instances/count', (_req, res) => {
 })
 
 app.get('/api/lean/instances/:id', (req, res) => {
-  const instance = getInstance(req.params.id)
+  const params = validate(instanceSchema, req.params, res)
+  if (!params) return
+  const instance = getInstance(params.id)
   if (!instance) {
     res.status(404).json({ error: 'Instance not found' })
     return
@@ -138,28 +146,34 @@ app.get('/api/lean/instances/:id', (req, res) => {
 
 // note: this is identical to the `/stop` below.
 app.delete('/api/lean/instances/:id', (req, res) => {
-  const found = stopInstance(req.params.id)
+  const params = validate(instanceSchema, req.params, res)
+  if (!params) return
+  const found = stopInstance(params.id)
   if (!found) {
     res.status(404).json({ error: 'Instance not found' })
     return
   }
-  const instance = getInstance(req.params.id)!
+  const instance = getInstance(params.id)!
   res.json({ id: instance.id, status: instance.status })
 })
 
 // same as `DELETE` on `/api/lean/instances/:id`, for convenience
 app.post('/api/lean/instances/:id/stop', (req, res) => {
-  const found = stopInstance(req.params.id)
+  const params = validate(instanceSchema, req.params, res)
+  if (!params) return
+  const found = stopInstance(params.id)
   if (!found) {
     res.status(404).json({ error: 'Instance not found' })
     return
   }
-  const instance = getInstance(req.params.id)!
+  const instance = getInstance(params.id)!
   res.json({ id: instance.id, status: instance.status })
 })
 
 app.post('/api/lean/instances/:id/keepalive', (req, res) => {
-  if (!touchInstance(req.params.id)) {
+  const params = validate(instanceSchema, req.params, res)
+  if (!params) return
+  if (!touchInstance(params.id)) {
     res.status(404).json({ error: 'Instance not found' })
     return
   }
@@ -167,8 +181,10 @@ app.post('/api/lean/instances/:id/keepalive', (req, res) => {
 })
 
 app.post('/api/lean/instances/:id/preload', (req, res) => {
-  const input: ApiPreloadInput = req.body
-  const instance = getInstance(req.params.id)
+  const params = validate(instanceSchema, req.params, res)
+  const input = params && validate(preloadSchema, req.body, res)
+  if (!params || !input) return
+  const instance = getInstance(params.id)
   if (!instance || !touchInstance(instance.id)) {
     res.status(404).json({ error: 'Instance not found' })
     return
@@ -183,9 +199,10 @@ app.post('/api/lean/instances/:id/preload', (req, res) => {
 })
 
 app.post('/api/lean/instances/:id/check', async (req, res) => {
-  const input: ApiProofCheckInput = req.body
-  // TODO: validate input
-  const instance = getInstance(req.params.id)
+  const params = validate(instanceSchema, req.params, res)
+  const input = params && validate(proofCheckSchema, req.body, res)
+  if (!params || !input) return
+  const instance = getInstance(params.id)
   if (!instance || !touchInstance(instance.id)) {
     res.status(404).json({ error: 'Instance not found' })
     return
@@ -242,12 +259,9 @@ app.get('/api/load', (_req, res) => {
 })
 
 app.post('/api/import/:owner/:repo/trigger', (req, res) => {
-  const { owner, repo } = req.params
-  if (!isValidRepoName(owner, repo)) {
-    res.status(400).json({ error: 'Invalid repository name' })
-    return
-  }
-  const result = startImport(owner, repo)
+  const params = validate(importSchema, req.params, res)
+  if (!params) return
+  const result = startImport(params.owner, params.repo)
   if ('retryAfterSeconds' in result) {
     res
       .status(429)
@@ -259,7 +273,9 @@ app.post('/api/import/:owner/:repo/trigger', (req, res) => {
 })
 
 app.get('/api/import/:owner/:repo', (req, res) => {
-  const status = getImportStatus(req.params.owner, req.params.repo)
+  const params = validate(importSchema, req.params, res)
+  if (!params) return
+  const status = getImportStatus(params.owner, params.repo)
   if (!status) {
     res.status(404).json({ error: 'No import found' })
     return
@@ -268,61 +284,68 @@ app.get('/api/import/:owner/:repo', (req, res) => {
 })
 
 app.get('/api/data/:owner/:game/game', (req, res) => {
-  const gamePath = requireGame(req.params.owner, req.params.game, res)
+  const params = validate(gameInfoSchema, req.params, res)
+  const gamePath = params && requireGame(params.owner, params.game, res)
   if (!gamePath) return
-  void sendJsonFile(res, gameDataFilePath(gamePath, 'game.json'))
+  void sendJsonFile(res, gameDataFilePath(gamePath, 'game.json'), gamePath)
 })
 
 app.get('/api/data/:owner/:game/inventory', (req, res) => {
-  const gamePath = requireGame(req.params.owner, req.params.game, res)
+  const params = validate(gameInfoSchema, req.params, res)
+  const gamePath = params && requireGame(params.owner, params.game, res)
   if (!gamePath) return
   void sendJsonFile(
     res,
     path.join(gamePath, '.lake', 'gamedata', 'inventory.json'),
+    gamePath,
   )
 })
 
 app.get('/api/data/:owner/:game/level/:world/:level', (req, res) => {
-  const gamePath = requireGame(req.params.owner, req.params.game, res)
-  if (!gamePath) return
+  const params = validate(levelSchema, req.params, res)
+  const gamePath = params && requireGame(params.owner, params.game, res)
+  if (!params || !gamePath) return
   void sendJsonFile(
     res,
-    gameDataFilePath(
-      gamePath,
-      `level__${req.params.world}__${req.params.level}.json`,
-    ),
+    gameDataFilePath(gamePath, `level__${params.world}__${params.level}.json`),
+    gamePath,
   )
 })
 
 app.get('/api/data/:owner/:game/doc/:kind/:name', (req, res) => {
-  const gamePath = requireGame(req.params.owner, req.params.game, res)
-  if (!gamePath) return
+  const params = validate(docSchema, req.params, res)
+  const gamePath = params && requireGame(params.owner, params.game, res)
+  if (!params || !gamePath) return
   void sendJsonFile(
     res,
-    gameDataFilePath(
-      gamePath,
-      // the files are lowercase, e.g. `doc__tactic__rw.json`. Case-insensitive file
-      // systems like macOS's would hide a wrong case, so normalize it here.
-      `doc__${req.params.kind.toLowerCase()}__${req.params.name}.json`,
-    ),
+    gameDataFilePath(gamePath, `doc__${params.kind}__${params.name}.json`),
+    gamePath,
   )
 })
 
-app.get('/api/data/:owner/:game/images/*file', (req, res) => {
-  const gamePath = requireGame(req.params.owner, req.params.game, res)
-  if (!gamePath) return
+app.get('/api/data/:owner/:game/images/*file', async (req, res) => {
+  const params = validate(imagesSchema, req.params, res)
+  const gamePath = params && requireGame(params.owner, params.game, res)
+  if (!params || !gamePath) return
   // with `root`, `sendFile` refuses paths outside the `images/` folder and only refuses
   // dotfiles below it, not the `.lake` folder in `root` itself
   const root = path.join(gamePath, '.lake', 'gamedata', 'images')
-  res.sendFile(req.params.file.join('/'), { root }, err => {
+  const file = params.file.join('/')
+  // `sendFile` follows symlinks, so check where they point
+  if (!(await realPathInside(path.join(root, file), gamePath))) {
+    res.status(404).json({ error: 'Not found' })
+    return
+  }
+  res.sendFile(file, { root }, err => {
     if (err && !res.headersSent) res.status(404).json({ error: 'Not found' })
   })
 })
 
 app.get('/api/i18n/:owner/:game/:lang', (req, res) => {
-  const gamePath = requireGame(req.params.owner, req.params.game, res)
-  if (!gamePath) return
-  void sendJsonFile(res, i18nFilePath(gamePath, req.params.lang))
+  const params = validate(i18nSchema, req.params, res)
+  const gamePath = params && requireGame(params.owner, params.game, res)
+  if (!params || !gamePath) return
+  void sendJsonFile(res, i18nFilePath(gamePath, params.lang), gamePath)
 })
 
 // // TODO: this endpoint needs some sort of authentification
