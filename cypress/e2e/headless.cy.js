@@ -274,6 +274,18 @@ describe('Server communication', () => {
       }
     })
   })
+  it('keeps the goals with comments in the proof', () => {
+    checkProof({
+      world: 'HelloWorld',
+      level: 1,
+      tactics: ['-- first', 'rw [g]', '-- second', 'rw [h]'],
+      inventory: [],
+      difficulty: 0,
+    }).then(({ completed, steps }) => {
+      expect(completed).to.eq(true)
+      expect(steps.map(step => step.goals.length)).to.deep.eq([1, 1, 1, 1, 0])
+    })
+  })
   it('reports errors at the failing step', () => {
     checkProof({
       world: 'HelloWorld',

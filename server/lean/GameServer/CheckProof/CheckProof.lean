@@ -44,13 +44,15 @@ def checkProof (p : CheckProofParams) : RequestM (RequestTask CheckResult) := do
       -- e.g. "declaration uses `sorry`", and are reported in the last step.
       let (proofDiags, diags) := diags.partition (·.range.start.line == runnerLine)
 
+      -- A line with only a comment has no goals of its own.
+      let isComment (line : String) : Bool := line.trimAscii.toString.startsWith "--"
       -- The initial state is evaluated at the beginning of the first tactic.
       let startPos : String.Pos.Raw := Id.run do
         for i in [p.proofStartLine : text.positions.size - 1] do
           let lineStart := text.positions[i]!
           let line := Substring.Raw.toString ⟨text.source, lineStart, text.positions[i + 1]!⟩
           let tactic := line.trimAsciiStart.toString
-          if !tactic.trimAscii.isEmpty then
+          if !tactic.trimAscii.isEmpty && !isComment tactic then
             -- the indentation consists of ASCII whitespace, i.e. one byte per character
             return ⟨lineStart.byteIdx + line.utf8ByteSize - tactic.utf8ByteSize⟩
         return text.positions[p.proofStartLine]!
@@ -107,6 +109,9 @@ def checkProof (p : CheckProofParams) : RequestM (RequestTask CheckResult) := do
               else
                 goals := goals.push (CheckGoal.ofInteractive goal hints)
 
+        -- a comment keeps the goals of the step before it
+        if goals.isEmpty && (tactic.splitOn "\n").all isComment then
+          goals := (steps.back?.map (·.goals)).getD goals
         steps := steps.push {
           tactic
           goals
