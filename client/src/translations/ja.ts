@@ -9,7 +9,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
       '<issueLink>GitHubリポジトリ</issueLink>でイシューを作成してください。',
   },
   notFound: {
-    title: 'このページは見つけられなかった',
+    title: 'このページは見つかれなかった',
     description:
       '<code>(404)</code> <code>{{pathname}}</code>というページは存在しないようです。',
     createIssue:
@@ -33,7 +33,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
     collectedData:
       '当社のサーバーは、メタデータ（IPアドレス、ブラウザ、優先言語、オペレーティングシステムなど）およびユーザーがゲーム内に入力したデータを収集します。このデータは、Leanの出力を算出し、ユーザーに表示するために使用されます。この情報は、ユーザーがウェブサイトに滞在している間に保存され、その後直ちに削除されます。それに、サーバーでは匿名化され、集計された利用統計情報を保持しています。この統計には、個人を特定できる情報は一切含まれていません。また、ソフトウェアを改善するためにログも保存していますが、そこに含まれるデータは匿名化されています。',
     browserStorage:
-      'We do not use cookies, but your preferences and game progress are stored in the browser as site data. In particular, your game progress is not saved on the server; if you delete your browser storage, it is completely gone.',
+      'このサイトではクッキーを使用しませんが、ユーザーの設定やゲームの進捗状況は、サイトデータとしてブラウザに保存されます。特に、ゲームの進捗状況は  サーバーでは保存されないので、ブラウザのストレージを削除すると、そのデータは完全に消去されます。',
     serverLocation: '当社のサーバーの場所は{{location}}です。',
   },
   appBar: {
@@ -171,7 +171,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
     theorem: '定理',
     definition: '定義',
     levelCompleted: 'ステージクリア！🎉',
-    goalSolved: '中間目標を解決！🎉',
+    goalSolved: '中間目標解決！🎉',
     levelSolved: 'このステージは解決済みでした',
     noGoalsLeft: '目標が残っていない',
     noGoalsLeftDescription:
@@ -239,7 +239,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
     games: {
       loading: 'ゲームを読み込んでいます…',
       error: 'ゲームは読み込められなかった。',
-      none: '利用可能なゲームはありません。',
+      none: '現在、やれるゲームはありません。',
       noneDev:
         'Local games are the folders next to this repository which contain a built game, i.e. a `.lake/gamedata/game.json`.',
     },
@@ -259,7 +259,7 @@ export const ja: DeepPartialTranslation<typeof en> = {
     capacity: {
       title: 'サーバーの収容能力',
       description:
-        'このサーバーは、本学のコンピュータ上でLeanを実行しているので、収容能力に限りがあります。約{{count}}の同時ゲームに対応できると推定します。',
+        'このサーバーは、当大学のコンピュータ上でLeanを実行しているので、収容能力に限りがあります。約{{count}}の同時ゲームに対応できると推定します。',
       players: 'ゲーム内のプレイヤー数：<strong>{{count}}人</strong>',
       memory: 'RAM使用率：<strong>{{value}}%</strong>',
       cpu: 'CPU使用率：<strong>{{value}}%</strong>',
