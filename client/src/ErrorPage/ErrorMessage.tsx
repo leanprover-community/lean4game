@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 
+import config from '../config.json'
+
 /** Sizes and positions of the bubbles leading from the robot to the message */
 const thoughtBubbles = [
   'left-4 -bottom-14 size-9.5',
@@ -46,7 +48,7 @@ export function ErrorMessage({ children }: { children: ReactNode }) {
 export function IssueLink({ children }: { children?: ReactNode }) {
   return (
     <a
-      href="https://github.com/leanprover-community/lean4game/issues"
+      href={`https://github.com/${config.repository}/issues`}
       target="_blank"
       rel="noreferrer"
     >

@@ -16,6 +16,7 @@ import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
+import config from '../config.json'
 import {
   gameIdAtom,
   gamePath,
@@ -92,7 +93,7 @@ export function AppBar() {
     <NavButton
       iconElement={<GithubIcon />}
       title={t('appBar.github')}
-      href="https://github.com/leanprover-community/lean4game"
+      href={`https://github.com/${config.repository}`}
     />
   )
 

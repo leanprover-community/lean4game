@@ -7,6 +7,7 @@ import { twMerge } from 'tailwind-merge'
 
 import { Button, buttonClass } from '../components/Button'
 import { Popup } from '../components/Popup'
+import config from '../config.json'
 import { gameIdAtom, routeAtom } from '../state/location-atoms'
 import { proofAtom } from '../state/proof-atoms'
 import { gameInfoAtom } from '../state/query-atoms'
@@ -16,8 +17,6 @@ import {
   copyImage,
   takeScreenshot,
 } from '../utils/screenshot'
-
-const SERVER_REPO = 'leanprover-community/lean4game'
 
 /** Longer code is cut, as GitHub rejects too long URLs */
 const MAX_CODE_LENGTH = 1000
@@ -93,7 +92,7 @@ export function FeedbackPopup({
     return () => URL.revokeObjectURL(screenshot.url)
   }, [screenshot])
 
-  const repo = game && target === 'game' ? game : SERVER_REPO
+  const repo = game && target === 'game' ? game : config.repository
   const code = route.page === 'level' ? proof.join('\n') : undefined
   const needsScreenshot = withScreenshot && !screenshot
 
@@ -152,7 +151,10 @@ export function FeedbackPopup({
               onChange={() => setTarget('server')}
             />
             <span>
-              <code className="text-sm">lean4game</code>: {t('feedback.server')}
+              <code className="text-sm">
+                {config.repository.split('/').at(-1)}
+              </code>
+              : {t('feedback.server')}
             </span>
           </label>
         </fieldset>
