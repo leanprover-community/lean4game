@@ -13,7 +13,7 @@ const serverPort = process.env.PORT || 8000
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  define: { LEAN4GAME_VERSION: JSON.stringify(version) },
+  define: { LEANGAME_VERSION: JSON.stringify(version) },
   build: {
     chunkSizeWarningLimit: 1000, // kB
   },

@@ -45,7 +45,7 @@ function issueUrl(
   lines.push(
     '---',
     `**Page:** ${window.location.href}`,
-    `**leangame:** ${LEAN4GAME_VERSION}`,
+    `**leangame:** ${LEANGAME_VERSION}`,
     `**Lean:** ${toolchain ?? '< v4.37.0'}`,
     `**Browser:** ${navigator.userAgent}`,
   )

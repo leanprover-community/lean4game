@@ -1,2 +1,2 @@
-/** The version of lean4game from `package.json`, set by Vite */
-declare const LEAN4GAME_VERSION: string
+/** The version of leangame from `package.json` */
+declare const LEANGAME_VERSION: string
