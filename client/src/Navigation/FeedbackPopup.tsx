@@ -1,5 +1,6 @@
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { t } from 'i18next'
 import { useAtomValue } from 'jotai'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +10,7 @@ import { Button, buttonClass } from '../components/Button'
 import { Popup } from '../components/Popup'
 import { gameIdAtom, routeAtom } from '../state/location-atoms'
 import { proofAtom } from '../state/proof-atoms'
+import { gameInfoAtom } from '../state/query-atoms'
 import { downloadFile } from '../utils/download'
 import {
   canTakeScreenshot,
@@ -30,8 +32,13 @@ function gameRepo(gameId: string | undefined) {
   return `${owner}/${repo}`
 }
 
-/** The URL of a new issue at `repo`, prefilled with the current page and `code` */
-function issueUrl(repo: string, code: string | undefined, screenshot: boolean) {
+/** The URL of a new issue at `repo`, prefilled with the current page, versions and `code` */
+function issueUrl(
+  repo: string,
+  code: string | undefined,
+  toolchain: string | undefined,
+  screenshot: boolean,
+) {
   const lines = ['<!-- What happened? -->', '']
   if (screenshot) {
     lines.push('**Screenshot**', '', '<!-- paste the screenshot here -->', '')
@@ -39,6 +46,8 @@ function issueUrl(repo: string, code: string | undefined, screenshot: boolean) {
   lines.push(
     '---',
     `**Page:** ${window.location.href}`,
+    `**leangame:** ${LEAN4GAME_VERSION}`,
+    `**Lean:** ${toolchain ?? t('feedback.oldLeanVersion')}`,
     `**Browser:** ${navigator.userAgent}`,
   )
   if (code !== undefined) {
@@ -72,6 +81,7 @@ export function FeedbackPopup({
   const route = useAtomValue(routeAtom)
   const game = gameRepo(useAtomValue(gameIdAtom))
   const proof = useAtomValue(proofAtom)
+  const { data: gameInfo } = useAtomValue(gameInfoAtom)
   const [target, setTarget] = useState<'game' | 'server'>('game')
   const [withScreenshot, setWithScreenshot] = useState(false)
   const [screenshot, setScreenshot] = useState<ScreenshotState | null>(null)
@@ -189,7 +199,7 @@ export function FeedbackPopup({
           </Button>
         ) : (
           <a
-            href={issueUrl(repo, code, withScreenshot)}
+            href={issueUrl(repo, code, gameInfo?.toolchain, withScreenshot)}
             target="_blank"
             rel="noreferrer"
             className={twMerge(

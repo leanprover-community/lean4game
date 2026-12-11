@@ -180,6 +180,8 @@ export interface ApiGameData {
   image: null | string
   settings?: null | ApiGameSettings
   symbols?: string[]
+  /** the Lean version the game is built with, e.g. `leanprover/lean4:v4.37.0`. Missing on games before v4.37.0 */
+  toolchain?: string
 }
 
 export interface ApiInventoryTile {
