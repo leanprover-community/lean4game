@@ -116,7 +116,6 @@ export function AppBar() {
             {rulesButton}
             <NavButton
               icon={faBug}
-              text=""
               title={t('appBar.feedbackTitle')}
               onClick={() => openPopup('feedback')}
             />
@@ -144,7 +143,6 @@ export function AppBar() {
             {rulesButton}
             <NavButton
               icon={faBug}
-              text=""
               title={t('appBar.feedbackTitle')}
               onClick={() => openPopup('feedback')}
             />
