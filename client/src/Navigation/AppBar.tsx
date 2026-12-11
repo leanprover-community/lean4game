@@ -1,5 +1,6 @@
 import {
   faBars,
+  faBug,
   faCircleInfo,
   faDownload,
   faEraser,
@@ -31,6 +32,7 @@ import { mobileAtom } from '../state/preferences-atoms'
 import { difficultyAtom, downloadProgressAtom } from '../state/progress-atoms'
 import { Dropdown } from './Dropdown'
 import { ErasePopup } from './ErasePopup'
+import { FeedbackPopup } from './FeedbackPopup'
 import { GameInfoPopup } from './GameInfoPopup'
 import { GameNavigation } from './GameNavigation'
 import { GithubIcon } from './GithubIcon'
@@ -112,6 +114,12 @@ export function AppBar() {
           <div className="flex flex-1 basis-0 items-center justify-end">
             {isLandingPage && githubButton}
             {rulesButton}
+            <NavButton
+              icon={faBug}
+              text=""
+              title={t('appBar.feedbackTitle')}
+              onClick={() => openPopup('feedback')}
+            />
             <LanguageButton open={langNavOpen} onToggle={toggleLangNav} />
             <NavButton
               icon={navOpen ? faXmark : faBars}
@@ -134,6 +142,12 @@ export function AppBar() {
           <div className="flex flex-1 basis-0 items-center justify-end">
             {isLandingPage && githubButton}
             {rulesButton}
+            <NavButton
+              icon={faBug}
+              text=""
+              title={t('appBar.feedbackTitle')}
+              onClick={() => openPopup('feedback')}
+            />
             <LanguageButton open={langNavOpen} onToggle={toggleLangNav} />
             <NavButton
               icon={navOpen ? faXmark : faBars}
@@ -156,6 +170,7 @@ export function AppBar() {
           <ErasePopup open={popup === 'erase'} onClose={closePopup} />
         </>
       )}
+      <FeedbackPopup open={popup === 'feedback'} onClose={closePopup} />
       {route.page === 'game' && (
         <RulesPopup open={popup === 'rules'} onClose={closePopup} />
       )}
@@ -214,6 +229,12 @@ function CommonMenuEntries({
           />
         </>
       )}
+      <NavButton
+        icon={faBug}
+        text={t('appBar.feedback')}
+        title={t('appBar.feedbackTitle')}
+        onClick={() => onOpenPopup('feedback')}
+      />
       <NavButton
         icon={faCircleInfo}
         text={t('appBar.impressum')}
