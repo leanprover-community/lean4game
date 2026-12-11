@@ -1,7 +1,6 @@
 # API
 
-This file lists all endpoints of the server's public API. For the API-interfaces, consult `server/src/api.ts` which is also copied
-to `client/src/api.ts`.
+This file lists all endpoints of the server's public API. For the API-interfaces, consult `server/src/api.ts`, which `client/src/api.ts` re-exports.
 
 | Endpoint                                     | Kind   | Description                                                                                                              |
 | -------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
