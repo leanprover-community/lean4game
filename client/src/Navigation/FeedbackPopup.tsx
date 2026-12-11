@@ -34,7 +34,7 @@ function gameRepo(gameId: string | undefined) {
 function issueUrl(
   repo: string,
   code: string | undefined,
-  toolchain: string | undefined,
+  leanVersion: string | undefined,
   screenshot: boolean,
 ) {
   const lines = ['<!-- What happened? -->', '']
@@ -45,9 +45,9 @@ function issueUrl(
     '---',
     `**Page:** ${window.location.href}`,
     `**leangame:** ${LEANGAME_VERSION}`,
-    `**Lean:** ${toolchain ?? '< v4.37.0'}`,
-    `**Browser:** ${navigator.userAgent}`,
   )
+  if (leanVersion != null) lines.push(`**Lean:** ${leanVersion}`)
+  lines.push(`**Browser:** ${navigator.userAgent}`)
   if (code !== undefined) {
     const cut = code.length > MAX_CODE_LENGTH
     const shown = cut ? `${code.slice(0, MAX_CODE_LENGTH)}\n…` : code
@@ -77,7 +77,8 @@ export function FeedbackPopup({
 }) {
   const { t } = useTranslation()
   const route = useAtomValue(routeAtom)
-  const game = gameRepo(useAtomValue(gameIdAtom))
+  const gameId = useAtomValue(gameIdAtom)
+  const game = gameRepo(gameId)
   const proof = useAtomValue(proofAtom)
   const { data: gameInfo } = useAtomValue(gameInfoAtom)
   const [target, setTarget] = useState<'game' | 'server'>('game')
@@ -94,6 +95,7 @@ export function FeedbackPopup({
 
   const repo = game && target === 'game' ? game : config.repository
   const code = route.page === 'level' ? proof.join('\n') : undefined
+  const leanVersion = gameId ? (gameInfo?.toolchain ?? '< v4.37.0') : undefined
   const needsScreenshot = withScreenshot && !screenshot
 
   // reset when opened, not when closed: clicking the link must not change its `href`
@@ -200,7 +202,7 @@ export function FeedbackPopup({
           </Button>
         ) : (
           <a
-            href={issueUrl(repo, code, gameInfo?.toolchain, withScreenshot)}
+            href={issueUrl(repo, code, leanVersion, withScreenshot)}
             target="_blank"
             rel="noreferrer"
             className={twMerge(
