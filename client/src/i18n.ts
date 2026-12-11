@@ -73,6 +73,7 @@ const uiTranslations: Partial<Record<string, () => Promise<ResourceKey>>> = {
   ru: () => import('./translations/ru').then(m => m.ru),
   uk: () => import('./translations/uk').then(m => m.uk),
   zh: () => import('./translations/zh').then(m => m.zh),
+  ja: () => import('./translations/ja').then(m => m.ja),
 }
 
 /**
