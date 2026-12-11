@@ -122,24 +122,30 @@ elab "Runner" gameId:str worldId:str levelId:num
     -- Position before first tactic and any prepended whitespace
     let startPos := byStx.getTailInfo.getRange?.getD (Lean.Syntax.Range.mk 0 0) |>.stop
 
-    -- Position behind the last tactic
-    let endPos := (tacticStx.map TSyntax.raw).getD byStx
+    -- Position behind the last tactic, including trailing whitespace and comments
+    let trailingEnd := (tacticStx.map TSyntax.raw).getD byStx
       |>.getTailInfo |>.getRangeWithTrailing? |>.getD (Lean.Syntax.Range.mk 0 0) |>.stop
-    -- Adjust endPos to be one character earlier (probably the end of file character?)
-    let endPos := ⟨endPos.byteIdx-1⟩
+
+    -- Position of the first tactic
+    let firstPos := (tacticStx.bind (·.raw.getPos?)).getD trailingEnd
+
+    -- Insert invisible `skip`
+    let skip := Syntax.node (.original default startPos default firstPos)
+      ``Lean.Parser.Tactic.skip #[]
 
     let tacticStx : Array (TSyntax `tactic) ← (do
       match tacticStx with
       | some ⟨tacticStx⟩ =>
         -- Check for forbidden tactics
         findForbiddenTactics levelId inventory difficulty tacticStx
-        return tacticStx.getArgs.map (⟨.⟩)
-      | none => -- empty tactic sequence
-        -- Insert invisible `skip` command to make sure we always display the initial goal
-        let skip := Syntax.node (.original default startPos default endPos)
-          ``Lean.Parser.Tactic.skip #[]
+        return #[⟨skip⟩] ++ tacticStx.getArgs.map (⟨.⟩)
+      | none =>
+        -- empty tactic sequence
         return #[⟨skip⟩]
     )
+
+    -- Adjust endPos to be one character earlier (probably the end of file character?)
+    let endPos := ⟨trailingEnd.byteIdx-1⟩
 
     -- Insert final `done` command to display unsolved goal error in the end
     let done := Syntax.node (.synthetic endPos endPos) ``Lean.Parser.Tactic.done #[]
