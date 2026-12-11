@@ -226,7 +226,6 @@ export const en = {
     noteCode:
       'The address of this page and your current proof are added to the issue.',
     openIssue: 'Create issue on GitHub',
-    oldLeanVersion: '< v4.37.0',
   },
   progress: {
     eraseTitle: 'Delete Progress?',

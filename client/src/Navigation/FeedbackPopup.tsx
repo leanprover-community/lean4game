@@ -1,6 +1,5 @@
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { t } from 'i18next'
 import { useAtomValue } from 'jotai'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -47,7 +46,7 @@ function issueUrl(
     '---',
     `**Page:** ${window.location.href}`,
     `**leangame:** ${LEAN4GAME_VERSION}`,
-    `**Lean:** ${toolchain ?? t('feedback.oldLeanVersion')}`,
+    `**Lean:** ${toolchain ?? '< v4.37.0'}`,
     `**Browser:** ${navigator.userAgent}`,
   )
   if (code !== undefined) {

@@ -230,7 +230,6 @@ export const de: DeepPartialTranslation<typeof en> = {
     noteCode:
       'Die URL dieser Seite und der aktuelle Beweis werden dem Issue beigfügt.',
     openIssue: 'GitHub Issue erstellen',
-    oldLeanVersion: '< v4.37.0',
   },
   progress: {
     eraseTitle: 'Spielstand löschen?',
