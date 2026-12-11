@@ -124,6 +124,17 @@ describe('Server communication', () => {
       })
   }
 
+  /** Checks the tactics in the first level and returns the number of goals of each step */
+  function goalCounts(tactics) {
+    return checkProof({
+      world: 'HelloWorld',
+      level: 1,
+      tactics,
+      inventory: [],
+      difficulty: 0,
+    }).then(({ steps }) => steps.map(step => step.goals.length))
+  }
+
   /**
    * Checks the tactics on the shared Lean instance with `fetch` instead of `cy.request`,
    * so that several checks can run in parallel. Resolves also on an error status.
@@ -547,6 +558,22 @@ describe('Server communication', () => {
       expect(replaced.status).to.eq(409)
       expect(newest.status).to.eq(200)
       expect(newest.body.completed).to.eq(true)
+    })
+  })
+
+  describe('Comments', () => {
+    it('shows the initial goal after a proof of only comments', () => {
+      goalCounts(['-- hi']).then(counts => expect(counts).to.deep.eq([1, 1]))
+    })
+    it('shows the initial goal at comments in front of the first tactic', () => {
+      goalCounts(['-- a', 'rw [g]', 'rw [h]']).then(counts =>
+        expect(counts).to.deep.eq([1, 1, 1, 0]),
+      )
+    })
+    it('does not duplicate goals at comments after a tactic', () => {
+      goalCounts(['rw [g]', '-- hi']).then(counts =>
+        expect(counts).to.deep.eq([1, 1, 1]),
+      )
     })
   })
 })
