@@ -57,6 +57,8 @@ export const de: DeepPartialTranslation<typeof en> = {
     impressum: 'Impressum',
     privacy: 'Datenschutzerklärung',
     preferences: 'Einstellungen',
+    feedback: 'Feedback',
+    feedbackTitle: 'Bug melden oder Feedback abgeben',
     github: 'Den Lean-Game-Server auf GitHub ansehen',
     openMenu: 'Menü öffnen',
     closeMenu: 'Menü schließen',
@@ -144,6 +146,9 @@ export const de: DeepPartialTranslation<typeof en> = {
   },
   inventory: {
     symbols: 'Symbole',
+    search: 'Suche Sätze, Taktiken, Definitionen',
+    clearSearch: 'Suche zurücksetzen',
+    noResults: 'Keine Treffer',
     theorems: 'Sätze',
     tactics: 'Taktiken',
     definitions: 'Definitionen',
@@ -205,6 +210,26 @@ export const de: DeepPartialTranslation<typeof en> = {
       description:
         'Dieser Spiele-Server wird bereitgestellt vom Zentrum für Informations- und Medientechnologie der Heinrich-Heine-Universität Düsseldorf. Die leangame-Software wurde im Rahmen des Projekts <adamLink>ADAM: Anticipating the Digital Age of Mathematics</adamLink> entwickelt, finanziert durch das Programm <i>Freiraum 2022</i> der <i>Stiftung Innovation in der Hochschullehre</i>. Der laufende Betrieb des Servers und die Weiterentwicklung der Software werden durch Mittel des <i>AI for Math Fund</i> der Stiftung <i>Renaissance Philanthropy</i> ermöglicht.',
     },
+  },
+  feedback: {
+    title: 'Feedback',
+    intro:
+      'Anregungen oder Probleme? Bitte erstelle einen Github-Issue um uns dies mitzuteilen!',
+    where: 'Welches Repo?',
+    game: 'Spielinhalt, -Hints, -Text, -Levels, …',
+    server: 'Website, Server, Interface-Texte, …',
+    screenshot: 'Screenshot der Seite hinzufügen',
+    takeScreenshot: 'Screenshot aufnehmen',
+    screenshotPreview: 'Screenshot der Seite',
+    screenshotCopied:
+      'Der Screenshot ist im Clipboard: bitte mit Ctrl+V in den Issue kopieren.',
+    screenshotDownloaded:
+      'Der Screenshot wurde als {{file}} heruntergeladen: bitte in den Issue einfügen.',
+    screenshotFailed: 'Screenshot fehlgeschlagen.',
+    notePage: 'Die URL dieser Seite wird dem Issue beigefügt.',
+    noteCode:
+      'Die URL dieser Seite und der aktuelle Beweis werden dem Issue beigfügt.',
+    openIssue: 'GitHub Issue erstellen',
   },
   progress: {
     eraseTitle: 'Spielstand löschen?',

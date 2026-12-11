@@ -4,6 +4,7 @@ import { useAtomValue } from 'jotai'
 import { Trans, useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
+import config from '../config.json'
 import { mobileAtom } from '../state/preferences-atoms'
 import { Announcements } from './Announcements'
 import { GameTile } from './GameTile'
@@ -59,7 +60,7 @@ export function LandingPage() {
               components={{
                 issueLink: (
                   <a
-                    href="https://github.com/leanprover-community/lean4game/issues"
+                    href={`https://github.com/${config.repository}/issues`}
                     target="_blank"
                     rel="noreferrer"
                   />
@@ -82,7 +83,7 @@ export function LandingPage() {
                 ),
                 docsLink: (
                   <a
-                    href="https://github.com/leanprover-community/lean4game/"
+                    href={`https://github.com/${config.repository}/blob/main/doc/game/create_game.md`}
                     target="_blank"
                     rel="noreferrer"
                   />

@@ -39,6 +39,7 @@ describe('Data', () => {
         expect(data.title).to.eq('Game Skeleton')
         expect(data.worlds.nodes).to.have.property('HelloWorld')
         expect(data.settings.unbundleHyps).to.eq(false)
+        expect(data.toolchain).to.match(/^leanprover\/lean4:v4\./)
         // TODO: other fields
       })
   })
