@@ -620,9 +620,10 @@ describe('Statistics', () => {
     })
   })
   it.skip('can list play statistics', () => {
-    cy.request('GET', '/stats/games?from=2026-01-01').then(res => {
+    cy.request('GET', '/stats/games?from=2026-01-01&limit=10').then(res => {
       expect(res.status).to.eq(200)
       expect(res.body).to.be.an('array')
+      expect(res.body.length).to.be.at.most(10)
       for (const row of res.body) {
         expect(row).to.have.all.keys(
           'interval',
@@ -638,6 +639,22 @@ describe('Statistics', () => {
         )
       }
     })
+  })
+  it.skip('rejects invalid play statistics query parameters', () => {
+    for (const query of [
+      'from=not-a-date',
+      'from=2026-02-30',
+      'from=2026-10-22&to=2026-10-22',
+      'limit=0',
+      'limit=abc',
+    ]) {
+      cy.request({
+        url: `/stats/games?${query}`,
+        failOnStatusCode: false,
+      }).then(res => {
+        expect(res.status).to.eq(400)
+      })
+    }
   })
   it.skip('can list import statistics', () => {
     cy.request('GET', '/stats/imports').then(res => {

@@ -73,6 +73,35 @@ export const i18nSchema = z.object({
   lang: language,
 })
 
+/** Checks that an ISO date or timestamp string is a real calendar date and time */
+function isValidIsoUtcDate(value: string): boolean {
+  const ms = Date.parse(value)
+  return (
+    !Number.isNaN(ms) &&
+    new Date(ms).toISOString().startsWith(value.replace(/Z$/, ''))
+  )
+}
+
+/** An ISO 8601 UTC date or timestamp, e.g. `2026-10-22` or `2026-10-22T14:30Z` */
+const isoUtcDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}Z)?$/)
+  .refine(isValidIsoUtcDate, 'Invalid date')
+
+export const statsGamesQuerySchema = z
+  .object({
+    from: isoUtcDate.optional(),
+    to: isoUtcDate.optional(),
+    limit: z.coerce.number().pipe(z.int().min(1).max(10_000)).optional(),
+  })
+  .refine(
+    query =>
+      query.from === undefined ||
+      query.to === undefined ||
+      Date.parse(query.from) < Date.parse(query.to),
+    '`from` must be earlier than `to`',
+  )
+
 export const preloadSchema: z.ZodType<ApiPreloadInput> = z.object({
   world: leanName,
   level: levelNumber,
