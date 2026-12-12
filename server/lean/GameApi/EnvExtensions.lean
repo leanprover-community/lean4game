@@ -310,7 +310,7 @@ structure GameLevel where
   image : String := default
   /-- A sequence of tactics the game automatically executes before the first step. -/
   preamble : TSyntax `Lean.Parser.Tactic.tacticSeq := default
-  /-- The Unicode symbols of the sample proof, see `collectSymbols`. -/
+  /-- The Unicode symbols of the statement and the sample proof, see `collectSymbols`. -/
   symbols : Array Char := #[]
 deriving Inhabited, Repr
 
@@ -475,7 +475,7 @@ structure Game where
   image : String := default
   /-- Settings to individualise the game's UI. -/
   settings : Game.Settings := default
-  /-- The Unicode symbols of all sample proofs. -/
+  /-- The Unicode symbols of all statements and sample proofs. -/
   symbols : Array String := #[]
 deriving Inhabited, ToJson, FromJson
 

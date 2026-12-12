@@ -141,7 +141,12 @@ def checkInventoryDoc (type : InventoryType) (ref : Ident) (name : Name := ref.g
         m!"docstring) instead. If you want to write a different description, add " ++
         m!"`{(toString type).capitalize}Doc {name}` somewhere above this statement.")
 
-/-- Find all unicode symbols used -/
+/--
+Find all unicode symbols used.
+
+We exclude `·` as it is useful for game authors, but players should always work
+with flat proofs.
+ -/
 partial def collectSymbols (stx : Syntax) (acc : Std.HashSet Char := {}) : Std.HashSet Char :=
   collectSymbolsAux acc stx
 where
@@ -153,7 +158,8 @@ where
     | .atom _ val => addSymbols acc val
     | .ident _ rawVal _ _ => addSymbols acc rawVal.toString
   addSymbols (acc : Std.HashSet Char) (text : String) : Std.HashSet Char :=
-    text.foldl (fun acc₂ c ↦ if c.toNat < 128 || c.isWhitespace then acc₂ else acc₂.insert c) acc
+    text.foldl (fun acc₂ c ↦
+      if c.toNat < 128 || c.isWhitespace || c == '·' then acc₂ else acc₂.insert c) acc
 
 /-- The symbols for the inventory's symbols tab, sorted by their code point -/
 def sortedSymbols (symbols : Std.HashSet Char) : Array String :=
