@@ -34,6 +34,7 @@ import { recordCheck } from './stats.js'
 import { isDevMode } from './utils/devMode.js'
 import { realPathInside } from './utils/path.js'
 import { sendJsonFile } from './utils/response.js'
+// TODO: import `statsGamesQuerySchema` here once `/stats/games` is enabled
 import {
   docSchema,
   startGameSchema,
@@ -350,13 +351,9 @@ app.get('/api/i18n/:owner/:game/:lang', (req, res) => {
 
 // // TODO: this endpoint needs some sort of authentification
 // app.get('/stats/games', (req, res) => {
-//   const { from, to } = req.query
-//   res.json(
-//     listGameActivity(
-//       typeof from === 'string' ? from : undefined,
-//       typeof to === 'string' ? to : undefined,
-//     ),
-//   )
+//   const query = validate(statsGamesQuerySchema, req.query, res)
+//   if (!query) return
+//   res.json(listGameActivity(query))
 // })
 
 // // TODO: this endpoint needs some sort of authentification
