@@ -8,18 +8,20 @@ import {
   type ReactNode,
   type RefObject,
   type SyntheticEvent,
-  useLayoutEffect,
   useSyncExternalStore,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
+import { CodeArea } from '../../components/code/CodeArea'
 import {
   abbreviationSuggestions,
   useAbbreviations,
 } from '../../hooks/useAbbreviations'
+import { NameHover } from '../../Inventory/NameHover'
 import { mobileAtom } from '../../state/preferences-atoms'
 import { codeFieldProps } from '../../utils/text-field'
+import { insertText, newLineAt } from '../../utils/textarea'
 
 /**
  * While an abbreviation is typed, a bar with the first symbols it could become. The first
@@ -115,15 +117,6 @@ export function CommandInput({
   const mobile = useAtomValue(mobileAtom)
   const abbreviations = useAbbreviations(ref, value, onChange)
 
-  // grow with the content, up to a third of the window
-  useLayoutEffect(() => {
-    const textarea = ref.current
-    if (!textarea) return
-    textarea.style.height = 'auto'
-    textarea.style.height = `${Math.min(textarea.scrollHeight, window.innerHeight / 3)}px`
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- `value` triggers the resize
-  }, [ref, value])
-
   const submit = (ev: SyntheticEvent) => {
     ev.preventDefault()
     if (disabled) return
@@ -142,18 +135,19 @@ export function CommandInput({
       onSubmit={submit}
     >
       <AbbreviationBar abbreviations={abbreviations} />
-      <textarea
+      {/* grows with its content, up to a third of the window */}
+      <CodeArea
         ref={ref}
         rows={1}
         value={value}
         disabled={disabled}
+        NameHover={NameHover}
         aria-label={placeholder}
         placeholder={placeholder}
         className={twMerge(
-          'min-h-7.5 min-w-0 flex-1 resize-none bg-(--bg) px-2.5 py-0.5',
-          'font-mono text-(--text-h) outline-none',
-          'disabled:bg-gray-100 disabled:text-gray-500',
-          'dark:disabled:bg-gray-800 dark:disabled:text-gray-400',
+          'max-h-[33vh] min-h-7.5 min-w-0 flex-1 rounded-sm bg-(--bg) text-base',
+          'focus-within:ring-0',
+          disabled && 'bg-gray-100 dark:bg-gray-800',
         )}
         {...codeFieldProps}
         onChange={() => abbreviations.input()}
@@ -178,17 +172,16 @@ export function CommandInput({
           // not while composing a character with an input method
           if (ev.key !== 'Enter' || ev.nativeEvent.isComposing) return
           const textarea = ev.currentTarget
-          if (ev.ctrlKey || ev.metaKey) {
-            // a textarea ignores Ctrl+Enter, so insert the new line ourselves
+          if (ev.ctrlKey || ev.metaKey || ev.shiftKey) {
+            // a textarea ignores Ctrl+Enter, so insert the new line ourselves, keeping
+            // the indentation and the undo history
             ev.preventDefault()
-            textarea.setRangeText(
-              '\n',
-              textarea.selectionStart,
-              textarea.selectionEnd,
-              'end',
+            insertText(
+              textarea,
+              newLineAt(textarea.value, textarea.selectionStart),
             )
             abbreviations.input()
-          } else if (!ev.shiftKey) {
+          } else {
             submit(ev)
           }
         }}
