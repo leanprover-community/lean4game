@@ -180,6 +180,8 @@ export interface ApiGameData {
   image: null | string
   settings?: null | ApiGameSettings
   symbols?: string[]
+  /** the Lean version the game is built with, e.g. `leanprover/lean4:v4.37.0`. Missing on games before v4.37.0 */
+  toolchain?: string
 }
 
 export interface ApiInventoryTile {
@@ -284,6 +286,10 @@ export interface ApiClientConfig {
   }
   /** estimated max. number of players */
   estimatedCapacity?: number
+  /** RAM share at which the landing page disables game links */
+  disableLinksMemory: number
+  /** RAM share at which the landing page re-enables game links */
+  enableLinksMemory: number
 }
 
 /** The status of the import of a game */

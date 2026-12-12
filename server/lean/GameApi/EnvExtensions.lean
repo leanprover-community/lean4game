@@ -482,7 +482,8 @@ def getGameJson (game : «Game») : Json := Id.run do
   -- Add world sizes to Json object
   let worldSize := game.worlds.nodes.toList.map (fun (n, w) => (n.toString, w.levels.size))
   let gameJson := gameJson.mergeObj (Json.mkObj [("worldSize", Json.mkObj worldSize)])
-  return gameJson
+  -- the Lean version the game is built with, e.g. `leanprover/lean4:v4.36.0`
+  return gameJson.mergeObj (Json.mkObj [("toolchain", Lean.toolchain)])
 
 /-! ## Game environment extension -/
 

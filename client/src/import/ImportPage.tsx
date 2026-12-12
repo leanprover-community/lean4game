@@ -8,6 +8,7 @@ import { twMerge } from 'tailwind-merge'
 import { Button } from '../components/Button'
 import { Category } from '../pages/PreferencesPage'
 import { HttpError } from '../utils/fetch'
+import { codeFieldProps } from '../utils/text-field'
 import {
   currentImportAtom,
   importStatusAtom,
@@ -151,9 +152,7 @@ function NameInput({
       {label}
       <input
         type="text"
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
+        {...codeFieldProps}
         className={twMerge(
           'w-72 max-w-full rounded border border-(--border) bg-(--bg) px-3 py-2',
           'text-(--text-h) disabled:cursor-default disabled:opacity-50',

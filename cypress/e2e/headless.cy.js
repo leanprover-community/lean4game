@@ -14,6 +14,21 @@ function flatten(code) {
 }
 
 describe('Data', () => {
+  it('can get the client config', () => {
+    cy.request('GET', '/api/config').then(res => {
+      expect(res.status).to.eq(200)
+      expect(res.body).to.have.all.keys(
+        'announcements',
+        'contact',
+        'impressum',
+        'privacy',
+        'estimatedCapacity',
+        'disableLinksMemory',
+        'enableLinksMemory',
+      )
+    })
+  })
+
   it('can list featured games', () => {
     cy.request('GET', '/api/games').then(res => {
       expect(res.status).to.eq(200)
@@ -39,6 +54,7 @@ describe('Data', () => {
         expect(data.title).to.eq('Game Skeleton')
         expect(data.worlds.nodes).to.have.property('HelloWorld')
         expect(data.settings.unbundleHyps).to.eq(false)
+        expect(data.toolchain).to.match(/^leanprover\/lean4:v4\./)
         // TODO: other fields
       })
   })
@@ -55,6 +71,8 @@ describe('Data', () => {
         expect(data.tactics.length).not.to.eq(0)
         expect(data.theorems).not.to.eq(null)
         expect(data.theorems.length).not.to.eq(0)
+        const level1 = data.theorems.find(tile => tile.name === 'MyLevel1')
+        expect(level1).to.include({ proven: true, world: 'HelloWorld', level: 1 })
       })
   })
   it('can get level info', () => {
@@ -122,6 +140,17 @@ describe('Server communication', () => {
         expect(res.status).to.eq(200)
         return res.body
       })
+  }
+
+  /** Checks the tactics in the first level and returns the number of goals of each step */
+  function goalCounts(tactics) {
+    return checkProof({
+      world: 'HelloWorld',
+      level: 1,
+      tactics,
+      inventory: [],
+      difficulty: 0,
+    }).then(({ steps }) => steps.map(step => step.goals.length))
   }
 
   /**
@@ -547,6 +576,22 @@ describe('Server communication', () => {
       expect(replaced.status).to.eq(409)
       expect(newest.status).to.eq(200)
       expect(newest.body.completed).to.eq(true)
+    })
+  })
+
+  describe('Comments', () => {
+    it('shows the initial goal after a proof of only comments', () => {
+      goalCounts(['-- hi']).then(counts => expect(counts).to.deep.eq([1, 1]))
+    })
+    it('shows the initial goal at comments in front of the first tactic', () => {
+      goalCounts(['-- a', 'rw [g]', 'rw [h]']).then(counts =>
+        expect(counts).to.deep.eq([1, 1, 1, 0]),
+      )
+    })
+    it('does not duplicate goals at comments after a tactic', () => {
+      goalCounts(['rw [g]', '-- hi']).then(counts =>
+        expect(counts).to.deep.eq([1, 1, 1]),
+      )
     })
   })
 })

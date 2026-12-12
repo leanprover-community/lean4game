@@ -35,9 +35,6 @@ const MAX_UNPACKED_BYTES =
 /** Temporary files of running imports. Owners can't start with a dot on GitHub. */
 const IMPORT_TMP_DIR = path.join(GAMES_DIR, '.import')
 
-/** GitHub user and repository names */
-const NAME_REGEX = /^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/
-
 export interface ImportStatus {
   state: 'running' | 'done' | 'failed'
   startedAt: Date
@@ -53,10 +50,6 @@ const imports = new Map<string, ImportStatus>()
 
 function importKey(owner: string, repo: string) {
   return `${owner.toLowerCase()}/${repo.toLowerCase()}`
-}
-
-export function isValidRepoName(owner: string, repo: string): boolean {
-  return NAME_REGEX.test(owner) && NAME_REGEX.test(repo)
 }
 
 export function getImportStatus(

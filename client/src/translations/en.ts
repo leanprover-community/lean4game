@@ -54,6 +54,8 @@ export const en = {
     impressum: 'Impressum',
     privacy: 'Privacy Policy',
     preferences: 'Preferences',
+    feedback: 'Feedback',
+    feedbackTitle: 'Report a bug or give feedback',
     github: 'View the Lean Game Server on GitHub',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
@@ -140,6 +142,9 @@ export const en = {
   },
   inventory: {
     symbols: 'Symbols',
+    search: 'Search theorems, tactics, definitions',
+    clearSearch: 'Clear the search',
+    noResults: 'Nothing found',
     theorems: 'Theorems',
     tactics: 'Tactics',
     definitions: 'Definitions',
@@ -201,6 +206,26 @@ export const en = {
       description:
         'This server is hosted at Heinrich Heine University Düsseldorf. The leangame software was developed as part of the project <adamLink>ADAM: Anticipating the Digital Age of Mathematics</adamLink>, funded by the programme <i>Freiraum 2022</i> of the <i>Stiftung Innovation in der Hochschullehre</i>. Ongoing maintenance and development are generously supported by <i>Renaissance Philanthropy</i> through the <i>AI for Math Fund</i>.',
     },
+  },
+  feedback: {
+    title: 'Feedback',
+    intro:
+      'Ideas or problems? Please create a Github issue and tell us about it!',
+    where: 'Which Repo?',
+    game: "the game's content, hints, text, levels, …",
+    server: 'the website, server, interface texts, …',
+    screenshot: 'Attach a screenshot of the page',
+    takeScreenshot: 'Take screenshot',
+    screenshotPreview: 'Screenshot of the page',
+    screenshotCopied:
+      'The screenshot is in the clipboard: paste it into the issue with Ctrl+V.',
+    screenshotDownloaded:
+      'The screenshot was downloaded as {{file}}: drag it into the issue.',
+    screenshotFailed: 'The screenshot could not be taken.',
+    notePage: 'The address of this page is added to the issue.',
+    noteCode:
+      'The address of this page and your current proof are added to the issue.',
+    openIssue: 'Create issue on GitHub',
   },
   progress: {
     eraseTitle: 'Delete Progress?',

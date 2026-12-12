@@ -10,7 +10,7 @@ export const navOpenAtom = atom(false)
 export const langNavOpenAtom = atom(false)
 
 /** The popups opened from the app bar */
-export type PopupType = 'gameInfo' | 'rules' | 'upload' | 'erase'
+export type PopupType = 'gameInfo' | 'rules' | 'upload' | 'erase' | 'feedback'
 
 /** The open popup, at most one at a time */
 export const popupAtom = atom<PopupType | null>(null)
