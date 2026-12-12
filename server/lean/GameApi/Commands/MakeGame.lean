@@ -220,7 +220,7 @@ elab "MakeGame" : command => do
     levels := nrLevels
     worlds := nrWorlds }}
 
-  -- The Unicode symbols of all sample proofs, for the inventory's symbols tab
+  -- The Unicode symbols of all statements and sample proofs, for the inventory's symbols tab
   modifyCurGame fun game => do
     let mut symbols : Std.HashSet Char := {}
     for (_, world) in game.worlds.nodes.toArray do

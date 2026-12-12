@@ -10,26 +10,16 @@ open Lean Meta Elab Command
 
 -- TODO: use HashSet for allowed tactics?
 /--
-Find all tactics in syntax object that are forbidden according to a
-set `allowed` of allowed tactics.
+Find all tactics and theorems in syntax object that are forbidden in the current level,
+taking into account the player's `inventory`.
 -/
 partial def findForbiddenTactics
     (levelId : LevelId) (inventory : List String) (difficulty : Nat) (stx : Syntax) : CommandElabM Unit := do
   let levelInfo ← loadLevelData "." levelId.world levelId.level
-  -- Parse the syntax object and look for tactics and declarations.
   match stx with
-  | .missing => return ()
+  | .missing | .atom .. => return ()
   | .node _info _kind args =>
-    -- Go inside a node.
-    for arg in args do
-      findForbiddenTactics levelId inventory difficulty arg
-  | .atom _ val =>
-    -- Atoms might be tactic names or other keywords.
-    -- Note: We whitelisted known keywords because we cannot
-    -- distinguish keywords from tactic names.
-    let allowed := GameServer.ALLOWED_KEYWORDS
-    -- Ignore syntax elements that do not start with a letter or are listed above.
-    if 0 < val.length ∧ val.toList[0]!.isAlpha ∧ not (allowed.contains val) then
+    if let some val := getTacticName? (← getEnv) stx then
       match levelInfo.tactics.find? (·.name.toString == val) with
       | none =>
         -- Tactic will never be introduced in the game.
@@ -40,20 +30,23 @@ partial def findForbiddenTactics
           pure ()
         | none =>
           -- Tactic is not in the inventory.
-          addMessageByDifficulty s!"The tactic '{val}' is not available in this game!"
+          addMessageByDifficulty stx[0] s!"The tactic '{val}' is not available in this game!"
       | some tac =>
         -- Tactic is introduced at some point in the game.
         if tac.disabled then
           -- Tactic is disabled in this level.
-          addMessageByDifficulty s!"The tactic '{val}' is disabled in this level!"
+          addMessageByDifficulty stx[0] s!"The tactic '{val}' is disabled in this level!"
         else if tac.locked then
           match inventory.find? (· == val) with
           | none =>
             -- Tactic is marked as locked and not in the inventory.
-            addMessageByDifficulty s!"You have not unlocked the tactic '{val}' yet!"
+            addMessageByDifficulty stx[0] s!"You have not unlocked the tactic '{val}' yet!"
           | some _ =>
             -- Tactic is in the inventory, allow it.
             pure ()
+    -- Go inside a node.
+    for arg in args do
+      findForbiddenTactics levelId inventory difficulty arg
   | .ident _ _rawVal val _preresolved =>
     -- Try to resolve the name
     let ns ←
@@ -71,25 +64,25 @@ partial def findForbiddenTactics
       match theoremsAndDefs.find? (·.name == n) with
       | none =>
         -- Theorem will never be introduced in this game
-        addMessageByDifficulty s!"The theorem/definition '{n}' is not available in this game!"
+        addMessageByDifficulty stx s!"The theorem/definition '{n}' is not available in this game!"
       | some thm =>
         -- Theorem is introduced at some point in the game.
         if thm.disabled then
           -- Theorem is disabled in this level.
-          addMessageByDifficulty s!"The theorem/definition '{n}' is disabled in this level!"
+          addMessageByDifficulty stx s!"The theorem/definition '{n}' is disabled in this level!"
         else if thm.locked then
           match inventory.find? (· == n.toString) with
           | none =>
             -- Theorem is still locked.
-            addMessageByDifficulty s!"You have not unlocked the theorem/definition '{n}' yet!"
+            addMessageByDifficulty stx s!"You have not unlocked the theorem/definition '{n}' yet!"
           | some _ =>
             -- Theorem is in the inventory, allow it.
             pure ()
 
-where addMessageByDifficulty (s : MessageData) :=
+where addMessageByDifficulty (ref : Syntax) (s : MessageData) :=
   -- Send nothing/warnings/errors depending on difficulty.
   if difficulty > 0 then
-    logAt stx s (if difficulty > 1 then .error else .warning)
+    logAt ref s (if difficulty > 1 then .error else .warning)
   else pure ()
 
 -- TODO(Alex): Use config parser?
