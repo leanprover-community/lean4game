@@ -12,7 +12,7 @@ Note: `clear` is useful in combination with `Branch` and `Hint` (i.e. using `cle
 `Hint` in order to remove any irrelevant hypotheses).
 -/
 def GameServer.ALLOWED_TACTICS : List String :=
-  ["if", "skip", "clear"]
+  ["if", "skip", "clear", "sorry"]
 
 /-- The default game name if `Game "MyGame"` is not used. -/
 def defaultGameName: String := "MyGame"
@@ -29,12 +29,14 @@ defined in this file.
 
 open Lean
 
-/-- If a tactic, the leading atom's value. Ignores symbols like `·` and `ALLOWED_TACTICS`. -/
+/-- If a tactic, the leading atom's value. Ignores symbols like `·` and `ALLOWED_TACTICS`,
+but not commands like `#check` -/
 def getTacticName? (env : Environment) (stx : Syntax) : Option String := do
   let cat ← Parser.getParserCategory? env `tactic
   guard (cat.kinds.contains stx.getKind)
   let .atom _ val := stx[0] | none
-  guard (val.front.isAlpha && !GameServer.ALLOWED_TACTICS.contains val)
+  guard (val.front.isAlpha || val.front == '#')
+  guard (!GameServer.ALLOWED_TACTICS.contains val)
   return val
 
 /-! ## Inventory (documentation)
