@@ -82,12 +82,25 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
   const worldTitle = (world: string) =>
     gameT(gameInfo?.worlds?.nodes[world]?.title ?? world)
   /** a link to the level, closing the documentation */
-  const levelLink = (world: string, level: number) =>
-    gameId && (
+  function levelLink(world: string, level: number) {
+    if (!gameId) return null
+    const text = t('inventory.worldLevel', { world: worldTitle(world), level })
+    if (difficulty >= 2 && tile.locked) {
+      return (
+        <span
+          className="cursor-not-allowed underline decoration-gray-700 dark:decoration-gray-600"
+          title={t('inventory.notUnlocked')}
+        >
+          {text}
+        </span>
+      )
+    }
+    return (
       <Link href={gamePath(gameId, world, level)} onClick={closeDoc}>
-        {t('inventory.worldLevel', { world: worldTitle(world), level })}
+        {text}
       </Link>
     )
+  }
   const world = tile.world ?? undefined
   const proven = tile.proven && world !== undefined && tile.level !== null
   const introducedIn = doc?.introducedIn ?? []

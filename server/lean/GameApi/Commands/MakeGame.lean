@@ -231,6 +231,19 @@ elab "MakeGame" : command => do
   -- Apparently we need to reload `game` to get the changes to `game.worlds` we just made
   let game ← getCurGame
 
+  -- The level (world and level id) proving each named statement
+  let mut provenIn : HashMap Name (Name × Nat) := {}
+  for (worldId, world) in game.worlds.nodes.toArray do
+    for (levelId, level) in world.levels.toArray do
+      if level.statementName != .anonymous then
+        provenIn := provenIn.insert level.statementName (worldId, levelId)
+
+  -- Add a link to the level proving the item, if there is one.
+  let withProven (tile : InventoryTile) : InventoryTile :=
+    match provenIn.get? tile.name with
+    | some (world, level) => { tile with world := world, level := level, proven := true }
+    | none => tile
+
   let mut allItemsByType : HashMap InventoryType (HashSet Name) := {}
   -- Compute which inventory items are available in which level:
   for inventoryType in #[.Tactic, .Definition, .Theorem] do
@@ -371,10 +384,6 @@ elab "MakeGame" : command => do
               name := name
               displayName := data.displayName
               category := data.category
-              world := worldId
-              -- from the previous level. This is fine b/c in practice levels start at 1
-              level := (levelId - 1 : Nat)
-              proven := true
               altTitle := data.statement
               insert := data.insert
               locked := false }
@@ -384,7 +393,7 @@ elab "MakeGame" : command => do
         let itemsArray := items.toArray
           |>.insertionSort (fun a b => a.1.toString < b.1.toString)
           |>.map (·.2)
-          |>.map (fun item => { item with
+          |>.map (fun item => { withProven item with
             disabled := if levelInfo.only.size == 0 then
                 levelInfo.disabled.contains item.name
               else
@@ -403,7 +412,7 @@ elab "MakeGame" : command => do
         if !(hiddenItems.contains name) then
           logWarning s!"Expected item to exist: {name}"
         return none
-      | some item => return some item.toTile)
+      | some item => return some (withProven item.toTile))
   let inventory : InventoryOverview := {
     theorems := (← getTiles .Theorem).map (fun tile => {tile with hidden := hiddenItems.contains tile.name})
     tactics := (← getTiles .Tactic).map (fun tile => {tile with hidden := hiddenItems.contains tile.name})
