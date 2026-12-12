@@ -286,6 +286,10 @@ export interface ApiClientConfig {
   }
   /** estimated max. number of players */
   estimatedCapacity?: number
+  /** RAM share at which the landing page disables game links */
+  disableLinksMemory: number
+  /** RAM share at which the landing page re-enables game links */
+  enableLinksMemory: number
 }
 
 /** The status of the import of a game */

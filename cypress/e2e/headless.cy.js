@@ -14,6 +14,21 @@ function flatten(code) {
 }
 
 describe('Data', () => {
+  it('can get the client config', () => {
+    cy.request('GET', '/api/config').then(res => {
+      expect(res.status).to.eq(200)
+      expect(res.body).to.have.all.keys(
+        'announcements',
+        'contact',
+        'impressum',
+        'privacy',
+        'estimatedCapacity',
+        'disableLinksMemory',
+        'enableLinksMemory',
+      )
+    })
+  })
+
   it('can list featured games', () => {
     cy.request('GET', '/api/games').then(res => {
       expect(res.status).to.eq(200)

@@ -113,10 +113,10 @@ Notes on the configuration:
 - **Privacy**: the access log anonymizes IP addresses, the error log is disabled because it
   would contain them, and the client's IP address isn't forwarded to the Node server.
 - **Priority networks**: when RAM gets full, the server stops starting new games for regular
-  visitors (`MAX_MEMORY_USAGE`, 90% by default; landing page links pause at 80%). If you want
-  certain networks (like a campus subnet or VPN) to still start games via direct game URLs
-  (`/g/<owner>/<repo>`) up to `PRIORITY_MAX_MEMORY_USAGE` (97% by default), add their CIDR ranges
-  to `/etc/nginx/leangame-priority.conf` and reload nginx.
+  visitors (`MAX_MEMORY_USAGE`, 90% by default; landing page links pause at 80%, see
+  `memoryBuffer`). If you want certain networks (like a campus subnet or VPN) to still start
+  games via direct game URLs (`/g/<owner>/<repo>`) up to `PRIORITY_MAX_MEMORY_USAGE` (97% by
+  default), add their CIDR ranges to `/etc/nginx/leangame-priority.conf` and reload nginx.
 
   Nginx only sends a `0` or `1` flag (`X-Priority-Access`) to Node.
   Make sure `/etc/nginx/leangame-priority.conf` exists (even if it only has comments), because nginx's `geo` `include` fails if the file is missing.
