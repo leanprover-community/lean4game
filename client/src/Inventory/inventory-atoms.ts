@@ -166,18 +166,32 @@ export const inventoryCurrentTabRecentTilesAtom = atom(get => {
   return get(inventoryTabRecentTilesAtom)[tab]
 })
 
-/** All subtabs of current tab */
-export const inventorySubtabOptionsAtom = atom(get => {
+/**
+ * The tiles of the current tab the player sees: not hidden, and unlocked unless the
+ * locked items are shown
+ */
+const visibleTabTilesAtom = atom(get => {
   const tab = get(inventoryTabAtom)
+  const userInventory = get(inventoryAtom) ?? []
+  const showLocked = get(preferencesAtom).showLockedInventory
   const tiles = get(inventoryTilesAtom)[tab]
-  return [
-    ...new Set(tiles.filter(item => !item.hidden).map(item => item.category)),
-  ]
+
+  return tiles
+    .map(tile =>
+      userInventory.includes(tile.name) ? { ...tile, locked: false } : tile,
+    )
+    .filter(it => !it.hidden && (showLocked || !it.locked))
 })
+
+/** All subtabs of current tab with visible items */
+export const inventorySubtabOptionsAtom = atom(get => [
+  ...new Set(get(visibleTabTilesAtom).map(item => item.category)),
+])
 
 /**
  * Currently selected subtab. Unless the player chose one, the theorem tab opens the
- * subtab the level asks for with `TheoremTab`, otherwise the first one.
+ * subtab the level asks for with `TheoremTab`, otherwise the first one. A subtab
+ * without visible items is skipped.
  */
 export const inventorySubtabAtom = atom(
   get => {
@@ -186,7 +200,11 @@ export const inventorySubtabAtom = atom(
     const subtab = get(inventorySubtabAtoms[tab])
     const data = get(inventoryDataAtom)
     const theoremTab = tab === InventoryTab.theorem ? data?.theoremTab : null
-    return subtab ?? theoremTab ?? options[0]
+    return (
+      [subtab, theoremTab].find(
+        (it): it is string => it != null && options.includes(it),
+      ) ?? options[0]
+    )
   },
   (get, set, val: string) => {
     const tab = get(inventoryTabAtom)
@@ -196,19 +214,8 @@ export const inventorySubtabAtom = atom(
 
 /** The currently visible inventory tiles, the ones in the user's inventory unlocked */
 export const currentInventoryTilesAtom = atom(get => {
-  const tab = get(inventoryTabAtom)
   const subtab = get(inventorySubtabAtom)
-  const userInventory = get(inventoryAtom) ?? []
-  const showLocked = get(preferencesAtom).showLockedInventory
-  const tiles = get(inventoryTilesAtom)[tab]
-
-  return tiles
-    .map(tile =>
-      userInventory.includes(tile.name) ? { ...tile, locked: false } : tile,
-    )
-    .filter(
-      it => !it.hidden && it.category === subtab && (showLocked || !it.locked),
-    )
+  return get(visibleTabTilesAtom).filter(it => it.category === subtab)
 })
 
 /** The text to search the inventory for */
