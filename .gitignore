@@ -33,6 +33,8 @@ config-hhu.json
 # Lean
 **/.lake
 **/.i18n/**/*.mo
+# written by `MakeGame` in `server/lean/Test`
+/server/lean/.i18n
 
 # Locally fetched games
 /server/games

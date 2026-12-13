@@ -4,12 +4,11 @@ import { Trans, useTranslation } from 'react-i18next'
 
 import { Markdown } from '../components/Markdown'
 import { Popup } from '../components/Popup'
+import config from '../config.json'
 import { IssueLink } from '../ErrorPage/ErrorMessage'
 import { gameIdAtom } from '../state/location-atoms'
 import { gameInfoAtom } from '../state/query-atoms'
 import { useGameTranslation } from '../utils/translation'
-
-const REPO = 'https://github.com/leanprover-community/lean4game'
 
 /** A link opening in a new tab, its text is passed by `<Trans>` */
 function ExternalLink({
@@ -69,7 +68,11 @@ export function GameInfoPopup({
                   br: <br />,
                   strong: <strong />,
                   i: <i />,
-                  githubLink: <ExternalLink href={REPO} />,
+                  githubLink: (
+                    <ExternalLink
+                      href={`https://github.com/${config.repository}`}
+                    />
+                  ),
                   issueLink: <IssueLink />,
                   adamLink: <ExternalLink href="https://hhu-adam.github.io" />,
                 }}

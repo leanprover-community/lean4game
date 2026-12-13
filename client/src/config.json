@@ -1,4 +1,5 @@
 {
+  "repository": "leanprover-community/lean4game",
   "languages": [
     { "iso": "en", "name": "English", "flag": "GB" },
     { "iso": "de", "name": "Deutsch", "flag": "DE" },

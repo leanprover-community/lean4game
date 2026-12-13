@@ -3,12 +3,8 @@ import { withAtomEffect } from 'jotai-effect'
 import { atomWithQuery } from 'jotai-tanstack-query'
 
 import type { ApiGameInfo, ApiServerLoad } from '../api'
+import { configAtom } from '../state/config'
 import { fetchJson } from '../utils/fetch'
-
-// Disable game links on the start page when RAM gets too high,
-// and only turn them back on once it cools down a bit
-export const OVERLOAD_DISABLE_MEMORY = 0.8
-export const OVERLOAD_ENABLE_MEMORY = 0.78
 
 /** The featured games, and the local games in development */
 export const featuredGamesAtom = atomWithQuery(() => ({
@@ -26,22 +22,24 @@ export const serverLoadAtom = atomWithQuery(() => ({
 const overloadedStateAtom = atom(false)
 
 /**
-True when RAM is too high (>= 80%), and stays true until it drops back down
-to <= 78%.
+True when RAM is too high, and stays true until it drops back down
+a bit. See server config.
 */
 export const serverOverloadedAtom = withAtomEffect(
   atom(get => {
     const memory = get(serverLoadAtom).data?.memory
-    if (memory === undefined) return false
-    if (memory >= OVERLOAD_DISABLE_MEMORY) return true
-    if (memory <= OVERLOAD_ENABLE_MEMORY) return false
+    const config = get(configAtom).data
+    if (config === undefined || memory === undefined) return false
+    if (memory >= config.disableLinksMemory) return true
+    if (memory <= config.enableLinksMemory) return false
     return get(overloadedStateAtom)
   }),
   (get, set) => {
     const memory = get(serverLoadAtom).data?.memory
-    if (memory === undefined) return
-    if (memory >= OVERLOAD_DISABLE_MEMORY) set(overloadedStateAtom, true)
-    else if (memory <= OVERLOAD_ENABLE_MEMORY) set(overloadedStateAtom, false)
+    const config = get(configAtom).data
+    if (config === undefined || memory === undefined) return
+    if (memory >= config.disableLinksMemory) set(overloadedStateAtom, true)
+    else if (memory <= config.enableLinksMemory) set(overloadedStateAtom, false)
   },
 )
 

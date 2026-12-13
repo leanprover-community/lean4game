@@ -45,7 +45,7 @@ const kindClass: Record<Kind, string> = {
   conclusion: 'text-green-700 dark:text-green-400',
 }
 
-interface Entry {
+export interface Entry {
   kind: Kind
   /** 1-based line of the text field, if the entry belongs to one */
   line?: number
@@ -53,13 +53,13 @@ interface Entry {
 }
 
 /**
- * The messages of the proof check as a compact transcript below the proof, with the line
- * they belong to. On mobile, where there is no chat, it also contains the chat's
- * messages: the level's introduction, the hints, and the conclusion once the level is
- * completed. Hidden hints are only there if they were revealed in the chat before. Like
- * the typewriter, it says when the level is completed.
+ * The messages of the proof check for the `Transcript`, with the line they belong to. On
+ * mobile, where there is no chat, it also contains the chat's messages: the level's
+ * introduction, the hints, and the conclusion once the level is completed. Hidden hints
+ * are only there if they were revealed in the chat before. Like the typewriter, it says
+ * when the level is completed.
  */
-export function Transcript({ text }: { text: string }) {
+export function useTranscriptEntries(text: string): Entry[] {
   const { t } = useTranslation()
   const gameT = useChatTranslation()
   const gameId = useAtomValue(gameIdAtom)
@@ -136,6 +136,13 @@ export function Transcript({ text }: { text: string }) {
   if (check.error && checkStatus !== 404 && checkStatus !== 409) {
     entries.push({ kind: 'error', content: check.error.message })
   }
+  return entries
+}
+
+/** The entries of `useTranscriptEntries` as a compact transcript below the proof */
+export function Transcript({ entries }: { entries: Entry[] }) {
+  const { t } = useTranslation()
+  const check = useAtomValue(proofCheckAtom)
   if (entries.length === 0) return null
 
   return (

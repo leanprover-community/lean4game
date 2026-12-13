@@ -277,7 +277,9 @@ function CenterActions({ children }: { children: ReactNode }) {
 }
 
 function PanelBody({ children }: { children: ReactNode }) {
-  return <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+  return (
+    <div className="flex-col min-h-0 flex-1 overflow-y-auto">{children}</div>
+  )
 }
 
 /**

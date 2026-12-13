@@ -29,5 +29,7 @@
   "privacy": {
     "serverLocation": ""
   },
-  "estimatedCapacity": 200
+  "estimatedCapacity": 200,
+  "memoryBuffer": 0.1,
+  "memoryCooldown": 0.02
 }

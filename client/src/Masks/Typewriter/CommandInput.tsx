@@ -19,6 +19,7 @@ import {
   useAbbreviations,
 } from '../../hooks/useAbbreviations'
 import { mobileAtom } from '../../state/preferences-atoms'
+import { codeFieldProps } from '../../utils/text-field'
 
 /**
  * While an abbreviation is typed, a bar with the first symbols it could become. The first
@@ -154,9 +155,7 @@ export function CommandInput({
           'disabled:bg-gray-100 disabled:text-gray-500',
           'dark:disabled:bg-gray-800 dark:disabled:text-gray-400',
         )}
-        spellCheck={false}
-        autoCapitalize="off"
-        autoCorrect="off"
+        {...codeFieldProps}
         onChange={() => abbreviations.input()}
         onFocus={onFocus}
         onSelect={ev => {

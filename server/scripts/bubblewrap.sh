@@ -44,6 +44,7 @@ exec bwrap \
   --setenv PATH "/bin:/usr/bin:/toolchain/bin" \
   --setenv HOME /tmp \
   --unshare-user \
+  --unshare-ipc \
   --unshare-net \
   --unshare-uts \
   --unshare-cgroup \

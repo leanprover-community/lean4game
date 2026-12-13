@@ -14,7 +14,10 @@ const CONFIG_PATH = path.resolve(
   process.env.CONFIG_PATH ?? 'config.json',
 )
 
-export interface ServerConfig extends ApiClientConfig {
+export interface ServerConfig extends Omit<
+  ApiClientConfig,
+  'disableLinksMemory' | 'enableLinksMemory'
+> {
   /** The games listed first on the landing page, in this order */
   featuredGames: { owner: string; repo: string }[]
   /**
@@ -22,12 +25,18 @@ export interface ServerConfig extends ApiClientConfig {
    * `/stats/imports` always lists all imported games.
    */
   listImportedGames: boolean
+  /** The landing page disables game links this far below `MAX_MEMORY_USAGE` */
+  memoryBuffer: number
+  /** The landing page re-enables game links once memory drops this far below the disabling threshold */
+  memoryCooldown: number
 }
 
 const DEFAULT_CONFIG: ServerConfig = {
   announcements: [],
   featuredGames: [],
   listImportedGames: false,
+  memoryBuffer: 0.1,
+  memoryCooldown: 0.02,
 }
 
 /** The configuration, with defaults for a missing file or missing fields */

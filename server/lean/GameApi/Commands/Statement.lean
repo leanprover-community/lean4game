@@ -53,10 +53,11 @@ elab doc:docComment ? attrs:Parser.Term.attributes ?
   let defaultDeclName : Ident := mkIdent <| (← getCurGame).name ++ (← getCurWorld).name ++
     ("level" ++ toString lvlIdx : String)
 
-  -- Collect all used tactics/theorems and the Unicode symbols in the sample proof:
+  -- Collect all used tactics/theorems in the sample proof and the Unicode symbols
+  -- in the statement and the sample proof:
   let (usedInventory, symbols) ← match val with
   | `(Parser.Command.declVal| := $proof:term) => do
-    pure (← collectUsedInventory proof, collectSymbols proof)
+    pure (← collectUsedInventory proof, collectSymbols proof (collectSymbols sig))
   | _ => throwError "expected `:=`"
 
   -- extract the `tacticSeq` from `val` in order to add `let_intros` in front.
