@@ -133,6 +133,29 @@ export interface ApiGameInfo {
   settings: ApiGameSettings | null
 }
 
+/** A game hosted on another site, listed in the `featuredGames` of the server config */
+export interface ApiExternalGame {
+  /** the page the tile links to */
+  url: string
+  tile: ApiExternalTile
+}
+
+/** The tile of an external game: as `ApiGameTile`, with localised texts */
+export interface ApiExternalTile {
+  title: ApiLocalised
+  short: ApiLocalised
+  long: ApiLocalised
+  prerequisites?: ApiLocalised
+  worlds: number
+  levels: number
+  languages: string[]
+  /** absolute URL */
+  image?: string
+}
+
+/** A game on the landing page */
+export type ApiListedGame = ApiGameInfo | ApiExternalGame
+
 /** The `tile` of a game's `game.json`, shown on the landing page */
 export interface ApiGameTile {
   title: string

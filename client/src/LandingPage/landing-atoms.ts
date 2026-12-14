@@ -2,14 +2,14 @@ import { atom } from 'jotai'
 import { withAtomEffect } from 'jotai-effect'
 import { atomWithQuery } from 'jotai-tanstack-query'
 
-import type { ApiGameInfo, ApiServerLoad } from '../api'
+import type { ApiListedGame, ApiServerLoad } from '../api'
 import { configAtom } from '../state/config'
 import { fetchJson } from '../utils/fetch'
 
 /** The featured games, and the local games in development */
 export const featuredGamesAtom = atomWithQuery(() => ({
   queryKey: ['games'],
-  queryFn: () => fetchJson<ApiGameInfo[]>('/api/games'),
+  queryFn: () => fetchJson<ApiListedGame[]>('/api/games'),
 }))
 
 /** The server load, updated every 15 seconds */

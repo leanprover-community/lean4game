@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
-import type { ApiClientConfig } from './api.js'
+import type { ApiClientConfig, ApiExternalGame } from './api.js'
 
 /*
 The server's configuration file, by default `server/config.json`. It is read on every use,
@@ -18,8 +18,8 @@ export interface ServerConfig extends Omit<
   ApiClientConfig,
   'disableLinksMemory' | 'enableLinksMemory'
 > {
-  /** The games listed first on the landing page, in this order */
-  featuredGames: { owner: string; repo: string }[]
+  /** The games listed first on the landing page, in this order: imported ones or external ones */
+  featuredGames: ({ owner: string; repo: string } | ApiExternalGame)[]
   /**
    * Whether `/api/games` also lists the imported games which are not featured.
    * `/stats/imports` always lists all imported games.

@@ -53,6 +53,24 @@ languages or an object like `{ "en": "Germany", "de": "Deutschland" }`, where mi
 
 Subfields:
 
+- an entry of `featuredGames` may also be an external game, `{ "url": string, "tile": tile }`, hosted on another site; its tile links to `url` (http or https).
+  `tile` has the fields of the `tile` in a game's `game.json`, with `title`, `short`, `long` and `prerequisites` (optional) _localised_ and `image` an absolute URL:
+
+  ```json
+  {
+    "url": "https://example.org/game/",
+    "tile": {
+      "title": "Example Game",
+      "short": { "en": "A short description", "de": "Eine kurze Beschreibung" },
+      "long": "A longer description, in Markdown.",
+      "worlds": 6,
+      "levels": 85,
+      "languages": ["en", "de"],
+      "image": "https://example.org/game/cover.png"
+    }
+  }
+  ```
+
 | Field                    | Type                                | Description                                                          |
 | ------------------------ | ----------------------------------- | -------------------------------------------------------------------- |
 | `contact.name`           | string                              | the responsible persons                                              |

@@ -7,7 +7,7 @@ import { twMerge } from 'tailwind-merge'
 import config from '../config.json'
 import { mobileAtom } from '../state/preferences-atoms'
 import { Announcements } from './Announcements'
-import { GameTile } from './GameTile'
+import { ExternalGameTile, GameTile } from './GameTile'
 import { featuredGamesAtom, serverOverloadedAtom } from './landing-atoms'
 import { Section } from './Section'
 import { ServerCapacity } from './ServerCapacity'
@@ -135,7 +135,7 @@ function FeatureGamesList() {
     )
 
   const tiles = games.flatMap(game =>
-    game.tile ? [{ ...game, tile: game.tile }] : [],
+    'url' in game || game.tile ? [game] : [],
   )
   if (tiles.length === 0) {
     return (
@@ -160,13 +160,20 @@ function FeatureGamesList() {
         mobile ? 'grid-cols-1' : 'grid-cols-2',
       )}
     >
-      {tiles.map(game => (
-        <GameTile
-          key={`${game.owner}/${game.repo}`}
-          {...game}
-          disabled={overloaded}
-        />
-      ))}
+      {tiles.map(game =>
+        'url' in game ? (
+          <ExternalGameTile key={game.url} {...game} disabled={overloaded} />
+        ) : (
+          game.tile && (
+            <GameTile
+              key={`${game.owner}/${game.repo}`}
+              {...game}
+              tile={game.tile}
+              disabled={overloaded}
+            />
+          )
+        ),
+      )}
     </Section>
   )
 }

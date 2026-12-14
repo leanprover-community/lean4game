@@ -1,12 +1,13 @@
-import { type MouseEvent, useRef } from 'react'
+import { type MouseEvent, type ReactNode, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
-import type { ApiGameInfo } from '../api'
+import type { ApiExternalGame, ApiGameInfo } from '../api'
 import { LanguageIcon } from '../components/LanguageIcon'
 import { Link } from '../components/Link'
 import { Markdown } from '../components/Markdown'
 import config from '../config.json'
+import { localise } from '../state/config'
 import { gamePath } from '../state/location-atoms'
 import { useGameTranslation } from '../utils/translation'
 
@@ -20,12 +21,7 @@ function sortLanguages(languages: string[]) {
   return languages.toSorted((a, b) => rank(a) - rank(b) || a.localeCompare(b))
 }
 
-/**
- * A game on the landing page. The styling is the one of the old client, in pixels as
- * there `1rem` was `16px`. The whole tile links to the game: clicks anywhere on it are
- * forwarded to the link in the title, except clicks on other links and clicks that end
- * a text selection.
- */
+/** A game imported on this server, linking to its page in the client */
 export function GameTile({
   owner,
   repo,
@@ -36,21 +32,99 @@ export function GameTile({
   tile: NonNullable<ApiGameInfo['tile']>
   disabled?: boolean
 }) {
-  const { t } = useTranslation()
   const game = `${owner}/${repo}`
   const { t: gameT } = useGameTranslation(
     `g/${game}`,
     settings?.allowEmptyTranslations,
   )
-  const titleLink = useRef<HTMLAnchorElement>(null)
-  const href = gamePath(`g/${game}`)
   // a list of games in games built with an older version
   const prerequisites =
     typeof tile.prerequisites === 'string'
       ? tile.prerequisites
       : tile.prerequisites.join(', ')
-  // without a text, or translated as empty, the row is left out
-  const prerequisitesText = prerequisites.trim() ? gameT(prerequisites) : ''
+  return (
+    <Tile
+      href={gamePath(`g/${game}`)}
+      external={false}
+      game={game}
+      title={gameT(tile.title)}
+      short={gameT(tile.short)}
+      long={gameT(tile.long)}
+      // without a text, or translated as empty, the row is left out
+      prerequisites={prerequisites.trim() ? gameT(prerequisites) : ''}
+      worlds={tile.worlds}
+      levels={tile.levels}
+      languages={tile.languages}
+      image={tile.image && `/api/data/${game}/${tile.image}`}
+      disabled={disabled}
+    />
+  )
+}
+
+/** A game hosted on another site (see `featuredGames` in the server config), linking there */
+export function ExternalGameTile({
+  url,
+  tile,
+  disabled = false,
+}: ApiExternalGame & { disabled?: boolean }) {
+  const { i18n } = useTranslation()
+  const lng = i18n.resolvedLanguage ?? i18n.language
+  return (
+    <Tile
+      href={url}
+      external
+      title={localise(tile.title, lng)}
+      short={localise(tile.short, lng)}
+      long={localise(tile.long, lng)}
+      prerequisites={
+        tile.prerequisites ? localise(tile.prerequisites, lng) : ''
+      }
+      worlds={tile.worlds}
+      levels={tile.levels}
+      languages={tile.languages}
+      image={tile.image}
+      disabled={disabled}
+    />
+  )
+}
+
+/**
+ * A tile on the landing page. The styling is the one of the old client, in pixels as
+ * there `1rem` was `16px`. The whole tile links to the game: clicks anywhere on it are
+ * forwarded to the link in the title, except clicks on other links and clicks that end
+ * a text selection.
+ */
+function Tile({
+  href,
+  external,
+  game,
+  title,
+  short,
+  long,
+  prerequisites,
+  worlds,
+  levels,
+  languages,
+  image,
+  disabled,
+}: {
+  href: string
+  /** `href` is on another site */
+  external: boolean
+  /** `owner/repo` of an imported game, for the images in its texts */
+  game?: string
+  title: string
+  short: string
+  long: string
+  prerequisites: string
+  worlds: number
+  levels: number
+  languages: string[]
+  image?: string
+  disabled: boolean
+}) {
+  const { t } = useTranslation()
+  const titleLink = useRef<HTMLAnchorElement>(null)
 
   function handleClick(event: MouseEvent<HTMLElement>) {
     const target = event.target as HTMLElement
@@ -61,6 +135,18 @@ export function GameTile({
       titleLink.current?.click()
     }
   }
+
+  let titleNode: ReactNode = <span>{title}</span>
+  if (!disabled)
+    titleNode = external ? (
+      <a ref={titleLink} className="text-inherit" href={href}>
+        {title}
+      </a>
+    ) : (
+      <Link ref={titleLink} className="text-inherit" href={href}>
+        {title}
+      </Link>
+    )
 
   return (
     // The title receives focus and has the same action as the onClick here
@@ -77,24 +163,16 @@ export function GameTile({
     >
       <div>
         <div className="mx-2.5 pt-3.75 pb-1.25 text-2xl/normal font-bold">
-          {disabled ? (
-            <span>{gameT(tile.title)}</span>
-          ) : (
-            <Link ref={titleLink} className="text-inherit" href={href}>
-              {gameT(tile.title)}
-            </Link>
-          )}
+          {titleNode}
         </div>
-        <div className="mx-2.5 mt-1.25 mb-4 line-clamp-2 h-[2lh]">
-          {gameT(tile.short)}
-        </div>
+        <div className="mx-2.5 mt-1.25 mb-4 line-clamp-2 h-[2lh]">{short}</div>
         <div
           className={'h-50 w-full bg-linear-137 from-purple-900 to-cyan-400'}
         >
-          {tile.image && (
+          {image && (
             <img
               className="h-full w-full object-cover"
-              src={`/api/data/${game}/${tile.image}`}
+              src={image}
               alt=""
               onError={e => {
                 e.currentTarget.style.display = 'none'
@@ -109,7 +187,7 @@ export function GameTile({
             '[&>div>:first-child]:mt-0 [&>div>:last-child]:mb-0',
           )}
         >
-          <Markdown game={game}>{gameT(tile.long)}</Markdown>
+          <Markdown game={game}>{long}</Markdown>
         </div>
       </div>
       <table
@@ -121,28 +199,28 @@ export function GameTile({
         )}
       >
         <tbody>
-          {prerequisitesText.trim() && (
+          {prerequisites.trim() && (
             <tr>
               <td title={t('landing.tile.prerequisitesTitle')}>
                 {t('landing.tile.prerequisites')}
               </td>
               <td>
-                <Markdown game={game}>{prerequisitesText}</Markdown>
+                <Markdown game={game}>{prerequisites}</Markdown>
               </td>
             </tr>
           )}
           <tr>
             <td>{t('landing.tile.worlds')}</td>
-            <td>{tile.worlds}</td>
+            <td>{worlds}</td>
           </tr>
           <tr>
             <td>{t('landing.tile.levels')}</td>
-            <td>{tile.levels}</td>
+            <td>{levels}</td>
           </tr>
           <tr>
             <td>{t('landing.tile.languages')}</td>
             <td>
-              {sortLanguages(tile.languages).map((iso, i) => (
+              {sortLanguages(languages).map((iso, i) => (
                 <LanguageIcon
                   key={iso}
                   iso={iso}

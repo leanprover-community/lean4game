@@ -34,13 +34,15 @@ describe('Data', () => {
       expect(res.status).to.eq(200)
       expect(res.body).to.be.an('array')
       for (const game of res.body) {
-        expect(game).to.have.all.keys(
-          'owner',
-          'repo',
-          'featured',
-          'tile',
-          'settings',
-        )
+        if ('url' in game) expect(game).to.have.all.keys('url', 'tile')
+        else
+          expect(game).to.have.all.keys(
+            'owner',
+            'repo',
+            'featured',
+            'tile',
+            'settings',
+          )
       }
     })
   })

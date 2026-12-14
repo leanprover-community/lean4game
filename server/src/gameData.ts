@@ -4,7 +4,7 @@ import path from 'node:path'
 
 import type { Response } from 'express'
 
-import type { ApiGameData, ApiGameInfo } from './api.js'
+import type { ApiGameData, ApiGameInfo, ApiListedGame } from './api.js'
 import { readConfig } from './config.js'
 import { importedGamePath, importedGames } from './import/imported.js'
 import { isDevMode } from './utils/devMode.js'
@@ -59,20 +59,24 @@ export function i18nFilePath(gamePath: string, lang: string) {
 }
 
 /**
- * The games for the landing page: the featured games of the config, in dev mode the
+ * The games for the landing page: the featured games of the config (imported or external), in dev mode the
  * GameSkeleton (as `test/testgame`) and the local games next to this repository, and if
  * the config allows it all other imported games. Games without a `game.json` are skipped.
  */
-export async function listGames(): Promise<ApiGameInfo[]> {
+export async function listGames(): Promise<ApiListedGame[]> {
   const config = await readConfig()
-  const games: ApiGameInfo[] = []
+  const games: ApiListedGame[] = []
 
-  function add(game: ApiGameInfo | undefined) {
+  function add(game: ApiListedGame | undefined) {
     if (game) games.push(game)
   }
 
   const featured = new Set<string>()
   for (const entry of config.featuredGames) {
+    if ('url' in entry) {
+      if (/^https?:\/\//.test(entry.url)) add(entry)
+      continue
+    }
     // the games/ folders are lower case
     const owner = entry.owner.toLowerCase()
     const repo = entry.repo.toLowerCase()
