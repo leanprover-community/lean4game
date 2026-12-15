@@ -276,6 +276,7 @@ export const de: DeepPartialTranslation<typeof en> = {
       worlds: 'Welten',
       levels: 'Level',
       languages: 'Sprachen',
+      externalSite: 'Externe Seite',
     },
     overload: {
       title: '⚠️ Hohe Server-Auslastung',

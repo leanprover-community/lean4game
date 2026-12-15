@@ -75,6 +75,11 @@ function isLocalised(value: unknown): value is ApiLocalised {
   )
 }
 
+/** Whether `value` is the image of an external tile: an absolute URL, or a path on this site */
+function isImage(value: unknown): boolean {
+  return typeof value === 'string' && /^(https?:\/\/|\/(?!\/))/.test(value)
+}
+
 /**
  * Whether an entry of the config is a complete external game. The config is written by
  * hand and the landing page relies on these fields.
@@ -85,6 +90,7 @@ function isExternalGame(entry: {
 }): entry is ApiExternalGame {
   const { url, tile } = entry
   if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return false
+  if (!URL.canParse(url)) return false
   if (typeof tile !== 'object' || tile === null) return false
   const {
     title,
@@ -101,11 +107,11 @@ function isExternalGame(entry: {
     isLocalised(short) &&
     isLocalised(long) &&
     (prerequisites === undefined || isLocalised(prerequisites)) &&
-    typeof worlds === 'number' &&
-    typeof levels === 'number' &&
+    (worlds === undefined || typeof worlds === 'number') &&
+    (levels === undefined || typeof levels === 'number') &&
     Array.isArray(languages) &&
     languages.every(language => typeof language === 'string') &&
-    (image === undefined || typeof image === 'string')
+    (image === undefined || isImage(image))
   )
 }
 

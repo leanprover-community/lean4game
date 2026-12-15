@@ -146,10 +146,11 @@ export interface ApiExternalTile {
   short: ApiLocalised
   long: ApiLocalised
   prerequisites?: ApiLocalised
-  worlds: number
-  levels: number
+  /** left out, the tile has no such row: the numbers of a game on another site change there */
+  worlds?: number
+  levels?: number
   languages: string[]
-  /** absolute URL */
+  /** absolute URL, or a path on this site like `/external/cover.png` */
   image?: string
 }
 

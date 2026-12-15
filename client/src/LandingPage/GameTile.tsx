@@ -1,3 +1,5 @@
+import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { type MouseEvent, type ReactNode, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
@@ -62,8 +64,9 @@ export function GameTile({
 }
 
 /**
- * A game hosted on another site (see `featuredGames` in the server config), linking there.
- * It does not use this server, so it stays enabled when the server is overloaded.
+ * A game hosted on another site (see `featuredGames` in the server config), linking there
+ * in a new tab. Its tile is marked as external and names the site. It does not use this
+ * server, so it stays enabled when the server is overloaded.
  */
 export function ExternalGameTile({ url, tile }: ApiExternalGame) {
   const { i18n } = useTranslation()
@@ -108,7 +111,7 @@ function Tile({
   disabled,
 }: {
   href: string
-  /** `href` is on another site */
+  /** `href` is on another site: the tile is marked, names the site and opens it in a new tab */
   external: boolean
   /** `owner/repo` of an imported game, for the images in its texts */
   game?: string
@@ -116,8 +119,9 @@ function Tile({
   short: string
   long: string
   prerequisites: string
-  worlds: number
-  levels: number
+  /** without a number the row is left out */
+  worlds?: number
+  levels?: number
   languages: string[]
   image?: string
   disabled: boolean
@@ -138,8 +142,20 @@ function Tile({
   let titleNode: ReactNode = <span>{title}</span>
   if (!disabled)
     titleNode = external ? (
-      <a ref={titleLink} className="text-inherit" href={href}>
+      <a
+        ref={titleLink}
+        className="text-inherit"
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+      >
         {title}
+        <span
+          className="ml-2.5 text-base"
+          title={t('landing.tile.externalSite')}
+        >
+          <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+        </span>
       </a>
     ) : (
       <Link ref={titleLink} className="text-inherit" href={href}>
@@ -208,14 +224,18 @@ function Tile({
               </td>
             </tr>
           )}
-          <tr>
-            <td>{t('landing.tile.worlds')}</td>
-            <td>{worlds}</td>
-          </tr>
-          <tr>
-            <td>{t('landing.tile.levels')}</td>
-            <td>{levels}</td>
-          </tr>
+          {worlds !== undefined && (
+            <tr>
+              <td>{t('landing.tile.worlds')}</td>
+              <td>{worlds}</td>
+            </tr>
+          )}
+          {levels !== undefined && (
+            <tr>
+              <td>{t('landing.tile.levels')}</td>
+              <td>{levels}</td>
+            </tr>
+          )}
           <tr>
             <td>{t('landing.tile.languages')}</td>
             <td>
@@ -231,6 +251,12 @@ function Tile({
               ))}
             </td>
           </tr>
+          {external && (
+            <tr>
+              <td>{t('landing.tile.externalSite')}</td>
+              <td>{URL.canParse(href) ? new URL(href).host : href}</td>
+            </tr>
+          )}
         </tbody>
       </table>
     </article>
