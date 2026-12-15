@@ -25,6 +25,7 @@ describe('Data', () => {
         'estimatedCapacity',
         'disableLinksMemory',
         'enableLinksMemory',
+        'externalGames',
       )
     })
   })
@@ -72,7 +73,11 @@ describe('Data', () => {
         expect(data.theorems).not.to.eq(null)
         expect(data.theorems.length).not.to.eq(0)
         const level1 = data.theorems.find(tile => tile.name === 'MyLevel1')
-        expect(level1).to.include({ proven: true, world: 'HelloWorld', level: 1 })
+        expect(level1).to.include({
+          proven: true,
+          world: 'HelloWorld',
+          level: 1,
+        })
       })
   })
   it('can get level info', () => {

@@ -299,6 +299,11 @@ export const en = {
       featured:
         "Featured games on this page are added manually. Please get in contact and we'll happily add yours.",
     },
+    externalGames: {
+      title: 'External Lean Games',
+      description:
+        'The links here redirect to external games, which are not hosted by this game server.',
+    },
     funding: {
       title: 'Funding',
       description:

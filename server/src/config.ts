@@ -34,6 +34,7 @@ export interface ServerConfig extends Omit<
 const DEFAULT_CONFIG: ServerConfig = {
   announcements: [],
   featuredGames: [],
+  externalGames: [],
   listImportedGames: false,
   memoryBuffer: 0.1,
   memoryCooldown: 0.02,

@@ -303,6 +303,11 @@ export const de: DeepPartialTranslation<typeof en> = {
       featured:
         'Auf dieser Seite ist nur eine kuratierte Auswahl an Spielen sichtbar. Wir erweitern diese Auswahl auf Anfrage sehr gerne.',
     },
+    externalGames: {
+      title: 'Externe Lean Spiele',
+      description:
+        'Diese Spiele verlinken auf externe Inhalte ausserhalb des Spiele-Servers.',
+    },
     funding: {
       title: 'Finanzierung',
       description:

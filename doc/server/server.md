@@ -42,6 +42,7 @@ languages or an object like `{ "en": "Germany", "de": "Deutschland" }`, where mi
 | Field               | Type                                         | Description                                                                                           | Default |
 | ------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------- |
 | `featuredGames`     | `{ owner: string, repo: string }[]`          | games listed first by `/api/games`, in this order. Featured games which are not imported are skipped. | `[]`    |
+| `externalGames`     | object[]                                     | links to external games, see below.                                                                   | `[]`    |
 | `listImportedGames` | boolean                                      | whether `/api/games` also lists all other imported games.                                             | `false` |
 | `announcements`     | `{ title: localised, message: localised }[]` | shown at the top of the landing page, `message` in Markdown                                           | `[]`    |
 | `contact`           | object                                       | contact information shown in the impressum and the privacy policy, see below                          | –       |
@@ -53,14 +54,23 @@ languages or an object like `{ "en": "Germany", "de": "Deutschland" }`, where mi
 
 Subfields:
 
-| Field                    | Type                                | Description                                                          |
-| ------------------------ | ----------------------------------- | -------------------------------------------------------------------- |
-| `contact.name`           | string                              | the responsible persons                                              |
-| `contact.address`        | localised[]                         | address, one entry per line                                          |
-| `contact.phone`          | string                              | phone number                                                         |
-| `contact.url`            | string                              | link to further contact details                                      |
-| `contact.technicalEmail` | string                              | email address for technical questions                                |
-| `impressum.legalForm`    | localised                           | legal form, representation and supervisory authority of the operator |
-| `impressum.vatId`        | string                              | VAT identification number (according to §27a UStG)                   |
-| `impressum.link`         | `{ label: localised, url: string }` | link to the impressum of the operating institution                   |
-| `privacy.serverLocation` | localised                           | country where the server is located                                  |
+| Field                           | Type                                | Description                                                          |
+| ------------------------------- | ----------------------------------- | -------------------------------------------------------------------- |
+| `contact.name`                  | string                              | the responsible persons                                              |
+| `contact.address`               | localised[]                         | address, one entry per line                                          |
+| `contact.phone`                 | string                              | phone number                                                         |
+| `contact.url`                   | string                              | link to further contact details                                      |
+| `contact.technicalEmail`        | string                              | email address for technical questions                                |
+| `impressum.legalForm`           | localised                           | legal form, representation and supervisory authority of the operator |
+| `impressum.vatId`               | string                              | VAT identification number (according to §27a UStG)                   |
+| `impressum.link`                | `{ label: localised, url: string }` | link to the impressum of the operating institution                   |
+| `privacy.serverLocation`        | localised                           | country where the server is located                                  |
+| `externalGames[].url`           | string                              | starts with `https://`, link to the game                             |
+| `externalGames[].title`         | localised                           | game title                                                           |
+| `externalGames[].short`         | localised                           | short description                                                    |
+| `externalGames[].long`          | localised                           | long description                                                     |
+| `externalGames[].prerequisites` | localised, optional                 |                                                                      |
+| `externalGames[].worlds`        | number, optional                    | world count of the game                                              |
+| `externalGames[].levels`        | number, optional                    | level count of the game                                              |
+| `externalGames[].languages`     | string[]                            | ISO-codes like `en`.                                                 |
+| `externalGames[].image`         | string, optional                    | starts with `https://`, link to the game's cover image               |
