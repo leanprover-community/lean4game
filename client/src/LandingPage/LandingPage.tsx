@@ -162,7 +162,7 @@ function FeatureGamesList() {
     >
       {tiles.map(game =>
         'url' in game ? (
-          <ExternalGameTile key={game.url} {...game} disabled={overloaded} />
+          <ExternalGameTile key={game.url} {...game} />
         ) : (
           game.tile && (
             <GameTile

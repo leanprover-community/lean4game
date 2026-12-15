@@ -61,12 +61,11 @@ export function GameTile({
   )
 }
 
-/** A game hosted on another site (see `featuredGames` in the server config), linking there */
-export function ExternalGameTile({
-  url,
-  tile,
-  disabled = false,
-}: ApiExternalGame & { disabled?: boolean }) {
+/**
+ * A game hosted on another site (see `featuredGames` in the server config), linking there.
+ * It does not use this server, so it stays enabled when the server is overloaded.
+ */
+export function ExternalGameTile({ url, tile }: ApiExternalGame) {
   const { i18n } = useTranslation()
   const lng = i18n.resolvedLanguage ?? i18n.language
   return (
@@ -83,7 +82,7 @@ export function ExternalGameTile({
       levels={tile.levels}
       languages={tile.languages}
       image={tile.image}
-      disabled={disabled}
+      disabled={false}
     />
   )
 }
