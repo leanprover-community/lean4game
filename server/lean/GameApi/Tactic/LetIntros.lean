@@ -1,5 +1,8 @@
 module
 
+public meta import Lean.Elab.Tactic.Basic
+public meta import Lean.Meta.Tactic.Intro
+
 /-!
 # `let_intros` Tactic
 
@@ -9,11 +12,23 @@ but not for example `∀`-binders.
 
 namespace GameServer
 
-/--
-`let_intros` introduces all `let`/`have` statements preceding the goal,
-keeping their original names (no innaccessible `f✝`).
+open Lean Meta Elab Tactic
 
-See `Lean.Meta.ExtractLetsConfig` for the config options
+/-- Number of leading `let`/`have` binders of `e` (`have` is `letE` with `nondep := true`). -/
+private meta def letIntrosSize : Expr → Nat
+  | .letE _ _ _ b _ => letIntrosSize b + 1
+  | .mdata _ b      => letIntrosSize b
+  | _               => 0
+
+/--
+`let_intros` introduces all `let`/`have` statements at the head of the goal,
+keeping their original names (no inaccessible `f✝`). It stops at the first
+binder that is not a `let`/`have` (e.g. a `∀`), and does nothing if there is none.
 -/
-macro "let_intros" : tactic =>
-  `(tactic| extract_lets -descend -merge +preserveBinderNames)
+syntax (name := letIntros) "let_intros" : tactic
+
+@[tactic letIntros] public meta def evalLetIntros : Tactic := fun _ =>
+  liftMetaTactic fun g => do
+    let n := letIntrosSize (← instantiateMVars (← g.getType))
+    let (_, g) ← g.introNP n
+    return [g]

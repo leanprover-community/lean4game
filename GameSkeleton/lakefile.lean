@@ -65,6 +65,9 @@ you can use
 ```
 require "leanprover-community" / mathlib @ git leanVersion
 ```
+
+With mathlib, run `lake exe cache get Game` before `lake build` to download the prebuilt
+mathlib files the game imports.
  -/
 
 -- require "leanprover-community" / mathlib @ git leanVersion
