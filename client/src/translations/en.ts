@@ -272,6 +272,7 @@ export const en = {
       worlds: 'Worlds',
       levels: 'Levels',
       languages: 'Languages',
+      url: 'Link',
     },
     overload: {
       title: '⚠️ High server load',

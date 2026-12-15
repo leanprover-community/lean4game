@@ -1,3 +1,5 @@
+import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { type MouseEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
@@ -85,6 +87,10 @@ export function GameTile({
               rel="noopener noreferrer"
             >
               {title}
+              <FontAwesomeIcon
+                icon={faArrowUpRightFromSquare}
+                className="ml-2 align-[-0.05em]! text-[0.75em]"
+              />
             </a>
           ) : (
             <Link ref={titleLink} className="text-inherit" href={href}>
@@ -163,6 +169,16 @@ export function GameTile({
               ))}
             </td>
           </tr>
+          {externalLink && (
+            <tr>
+              <td>{t('landing.tile.url')}</td>
+              <td className="break-all">
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  {href}
+                </a>
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </article>
