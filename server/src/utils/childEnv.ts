@@ -9,6 +9,8 @@ const ALLOWED = [
   'TMPDIR',
   'LANG',
   'LC_ALL',
+  // Lean's OpenSSL crashes on Apple Silicon VMs without it, see `.devcontainer/devcontainer.json`
+  'OPENSSL_armcap',
   // for `elan toolchain install` behind a proxy
   'HTTP_PROXY',
   'HTTPS_PROXY',

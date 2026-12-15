@@ -28,6 +28,12 @@ else
   PROC_OPTS=(--unshare-pid --proc /proc)
 fi
 
+# Lean's OpenSSL crashes on Apple Silicon VMs without it, see `.devcontainer/devcontainer.json`
+ENV_OPTS=()
+if [ -n "${OPENSSL_armcap:-}" ]; then
+  ENV_OPTS=(--setenv OPENSSL_armcap "$OPENSSL_armcap")
+fi
+
 exec bwrap \
   --ro-bind "$GAME_DIR" /game \
   --ro-bind "$LEAN_ROOT" /toolchain \
@@ -43,6 +49,7 @@ exec bwrap \
   --clearenv \
   --setenv PATH "/bin:/usr/bin:/toolchain/bin" \
   --setenv HOME /tmp \
+  "${ENV_OPTS[@]}" \
   --unshare-user \
   --unshare-ipc \
   --unshare-net \
