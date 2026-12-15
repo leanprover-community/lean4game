@@ -1,7 +1,11 @@
 import type { Response } from 'express'
 import { z } from 'zod'
 
-import type { ApiPreloadInput, ApiProofCheckInput } from './api.js'
+import type {
+  ApiExternalGame,
+  ApiPreloadInput,
+  ApiProofCheckInput,
+} from './api.js'
 
 /** Parses `value` with `schema`, or responds with a 400 and returns `undefined` */
 export function validate<T>(
@@ -87,4 +91,21 @@ export const proofCheckSchema: z.ZodType<ApiProofCheckInput> = z.object({
   hovers: z.boolean().optional(),
   // language is only used for stats, so we don't want to fail on an invalid value
   language: language.optional().catch(undefined),
+})
+
+/** A complete URL starting with `https://` */
+const httpsUrl = z.url({ protocol: /^https$/ })
+
+const localised = z.union([z.string(), z.record(z.string(), z.string())])
+
+export const externalGameSchema: z.ZodType<ApiExternalGame> = z.object({
+  url: httpsUrl,
+  title: localised,
+  short: localised,
+  long: localised,
+  prerequisites: localised.optional(),
+  worlds: z.int().nonnegative().optional(),
+  levels: z.int().nonnegative().optional(),
+  languages: z.array(language),
+  image: httpsUrl.optional(),
 })

@@ -17,7 +17,7 @@ to `client/src/api.ts`.
 | `/api/import/:owner/:repo`                   | GET    | get the status of the Github-import                                                                                      |
 | `/api/load`                                  | GET    | server load: used `memory` and `cpu`, both between 0.0 and 1.0                                                           |
 | `/api/games`                                 | GET    | list of visible games                                                                                                    |
-| `/api/config`                                | GET    | the public part of the server config: announcements, contact information and legal texts                                 |
+| `/api/config`                                | GET    | the public part of the server config: announcements, contact information, legal texts, external games                    |
 | `/api/data/:owner/:game/game`                | GET    | game: game info                                                                                                          |
 | `/api/data/:owner/:game/inventory`           | GET    | game: inventory                                                                                                          |
 | `/api/data/:owner/:game/level/:world/:level` | GET    | game: level info                                                                                                         |

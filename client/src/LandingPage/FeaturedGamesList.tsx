@@ -65,6 +65,7 @@ export function FeatureGamesList() {
   )
 }
 
+/** This wrapper around a `GameTile` is needed as the number of rendered hooks might change otherwise */
 function FeaturedGame({
   game,
 }: {
@@ -91,7 +92,6 @@ function FeaturedGame({
       imageSrc={
         game.tile.image ? `/api/data/${gameKey}/${game.tile.image}` : undefined
       }
-      key={gameKey}
       title={gameT(game.tile.title)}
       short={gameT(game.tile.short)}
       long={gameT(game.tile.long)}
