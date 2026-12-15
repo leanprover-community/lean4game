@@ -276,6 +276,7 @@ export const de: DeepPartialTranslation<typeof en> = {
       worlds: 'Welten',
       levels: 'Level',
       languages: 'Sprachen',
+      url: 'Link',
     },
     overload: {
       title: '⚠️ Hohe Server-Auslastung',
@@ -302,6 +303,11 @@ export const de: DeepPartialTranslation<typeof en> = {
         'Für alle, die selbst ein Spiel entwickeln möchten, gibt es das <skeletonLink>GameSkeleton GitHub Repo</skeletonLink> als Vorlage und die Anleitung <docsLink>How to Create a Game</docsLink>, die auch erklärt, wie ein Spiel auf den Server geladen und gespielt werden kann. Fragen dazu beantworten wir gern.',
       featured:
         'Auf dieser Seite ist nur eine kuratierte Auswahl an Spielen sichtbar. Wir erweitern diese Auswahl auf Anfrage sehr gerne.',
+    },
+    externalGames: {
+      title: 'Externe Lean Spiele',
+      description:
+        'Diese Spiele verlinken auf externe Inhalte ausserhalb des Spiele-Servers.',
     },
     funding: {
       title: 'Finanzierung',

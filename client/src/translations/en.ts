@@ -272,6 +272,7 @@ export const en = {
       worlds: 'Worlds',
       levels: 'Levels',
       languages: 'Languages',
+      url: 'Link',
     },
     overload: {
       title: '⚠️ High server load',
@@ -298,6 +299,11 @@ export const en = {
         'If you are considering writing your own game, you should use the <skeletonLink>GameSkeleton GitHub Repo</skeletonLink> as a template and read <docsLink>How to Create a Game</docsLink>, which also explains how to load your game into the server and play it. We encourage you to contact us if you have any questions.',
       featured:
         "Featured games on this page are added manually. Please get in contact and we'll happily add yours.",
+    },
+    externalGames: {
+      title: 'External Lean Games',
+      description:
+        'The links here redirect to external games, which are not hosted by this game server.',
     },
     funding: {
       title: 'Funding',

@@ -1,14 +1,12 @@
 // the links get their content from the translations via `<Trans components={...}>`
 /* oxlint-disable jsx-a11y/anchor-has-content, jsx-a11y/control-has-associated-label */
-import { useAtomValue } from 'jotai'
 import { Trans, useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
 import config from '../config.json'
-import { mobileAtom } from '../state/preferences-atoms'
 import { Announcements } from './Announcements'
-import { GameTile } from './GameTile'
-import { featuredGamesAtom, serverOverloadedAtom } from './landing-atoms'
+import { ExternalGamesList } from './ExternalGamesList'
+import { FeatureGamesList } from './FeaturedGamesList'
 import { Section } from './Section'
 import { ServerCapacity } from './ServerCapacity'
 
@@ -52,6 +50,7 @@ export function LandingPage() {
       <div className="flex-col text-left [&>section:nth-of-type(odd)]:bg-(--section-bg)">
         <Announcements />
         <FeatureGamesList />
+        <ExternalGamesList />
         <ServerCapacity />
         <Section title={t('landing.development.title')}>
           <p>
@@ -111,62 +110,5 @@ export function LandingPage() {
         </Section>
       </div>
     </div>
-  )
-}
-
-/** The tiles of all games, in two columns on desktop */
-function FeatureGamesList() {
-  const { t } = useTranslation()
-  const mobile = useAtomValue(mobileAtom)
-  const overloaded = useAtomValue(serverOverloadedAtom)
-  const { data: games, isPending, isError } = useAtomValue(featuredGamesAtom)
-
-  if (isPending)
-    return (
-      <Section as="div">
-        <p className="text-center">{t('landing.games.loading')}</p>
-      </Section>
-    )
-  if (isError)
-    return (
-      <Section as="div">
-        <p className="text-center">{t('landing.games.error')}</p>
-      </Section>
-    )
-
-  const tiles = games.flatMap(game =>
-    game.tile ? [{ ...game, tile: game.tile }] : [],
-  )
-  if (tiles.length === 0) {
-    return (
-      <Section as="div">
-        <p className="text-center">
-          {t('landing.games.none')}
-          {import.meta.env.DEV && (
-            <>
-              <br />
-              {t('landing.games.noneDev')}
-            </>
-          )}
-        </p>
-      </Section>
-    )
-  }
-  return (
-    <Section
-      as="div"
-      className={twMerge(
-        'grid max-w-6xl gap-6',
-        mobile ? 'grid-cols-1' : 'grid-cols-2',
-      )}
-    >
-      {tiles.map(game => (
-        <GameTile
-          key={`${game.owner}/${game.repo}`}
-          {...game}
-          disabled={overloaded}
-        />
-      ))}
-    </Section>
   )
 }

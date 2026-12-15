@@ -145,6 +145,21 @@ export interface ApiGameTile {
   image?: string
 }
 
+/** A link to an external game */
+export interface ApiExternalGame {
+  /** should be a complete URL starting with `https://` */
+  url: string
+  title: ApiLocalised
+  short: ApiLocalised
+  long: ApiLocalised
+  prerequisites?: ApiLocalised
+  worlds?: number
+  levels?: number
+  languages: string[]
+  /** should be a complete URL starting with `https://` */
+  image?: string
+}
+
 /** The `settings` of a game's `game.json` */
 export interface ApiGameSettings {
   /** an empty translation hides a text instead of showing the original */
@@ -290,6 +305,8 @@ export interface ApiClientConfig {
   disableLinksMemory: number
   /** RAM share at which the landing page re-enables game links */
   enableLinksMemory: number
+  /** Links to external games */
+  externalGames: ApiExternalGame[]
 }
 
 /** The status of the import of a game */

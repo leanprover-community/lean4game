@@ -251,6 +251,7 @@ app.get('/api/config', async (_req, res) => {
     estimatedCapacity,
     memoryBuffer,
     memoryCooldown,
+    externalGames,
   } = await readConfig()
   res.json({
     announcements,
@@ -260,6 +261,7 @@ app.get('/api/config', async (_req, res) => {
     estimatedCapacity,
     disableLinksMemory: MAX_MEMORY_USAGE - memoryBuffer,
     enableLinksMemory: MAX_MEMORY_USAGE - memoryBuffer - memoryCooldown,
+    externalGames,
   } satisfies ApiClientConfig)
 })
 

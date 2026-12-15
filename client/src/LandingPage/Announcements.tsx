@@ -11,6 +11,7 @@ import { Section } from './Section'
 /** The announcements from the server config, plus an overload notice when RAM is high */
 export function Announcements() {
   const { t, i18n } = useTranslation()
+  const lng = i18n.resolvedLanguage ?? 'en'
   const configAnnouncements = useAtomValue(configAtom).data?.announcements ?? []
   const overloaded = useAtomValue(serverOverloadedAtom)
   const announcements: ApiAnnouncement[] = overloaded
@@ -35,8 +36,8 @@ export function Announcements() {
             i > 0 && 'dark:border-neutral-600',
           )}
         >
-          <h2>{localise(title, i18n.language)}</h2>
-          <Markdown>{localise(message, i18n.language)}</Markdown>
+          <h2>{localise(title, lng)}</h2>
+          <Markdown>{localise(message, lng)}</Markdown>
         </article>
       ))}
     </Section>
