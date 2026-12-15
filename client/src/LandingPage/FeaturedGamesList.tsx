@@ -95,6 +95,8 @@ function FeaturedGame({
       title={gameT(game.tile.title)}
       short={gameT(game.tile.short)}
       long={gameT(game.tile.long)}
+      worlds={game.tile.worlds}
+      levels={game.tile.levels}
       game={gameKey}
       prerequisites={prerequisitesText}
       disabled={overloaded}

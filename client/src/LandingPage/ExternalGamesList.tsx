@@ -16,11 +16,11 @@ export function ExternalGamesList() {
   if (!config || config.externalGames.length === 0) return
 
   return (
-    <Section title={t('landing.externalGames.title')}>
+    <Section title={t('landing.externalGames.title')} className="max-w-6xl">
       <p>{t('landing.externalGames.description')}</p>
       <div
         className={twMerge(
-          'grid max-w-6xl gap-6',
+          'grid gap-6',
           mobile ? 'grid-cols-1' : 'grid-cols-2',
         )}
       >
