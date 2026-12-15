@@ -56,7 +56,7 @@ Subfields:
 - an entry of `featuredGames` may also be an external game, `{ "url": string, "tile": tile }`, hosted on another site; its tile links to `url` (http or https) in a new tab, is marked as external and names the host of `url`.
   `tile` has the fields of the `tile` in a game's `game.json`, with `title`, `short`, `long` and `prerequisites` (optional) _localised_.
   `worlds` and `levels` are optional, as these numbers change on the other site; left out, the tile has no such row.
-  `image` (optional) is an absolute URL, or a path on this site like `/external/cover.png` for a file in `client/public/` (then the landing page loads nothing from the other site).
+  `image` (optional) is a path on this site like `/external/cover.png`, for a file in `client/public/`: the landing page loads nothing from the other site, and the picture comes in by a pull request.
   External games with another kind of `url` or `image`, or with other fields missing, are skipped:
 
   ```json

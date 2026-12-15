@@ -75,9 +75,15 @@ function isLocalised(value: unknown): value is ApiLocalised {
   )
 }
 
-/** Whether `value` is the image of an external tile: an absolute URL, or a path on this site */
+/**
+ * Whether `value` is the image of an external tile: a path on this site, so that the landing
+ * page loads nothing from another site. Browsers read `//host/…` and `/\host/…` as another
+ * site, so the URL parser decides.
+ */
 function isImage(value: unknown): boolean {
-  return typeof value === 'string' && /^(https?:\/\/|\/(?!\/))/.test(value)
+  if (typeof value !== 'string' || !value.startsWith('/')) return false
+  const base = 'http://localhost'
+  return URL.canParse(value, base) && new URL(value, base).origin === base
 }
 
 /**

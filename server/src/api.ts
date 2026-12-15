@@ -150,7 +150,7 @@ export interface ApiExternalTile {
   worlds?: number
   levels?: number
   languages: string[]
-  /** absolute URL, or a path on this site like `/external/cover.png` */
+  /** a path on this site like `/external/cover.png` */
   image?: string
 }
 
