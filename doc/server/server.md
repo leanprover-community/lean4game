@@ -66,10 +66,8 @@ Subfields:
       "title": "Example Game",
       "short": { "en": "A short description", "de": "Eine kurze Beschreibung" },
       "long": "A longer description, in Markdown.",
-      "worlds": 6,
-      "levels": 85,
       "languages": ["en", "de"],
-      "image": "https://example.org/game/cover.png"
+      "image": "/external/example.png"
     }
   }
   ```
