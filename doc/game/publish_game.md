@@ -33,3 +33,20 @@ Adding games to the main page happens manually by the server maintainers. Tell u
 to add a tile for your game!
 
 For example, you can [contact Jon on Zulip](https://leanprover.zulipchat.com/#narrow/dm/385895-Jon-Eugster).
+
+### Games hosted on another site
+
+A game which does not run on this server can get a tile on the main page too. The tile links to the
+game's site and is marked as external. For such a tile, the maintainers need:
+
+- the URL of the game,
+- a title, a short and a longer description, and the languages of the game. The texts may come
+  in several languages.
+- optionally a picture. It is added to this repository under `client/public/external/`, with its
+  author and licence in `client/public/LICENSE_IMAGES.md`, so that the main page loads nothing
+  from the other site.
+
+The best way to hand these in is a pull request with the entry for `featuredGames` in
+`server/config.json` and the picture. The format of the entry is described in the
+[configuration of the server](../server/server.md#configuration). The maintainers then add the
+entry to the server.
