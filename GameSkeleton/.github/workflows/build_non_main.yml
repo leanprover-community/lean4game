@@ -12,18 +12,20 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      # `lean-action` refuses to run without a `lake-manifest.json`, but we do not want to include
-      # the manifest from the `leangame` repo.
-      # When using this template, you can replace the following steps with
-      # - uses: leanprover/lean-action@v1
-      #   with:
-      #     use-github-cache: false
       - name: install elan
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: update dependencies
         run: lake update -R --keep-toolchain
+        env:
+          # mathlib's post-update hook would download all of mathlib, see next step
+          MATHLIB_NO_CACHE_ON_UPDATE: 1
+      - name: download the part of the prebuilt mathlib the game imports
+        run: |
+          if [ -d .lake/packages/mathlib ]; then
+            lake exe cache get Game
+          fi
       - name: build game
         run: |
           lake build
