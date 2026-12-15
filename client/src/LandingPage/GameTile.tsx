@@ -19,7 +19,13 @@ function sortLanguages(languages: string[]) {
   return languages.toSorted((a, b) => rank(a) - rank(b) || a.localeCompare(b))
 }
 
-/** A game on the landing page. */
+/**
+ * A game on the landing page.
+ *
+ * The whole tile links to the game: clicks anywhere on it are
+ * forwarded to the link in the title, except clicks on other links and clicks that end
+ * a text selection.
+ */
 export function GameTile({
   href,
   imageSrc,
