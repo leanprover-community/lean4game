@@ -33,3 +33,8 @@ Adding games to the main page happens manually by the server maintainers. Tell u
 to add a tile for your game!
 
 For example, you can [contact Jon on Zulip](https://leanprover.zulipchat.com/#narrow/dm/385895-Jon-Eugster).
+
+### Games hosted on another site
+
+The server can also feature links to games hosted externally. See `externalGames` in [server.md](../server/server.md)
+for which fields can be filled and contact the server maintainers.
