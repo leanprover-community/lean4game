@@ -17,6 +17,12 @@
     }
   },
 
+  "containerEnv": {
+    // workaround: OpenSSL in Lean crashes (SIGILL) on Apple Silicon VMs that falsely report SVE support.
+    // got introduced in v4.37.0
+    "OPENSSL_armcap": "0"
+  },
+
   "remoteEnv": {
     // don't expose the host's forwarded SSH agent
     "SSH_AUTH_SOCK": ""
