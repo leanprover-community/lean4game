@@ -41,7 +41,7 @@ languages or an object like `{ "en": "Germany", "de": "Deutschland" }`, where mi
 
 | Field               | Type                                         | Description                                                                                           | Default |
 | ------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------- |
-| `featuredGames`     | `{ owner: string, repo: string }[]`          | games listed first by `/api/games`, in this order. Featured games which are not imported are skipped. | `[]`    |
+| `featuredGames`     | `{ owner: string, repo: string }[]`          | games listed first by `/api/games`, in this order. Featured games which are not imported are skipped. Both fields are lowercase | `[]`    |
 | `externalGames`     | object[]                                     | links to external games, see below.                                                                   | `[]`    |
 | `listImportedGames` | boolean                                      | whether `/api/games` also lists all other imported games.                                             | `false` |
 | `announcements`     | `{ title: localised, message: localised }[]` | shown at the top of the landing page, `message` in Markdown                                           | `[]`    |
