@@ -54,7 +54,8 @@ languages or an object like `{ "en": "Germany", "de": "Deutschland" }`, where mi
 Subfields:
 
 - an entry of `featuredGames` may also be an external game, `{ "url": string, "tile": tile }`, hosted on another site; its tile links to `url` (http or https).
-  `tile` has the fields of the `tile` in a game's `game.json`, with `title`, `short`, `long` and `prerequisites` (optional) _localised_ and `image` an absolute URL:
+  `tile` has the fields of the `tile` in a game's `game.json`, with `title`, `short`, `long` and `prerequisites` (optional) _localised_ and `image` (optional) an absolute URL.
+  External games with another kind of `url` or with missing fields are skipped:
 
   ```json
   {

@@ -4,7 +4,13 @@ import path from 'node:path'
 
 import type { Response } from 'express'
 
-import type { ApiGameData, ApiGameInfo, ApiListedGame } from './api.js'
+import type {
+  ApiExternalGame,
+  ApiGameData,
+  ApiGameInfo,
+  ApiListedGame,
+  ApiLocalised,
+} from './api.js'
 import { readConfig } from './config.js'
 import { importedGamePath, importedGames } from './import/imported.js'
 import { isDevMode } from './utils/devMode.js'
@@ -58,10 +64,56 @@ export function i18nFilePath(gamePath: string, lang: string) {
   return safeJoin(gamePath, '.i18n', lang, 'Game.json')
 }
 
+/** Whether `value` is a localised text: one string, or an object with a string per language */
+function isLocalised(value: unknown): value is ApiLocalised {
+  if (typeof value === 'string') return true
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every(text => typeof text === 'string')
+  )
+}
+
+/**
+ * Whether an entry of the config is a complete external game. The config is written by
+ * hand and the landing page relies on these fields.
+ */
+function isExternalGame(entry: {
+  url?: unknown
+  tile?: unknown
+}): entry is ApiExternalGame {
+  const { url, tile } = entry
+  if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return false
+  if (typeof tile !== 'object' || tile === null) return false
+  const {
+    title,
+    short,
+    long,
+    prerequisites,
+    worlds,
+    levels,
+    languages,
+    image,
+  } = tile as Record<string, unknown>
+  return (
+    isLocalised(title) &&
+    isLocalised(short) &&
+    isLocalised(long) &&
+    (prerequisites === undefined || isLocalised(prerequisites)) &&
+    typeof worlds === 'number' &&
+    typeof levels === 'number' &&
+    Array.isArray(languages) &&
+    languages.every(language => typeof language === 'string') &&
+    (image === undefined || typeof image === 'string')
+  )
+}
+
 /**
  * The games for the landing page: the featured games of the config (imported or external), in dev mode the
  * GameSkeleton (as `test/testgame`) and the local games next to this repository, and if
- * the config allows it all other imported games. Games without a `game.json` are skipped.
+ * the config allows it all other imported games. Games without a `game.json` and incomplete
+ * external games are skipped.
  */
 export async function listGames(): Promise<ApiListedGame[]> {
   const config = await readConfig()
@@ -74,7 +126,7 @@ export async function listGames(): Promise<ApiListedGame[]> {
   const featured = new Set<string>()
   for (const entry of config.featuredGames) {
     if ('url' in entry) {
-      if (/^https?:\/\//.test(entry.url)) add(entry)
+      if (isExternalGame(entry)) add(entry)
       continue
     }
     // the games/ folders are lower case
