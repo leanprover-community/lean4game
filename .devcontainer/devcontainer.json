@@ -24,7 +24,7 @@
 
   "containerEnv": {
     "BWRAP_BIND_PROC": "true",
-    // workaround: OpenSSL in Lean crashes (SIGILL) on Apple Silicon VMs that falsely report SVE support
+    // workaround: OpenSSL in Lean crashes (SIGILL) on Apple Silicon VMs that falsely report SVE support.
     // got introduced in v4.37.0
     "OPENSSL_armcap": "0"
   },
