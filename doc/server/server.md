@@ -39,17 +39,17 @@ Some of the config is served to the client over the API (`/api/config`): `announ
 Fields marked as _localised_ are either one string for all
 languages or an object like `{ "en": "Germany", "de": "Deutschland" }`, where missing languages fall back to `en`.
 
-| Field               | Type                                         | Description                                                                                           | Default |
-| ------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------- |
-| `featuredGames`     | `{ owner: string, repo: string }[]`          | games listed first by `/api/games`, in this order. Featured games which are not imported are skipped. | `[]`    |
-| `listImportedGames` | boolean                                      | whether `/api/games` also lists all other imported games.                                             | `false` |
-| `announcements`     | `{ title: localised, message: localised }[]` | shown at the top of the landing page, `message` in Markdown                                           | `[]`    |
-| `contact`           | object                                       | contact information shown in the impressum and the privacy policy, see below                          | –       |
-| `impressum`         | object                                       | further content of the impressum, see below                                                           | –       |
-| `privacy`           | object                                       | further content of the privacy policy, see below                                                      | –       |
-| `estimatedCapacity` | number                                       | estimated maximal number of players                                                                   | –       |
-| `memoryBuffer`      | number                                       | the landing page disables game links at `MAX_MEMORY_USAGE - memoryBuffer`                             | `0.1`   |
-| `memoryCooldown`    | number                                       | the landing page re-enables game links once RAM drops a further `memoryCooldown` below that           | `0.02`  |
+| Field               | Type                                                                 | Description                                                                                                                                          | Default |
+| ------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `featuredGames`     | `({ owner: string, repo: string } \| { url: string, tile: tile })[]` | games listed first by `/api/games`, in this order: imported games, or external games (see below). Featured games which are not imported are skipped. | `[]`    |
+| `listImportedGames` | boolean                                                              | whether `/api/games` also lists all other imported games.                                                                                            | `false` |
+| `announcements`     | `{ title: localised, message: localised }[]`                         | shown at the top of the landing page, `message` in Markdown                                                                                          | `[]`    |
+| `contact`           | object                                                               | contact information shown in the impressum and the privacy policy, see below                                                                         | –       |
+| `impressum`         | object                                                               | further content of the impressum, see below                                                                                                          | –       |
+| `privacy`           | object                                                               | further content of the privacy policy, see below                                                                                                     | –       |
+| `estimatedCapacity` | number                                                               | estimated maximal number of players                                                                                                                  | –       |
+| `memoryBuffer`      | number                                                               | the landing page disables game links at `MAX_MEMORY_USAGE - memoryBuffer`                                                                            | `0.1`   |
+| `memoryCooldown`    | number                                                               | the landing page re-enables game links once RAM drops a further `memoryCooldown` below that                                                          | `0.02`  |
 
 Subfields:
 
