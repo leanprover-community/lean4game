@@ -10,7 +10,22 @@
     { "owner": "jadabouhawili", "repo": "knightsandknaves-lean4game" },
     { "owner": "zrtmrh", "repo": "linearalgebragame" }
   ],
-  "externalGames": [],
+  "externalGames": [
+    {
+      "url": "https://lean.mathematik.uni-freiburg.de/pg/",
+      "title": { "en": "Probability Game", "de": "Wahrscheinlichkeitsspiel" },
+      "short": {
+        "en": "Basics of probability theory, implemented in Lean",
+        "de": "Grundlagen der Wahrscheinlichkeitstheorie, umgesetzt in Lean"
+      },
+      "long": {
+        "en": "Coin tosses, distributions, independence, counting, the binomial and the hypergeometric distribution.",
+        "de": "Münzwürfe, Verteilungen, Unabhängigkeit, Zählen, Binomial- und hypergeometrische Verteilung."
+      },
+      "languages": ["en", "de"],
+      "image": "https://lean.mathematik.uni-freiburg.de/pg/img/pg-image.webp"
+    }
+  ],
   "listImportedGames": false,
   "contact": {
     "name": "unknown",
