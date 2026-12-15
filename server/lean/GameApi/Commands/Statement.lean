@@ -74,7 +74,7 @@ elab doc:docComment ? attrs:Parser.Term.attributes ?
     let fullName := (← getCurrNamespace) ++ name.getId
     let inventoryType : InventoryType := if isProp then .Theorem else .Definition
     if env.contains fullName then
-      let some orig := env.constants.map₁.get? fullName
+      let some orig := env.find? fullName
         | throwError s!"error in \"Statement\": `{fullName}` not found."
       let origType := orig.type
       -- TODO: Check if `origType` agrees with `sig` and output `logInfo` instead of `logWarning`
