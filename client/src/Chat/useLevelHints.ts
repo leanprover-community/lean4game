@@ -1,7 +1,7 @@
 import { useAtom, useAtomValue } from 'jotai'
 
 import type { ApiHint } from '../api'
-import { hasError, proofCheckAtom } from '../state/proof-atoms'
+import { currentStepAtom, proofCheckAtom } from '../state/proof-atoms'
 import { helpAtom } from './chat-atoms'
 
 /** The hints without the hidden ones, apart from the first `revealed` of them */
@@ -29,11 +29,9 @@ function filterHints(hints: ApiHint[], prevHints: ApiHint[] | undefined) {
 export function useLevelHints() {
   const check = useAtomValue(proofCheckAtom)
   const [help, revealHint] = useAtom(helpAtom)
-  const steps = check.data?.steps ?? []
+  const current = useAtomValue(currentStepAtom)
   // a failed last step has the same hints as the step before
-  const shown =
-    steps.length > 1 && hasError(steps.at(-1)) ? steps.slice(0, -1) : steps
-  const current = shown.length - 1
+  const shown = check.data?.steps.slice(0, current + 1) ?? []
   const revealed = help.get(current) ?? 0
   // not while the previous result is shown during a new check
   const completed = !check.isPlaceholderData && (check.data?.completed ?? false)

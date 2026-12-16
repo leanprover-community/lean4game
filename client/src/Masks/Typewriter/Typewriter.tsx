@@ -18,6 +18,7 @@ import {
 import { gameIdAtom } from '../../state/location-atoms'
 import { mobileAtom } from '../../state/preferences-atoms'
 import {
+  currentStepAtom,
   hasError,
   leanInstanceAtom,
   proofCheckAtom,
@@ -42,6 +43,7 @@ export function Typewriter() {
   const check = useAtomValue(proofCheckAtom)
   const scrollRef = useRef<HTMLDivElement>(null)
   const mobile = useAtomValue(mobileAtom)
+  const currentStep = useAtomValue(currentStepAtom)
 
   useAtomValue(proofResultEffect)
   useAtomValue(resetEditingStepEffect)
@@ -93,7 +95,7 @@ export function Typewriter() {
                   key={i}
                   step={step}
                   index={i}
-                  current={i === steps.length - (failed ? 2 : 1)}
+                  current={i === currentStep}
                   failed={failed && i === steps.length - 1}
                   goalSolved={solvesGoal(steps, i)}
                 />
