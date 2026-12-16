@@ -3,18 +3,18 @@ import { type FocusEvent, type RefObject, useEffect } from 'react'
 import { twMerge } from 'tailwind-merge'
 
 import { selectedStepAtom } from '../Chat/chat-atoms'
+import { currentStepAtom } from '../state/proof-atoms'
 
 /** The attribute marking the elements of a step, i.e. a proof step and its hints */
 const STEP_ATTRIBUTE = 'data-step'
 
 /**
- * Makes an element of the proof step `step` focusable: spread `props` on it and merge
- * `className` into its classes. While focus is inside it, the step is selected, which
- * highlights the step and its hints. Focus moving elsewhere, e.g. into the input line,
- * clears the selection.
+ * Makes an element of the proof step `step` focusable. When clicked away, the last step
+ * is focused again.
  */
 export function useStepSelection(step: number) {
   const [selectedStep, setSelectedStep] = useAtom(selectedStepAtom)
+  const currentStep = useAtomValue(currentStepAtom)
   return {
     props: {
       tabIndex: 0,
@@ -33,7 +33,7 @@ export function useStepSelection(step: number) {
     // the highlight replaces the outline
     className: twMerge(
       'outline-none',
-      selectedStep === step && 'ring-2 ring-primary',
+      (selectedStep ?? currentStep) === step && 'ring-2 ring-primary',
     ),
   }
 }
