@@ -73,6 +73,10 @@ export const de: DeepPartialTranslation<typeof en> = {
     layout: 'Seitenlayout',
     layouts: { mobile: 'Mobil', auto: 'Auto', desktop: 'Desktop' },
     showLockedInventory: 'Gesperrte Inventar-Einträge anzeigen',
+    input: 'Eingabe',
+    abbreviationCharacter: 'Abkürzungszeichen',
+    abbreviationCharacterNote:
+      'Unicode-Symbole werden als Abkürzungen eingegeben, die mit diesem Zeichen beginnen, z.B. {{character}}to für →.',
     theme: 'Farbschema',
     themes: { light: 'Hell', auto: 'Auto', dark: 'Dunkel' },
     browserStorage: 'Browserspeicher',

@@ -77,6 +77,31 @@ export function PreferencesPage() {
         />
       </Category>
 
+      <Category title={t('preferences.input')}>
+        <label className="flex items-center gap-3">
+          <input
+            className={twMerge(
+              'w-12 rounded border border-(--border) bg-(--bg) px-3 py-2',
+              'text-center font-mono text-(--text-h)',
+            )}
+            value={preferences.abbreviationCharacter}
+            onChange={ev => {
+              // a new character replaces the old one, the field is never empty. The
+              // rewriter needs a single UTF-16 unit, so no whitespace or emojis
+              const character = ev.target.value.at(-1)
+              if (character && !/[\s\uD800-\uDFFF]/.test(character))
+                update({ abbreviationCharacter: character })
+            }}
+          />
+          {t('preferences.abbreviationCharacter')}
+        </label>
+        <p>
+          {t('preferences.abbreviationCharacterNote', {
+            character: preferences.abbreviationCharacter,
+          })}
+        </p>
+      </Category>
+
       <Category title={t('preferences.theme')}>
         <Choice
           name="theme"

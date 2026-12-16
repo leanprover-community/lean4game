@@ -1,8 +1,9 @@
-import { useSetAtom } from 'jotai'
+import { useAtomValue, useSetAtom } from 'jotai'
 import { twMerge } from 'tailwind-merge'
 
 import { abbreviationsOf } from '../hooks/useAbbreviations'
 import { insertAtom } from '../Masks/mask-atoms'
+import { abbreviationCharacterAtom } from '../state/preferences-atoms'
 
 /**
  * The inventory's symbols tab: the Unicode symbols used in the game's sample proofs, see
@@ -12,10 +13,11 @@ import { insertAtom } from '../Masks/mask-atoms'
  */
 export function SymbolList({ symbols }: { symbols: string[] }) {
   const insert = useSetAtom(insertAtom)
+  const abbreviationCharacter = useAtomValue(abbreviationCharacterAtom)
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[repeat(auto-fill,2.25rem)] content-start justify-center gap-1 overflow-y-auto p-2">
       {symbols.map(symbol => {
-        const abbreviations = abbreviationsOf(symbol)
+        const abbreviations = abbreviationsOf(symbol, abbreviationCharacter)
         return (
           <button
             key={symbol}

@@ -8,6 +8,8 @@ export interface Preferences {
   /** `auto` follows the system setting */
   theme: 'light' | 'auto' | 'dark'
   showLockedInventory: boolean
+  /** The character starting a unicode abbreviation like `\to` */
+  abbreviationCharacter: string
 }
 
 export function getWindowDimensions() {
@@ -21,6 +23,7 @@ const defaultPreferences: Preferences = {
   layout: 'auto',
   theme: 'auto',
   showLockedInventory: true,
+  abbreviationCharacter: '\\',
 }
 
 /**
@@ -64,3 +67,8 @@ export const mobileAtom = atom(get => {
 
 /** The colour theme */
 export const themeAtom = atom(get => get(preferencesAtom).theme)
+
+/** The character starting a unicode abbreviation */
+export const abbreviationCharacterAtom = atom(
+  get => get(preferencesAtom).abbreviationCharacter,
+)

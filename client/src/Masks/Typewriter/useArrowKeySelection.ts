@@ -26,7 +26,8 @@ export function useArrowKeySelection(
       const inside = target instanceof Node && ref.current?.contains(target)
       if (target !== document.body && !inside && !isInStep(target)) return
       e.preventDefault()
-      const step = (selectedStep ?? currentStep) + (e.key === 'ArrowUp' ? -1 : 1)
+      const step =
+        (selectedStep ?? currentStep) + (e.key === 'ArrowUp' ? -1 : 1)
       if (step > currentStep) {
         onPastLast()
         return

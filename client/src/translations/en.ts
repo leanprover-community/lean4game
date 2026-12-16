@@ -70,6 +70,10 @@ export const en = {
     layout: 'Layout',
     layouts: { mobile: 'Mobile', auto: 'Auto', desktop: 'Desktop' },
     showLockedInventory: 'Show locked inventory items',
+    input: 'Input',
+    abbreviationCharacter: 'Abbreviation character',
+    abbreviationCharacterNote:
+      'Unicode symbols are typed as abbreviations starting with this character, e.g. {{character}}to for →.',
     theme: 'Theme',
     themes: { light: 'Light', auto: 'Auto', dark: 'Dark' },
     browserStorage: 'Browser Storage',
