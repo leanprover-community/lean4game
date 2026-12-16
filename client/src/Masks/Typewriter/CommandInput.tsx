@@ -5,6 +5,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtomValue } from 'jotai'
 import {
+  type KeyboardEvent,
   type ReactNode,
   type RefObject,
   type SyntheticEvent,
@@ -82,7 +83,9 @@ export function AbbreviationBar({
  * execute button. Used for the input line at the bottom and for editing earlier steps.
  * Enter or the button submits it, Ctrl+Enter (or Shift+Enter) starts a new line, Escape
  * calls `onCancel`, Tab completes a unicode abbreviation like `\to`. It grows with its
- * content. `children` are further buttons after the execute button, `className` places it.
+ * content. `children` are further buttons after the execute button, or absolutely
+ * positioned decorations of the frame; `className` places it. `onKeyDown` sees the keys
+ * first and takes one by calling `preventDefault`.
  */
 export function CommandInput({
   ref,
@@ -92,6 +95,7 @@ export function CommandInput({
   onCancel,
   onSelectionChange,
   onFocus,
+  onKeyDown,
   disabled,
   pending = false,
   placeholder,
@@ -105,6 +109,7 @@ export function CommandInput({
   onCancel?: () => void
   onSelectionChange?: (selection: [number, number]) => void
   onFocus?: () => void
+  onKeyDown?: (ev: KeyboardEvent<HTMLTextAreaElement>) => void
   disabled: boolean
   pending?: boolean
   placeholder?: string
@@ -166,6 +171,8 @@ export function CommandInput({
         onCompositionStart={() => abbreviations.compositionStart()}
         onCompositionEnd={() => abbreviations.compositionEnd()}
         onKeyDown={ev => {
+          onKeyDown?.(ev)
+          if (ev.defaultPrevented) return
           if (ev.key === 'Escape' && onCancel) {
             ev.preventDefault()
             onCancel()

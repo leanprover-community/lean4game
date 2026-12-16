@@ -1,0 +1,62 @@
+/*
+Shift+↑/↓ in the typewriter's input line browse the earlier commands, like in a shell.
+*/
+
+const input = () => cy.get('textarea[aria-label="Enter a tactic"]')
+
+/** Enters `command` and waits until it worked, i.e. the input line is cleared */
+function run(command) {
+  input().should('not.be.disabled').type(`${command}{enter}`)
+  input().should('not.be.disabled').and('have.value', '')
+}
+
+describe('Typewriter history', () => {
+  it('browses the earlier commands with Shift+↑/↓', () => {
+    cy.visit('/g/test/testgame/helloworld/1')
+    run('skip')
+    run('rw [h]')
+
+    input().type('draft')
+    cy.contains('History').should('not.exist')
+
+    input().type('{shift}{uparrow}')
+    input().should('have.value', 'rw [h]')
+    cy.contains('History').parent().should('contain.text', '2/2')
+
+    input().type('{shift}{uparrow}')
+    input().should('have.value', 'skip')
+    cy.contains('History').parent().should('contain.text', '1/2')
+
+    // stays at the oldest command
+    input().type('{shift}{uparrow}')
+    input().should('have.value', 'skip')
+
+    input().type('{shift}{downarrow}')
+    input().should('have.value', 'rw [h]')
+
+    // past the newest command, the text from before browsing is back
+    input().type('{shift}{downarrow}')
+    input().should('have.value', 'draft')
+    cy.contains('History').should('not.exist')
+  })
+
+  it('stops browsing when the shown command is edited', () => {
+    cy.visit('/g/test/testgame/helloworld/1')
+    run('skip')
+
+    input().type('{shift}{uparrow}')
+    input().should('have.value', 'skip')
+    cy.contains('History').should('exist')
+
+    input().type(' ')
+    cy.contains('History').should('not.exist')
+  })
+
+  it('leaves plain ↑ to the step navigation', () => {
+    cy.visit('/g/test/testgame/helloworld/1')
+    run('skip')
+
+    input().type('draft{uparrow}')
+    input().should('have.value', 'draft').and('not.be.focused')
+  })
+})

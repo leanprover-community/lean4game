@@ -20,6 +20,15 @@ export const typewriterInputHiddenAtom = atom(get => {
 /** The text in the input line of the typewriter */
 export const typewriterInputAtom = atom('')
 
+/** How many commands `commandHistoryAtom` keeps */
+const HISTORY_SIZE = 100
+
+/**
+ * The commands entered in the input line, oldest first, without duplicates: a command
+ * entered again moves to the end. It is kept across levels, see `useCommandHistory`.
+ */
+export const commandHistoryAtom = atom<string[]>([])
+
 /** Incremented to focus the input line, e.g. after putting a command there to modify it */
 export const typewriterFocusAtom = atom(0)
 
@@ -37,6 +46,9 @@ export const editInTypewriterAtom = atom(null, (_get, set, text: string) => {
 export const submitTacticAtom = atom(null, (get, set, text: string) => {
   const input = text.trimEnd()
   if (input.trim().length === 0) return false
+  set(commandHistoryAtom, history =>
+    [...history.filter(c => c !== input), input].slice(-HISTORY_SIZE),
+  )
   const steps = get(proofCheckAtom).data?.steps
   let proof = get(proofAtom)
   if (steps && steps.length > 1 && hasError(steps.at(-1))) {
