@@ -1,10 +1,11 @@
 import { faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useAtom, useAtomValue } from 'jotai'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
+import { selectedStepAtom } from '../../Chat/chat-atoms'
 import { Toast } from '../../components/Toast'
 import { WorldImage } from '../../components/WorldImage'
 import { GoalTabs } from '../../GoalView/GoalTabs'
@@ -13,6 +14,7 @@ import { useAbbreviations } from '../../hooks/useAbbreviations'
 import { useFocusOnLevelOpen } from '../../hooks/useFocusOnLevelOpen'
 import { proofOfCode } from '../../state/progress-schema'
 import {
+  currentStepAtom,
   hasError,
   leanInstanceAtom,
   proofAtom,
@@ -76,7 +78,8 @@ export function Raw() {
     return () => clearTimeout(timeout)
   }, [text, proof, setProof, abbreviation])
 
-  const [cursorLine, setCursorLine] = useState(-1)
+  // unknown until the cursor is placed
+  const [cursorLine, setCursorLine] = useState<number>()
   const updateCursorLine = () => {
     const textarea = textareaRef.current
     if (!textarea) return
@@ -84,6 +87,19 @@ export function Raw() {
     const atLineStart = lines.at(-1)?.trim() === ''
     setCursorLine(lines.length - (atLineStart ? 2 : 1))
   }
+
+  // while editing, the chat selects the step at the cursor; it has no hints for a failed
+  // last step
+  const [editing, setEditing] = useState(false)
+  const setSelectedStep = useSetAtom(selectedStepAtom)
+  const currentStep = useAtomValue(currentStepAtom)
+  const steps = check.data?.steps
+  useEffect(() => {
+    if (!editing || !steps || cursorLine === undefined) return
+    setSelectedStep(Math.min(stepAtLine(steps, text, cursorLine), currentStep))
+  }, [editing, steps, text, cursorLine, currentStep, setSelectedStep])
+  // e.g. when switching to the typewriter while editing
+  useEffect(() => () => setSelectedStep(undefined), [setSelectedStep])
 
   const entries = useTranscriptEntries(text)
   const messageLines = new Set(entries.map(entry => entry.line))
@@ -127,6 +143,11 @@ export function Raw() {
                 abbreviations.select()
                 updateCursorLine()
               }}
+              onFocus={() => setEditing(true)}
+              onBlur={() => {
+                setEditing(false)
+                setSelectedStep(undefined)
+              }}
               onCompositionStart={() => abbreviations.compositionStart()}
               onCompositionEnd={() => abbreviations.compositionEnd()}
               onKeyDown={ev => {
@@ -155,7 +176,7 @@ export function Raw() {
           </div>
           <Transcript entries={entries} />
         </div>
-        <CursorGoals text={text} cursorLine={cursorLine} />
+        <CursorGoals text={text} cursorLine={cursorLine ?? -1} />
       </div>
       <Toast messageAtom={rawToastAtom} />
     </div>

@@ -1,12 +1,16 @@
 import { useAtom, useAtomValue } from 'jotai'
 import { type FocusEvent, type RefObject, useEffect } from 'react'
-import { twMerge } from 'tailwind-merge'
 
 import { selectedStepAtom } from '../Chat/chat-atoms'
 import { currentStepAtom } from '../state/proof-atoms'
 
 /** The attribute marking the elements of a step, i.e. a proof step and its hints */
 const STEP_ATTRIBUTE = 'data-step'
+
+/** Whether `element` is inside an element of a proof step, see `useStepSelection` */
+export function isInStep(element: EventTarget | null) {
+  return element instanceof Element && !!element.closest(`[${STEP_ATTRIBUTE}]`)
+}
 
 /**
  * Makes an element of the proof step `step` focusable. When clicked away, the last step
@@ -22,19 +26,12 @@ export function useStepSelection(step: number) {
       onFocus: () => setSelectedStep(step),
       onBlur: (e: FocusEvent) => {
         // moving to another step selects that one in its `onFocus`
-        const target = e.relatedTarget
-        if (
-          !(target instanceof Element) ||
-          !target.closest(`[${STEP_ATTRIBUTE}]`)
-        )
-          setSelectedStep(undefined)
+        if (!isInStep(e.relatedTarget)) setSelectedStep(undefined)
       },
     },
-    // fading the other steps replaces the outline
-    className: twMerge(
-      'outline-none',
-      (selectedStep ?? currentStep) !== step && 'opacity-50',
-    ),
+    // `currentStep` might be -1
+    selected: (selectedStep ?? Math.max(currentStep, 0)) === step,
+    className: 'outline-none',
   }
 }
 

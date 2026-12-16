@@ -1,6 +1,6 @@
 import { faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useAtomValue } from 'jotai'
+import { useAtomValue, useSetAtom } from 'jotai'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
@@ -29,9 +29,14 @@ import { HttpError } from '../../utils/fetch'
 import { useGameTranslation } from '../../utils/translation'
 import { LeanProgress } from '../LeanProgress'
 import { FailedStep, ProofStep } from './ProofStep'
-import { proofResultEffect, resetEditingStepEffect } from './typewriter-atoms'
+import {
+  proofResultEffect,
+  resetEditingStepEffect,
+  typewriterFocusAtom,
+} from './typewriter-atoms'
 import { typewriterToastAtom } from './typewriter-insert-atoms'
 import { TypewriterInput } from './TypewriterInput'
+import { useArrowKeySelection } from './useArrowKeySelection'
 
 /**
  * The typewriter: the proof steps on top of the world's image, and below them the input
@@ -41,14 +46,17 @@ export function Typewriter() {
   const { t } = useTranslation()
   const instance = useAtomValue(leanInstanceAtom)
   const check = useAtomValue(proofCheckAtom)
+  const rootRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const failedRef = useRef<HTMLDivElement>(null)
   const mobile = useAtomValue(mobileAtom)
   const currentStep = useAtomValue(currentStepAtom)
+  const focusInput = useSetAtom(typewriterFocusAtom)
 
   useAtomValue(proofResultEffect)
   useAtomValue(resetEditingStepEffect)
   useScrollToSelectedStep(scrollRef)
+  useArrowKeySelection(rootRef, () => focusInput(n => n + 1))
 
   const checkStatus =
     check.error instanceof HttpError ? check.error.status : undefined
@@ -76,7 +84,10 @@ export function Typewriter() {
     (checkStatus === 404 || checkStatus === 409 ? null : check.error)
 
   return (
-    <div className="relative flex-col h-full bg-(--section-bg) text-left">
+    <div
+      ref={rootRef}
+      className="relative flex-col h-full bg-(--section-bg) text-left"
+    >
       {/* what clicking an insertion button inserted */}
       <Toast messageAtom={typewriterToastAtom} />
       <div className="relative min-h-0 flex-1">

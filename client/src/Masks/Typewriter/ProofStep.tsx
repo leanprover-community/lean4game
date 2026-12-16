@@ -41,7 +41,11 @@ export function ProofStep({
   return (
     <div
       {...selection.props}
-      className={twMerge('my-2 rounded-lg p-2', selection.className)}
+      className={twMerge(
+        'my-2 rounded-lg p-2',
+        selection.className,
+        !selection.selected && 'opacity-50 grayscale',
+      )}
     >
       {index > 0 && <Command step={step} index={index} current={current} />}
       <Diagnostics diagnostics={step.diagnostics} />
