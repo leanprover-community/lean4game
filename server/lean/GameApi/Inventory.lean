@@ -72,6 +72,34 @@ def isInMathlibDocs (env : Environment) (name : Name) : Bool :=
     let root := (env.header.moduleNames[idx.toNat]?.getD .anonymous).getRoot
     [`Mathlib, `Batteries, `Init, `Std, `Lean, `ImportGraph, `Aesop, `Plausible, `Qq].contains root
 
+/-- The module `module` and all modules it imports transitively, `none` if `env` does not
+import `module`, e.g. because it is the current module -/
+partial def importClosure? (env : Environment) (module : Name) : Option (Std.HashSet Name) :=
+  env.getModuleIdx? module |>.map fun _ => go {} module
+where
+  go (acc : Std.HashSet Name) (module : Name) : Std.HashSet Name :=
+    if acc.contains module then acc else
+    let acc := acc.insert module
+    match env.getModuleIdx? module with
+    | none => acc
+    | some idx =>
+      let imports := env.header.moduleData[idx.toNat]?.map (·.imports) |>.getD #[]
+      imports.foldl (fun acc i => go acc i.module) acc
+
+/-- Whether the inventory item `name` is available with the imports `modules` of a level, see
+`importClosure?`. It counts as available if its module cannot be determined. -/
+def isImported (env : Environment) (modules : Std.HashSet Name) (name : Name) :
+    InventoryType → Bool
+  | .Tactic =>
+    let kinds := getTacticKinds env (name.toString (escape := false))
+    kinds.isEmpty || kinds.any (isIn ·)
+  | _ => isIn name
+where
+  isIn (decl : Name) : Bool :=
+    match env.getModuleIdxFor? decl with
+    | none => true
+    | some idx => modules.contains (env.header.moduleNames[idx.toNat]?.getD .anonymous)
+
 /-- The link to the mathlib documentation of an inventory item, if it is documented there -/
 def getMathlibDoc (env : Environment) (name : Name) : InventoryType → Option String
   | .Tactic =>

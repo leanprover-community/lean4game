@@ -40,6 +40,17 @@ NewTactic intro apply
 NewHiddenTactic «exact?»
 DisabledTactic rw
 
+/-- doc -/ TheoremDoc my_thm as "my_thm" in "Nat"
+/-- doc -/ DefinitionDoc my_def as "my_def"
+
+Level 4
+Statement my_thm (n : Nat) : n + 0 = n := by
+  exact Nat.add_zero n
+
+Level 5
+Statement my_def : Nat → Nat := by
+  exact fun n => n
+
 MakeGame
 
 /-! ## Availability -/
@@ -243,3 +254,29 @@ Runner "TestForbidden" "W" 3 (difficulty := 1) (inventory := []) := by
 #guard_msgs (warning, drop all) in
 Runner "TestForbidden" "W" 1 (difficulty := 1) (inventory := ["exact?"]) := by
   exact?
+
+/-! ## The statement of the level itself -/
+
+open Lean Elab Command GameServer
+
+/-- error: Structural recursion: you can't use 'my_thm' to prove itself! -/
+#guard_msgs (error, drop all) in
+Runner "TestForbidden" "W" 4 (difficulty := 0) (inventory := []) := by
+  exact my_thm n
+
+/-- error: Structural recursion: you can't use 'my_def' to prove itself! -/
+#guard_msgs (error, drop all) in
+Runner "TestForbidden" "W" 5 (difficulty := 0) (inventory := []) := by
+  exact my_def
+
+/-- info: [true, true, false] -/
+#guard_msgs in
+#eval show CommandElabM Unit from do
+  let disabled (levelId : Nat) (type : InventoryType) (name : Name) : CommandElabM Bool := do
+    let some level ← getLevel? ⟨← getCurGameId, `W, levelId⟩
+      | throwError "level {levelId} not found"
+    let some tile := (level.getInventory type).tiles.find? (·.name == name)
+      | throwError "{name} not in the inventory of level {levelId}"
+    return tile.disabled
+  logInfo m!"{[← disabled 4 .Theorem `my_thm, ← disabled 5 .Definition `my_def,
+    ← disabled 5 .Theorem `my_thm]}"
