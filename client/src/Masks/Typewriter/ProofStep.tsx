@@ -1,7 +1,7 @@
 import { faDeleteLeft, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
-import { useEffect, useRef, useState } from 'react'
+import { type Ref, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
@@ -21,20 +21,17 @@ import { useInsertion } from './useInsertion'
 
 /**
  * A step of the proof: the entered command, the messages Lean produced and the goals
- * afterwards. `current` is the step the next command continues from, `failed` is a last
- * step with errors, which is replaced by the next command.
+ * afterwards. `current` is the step the next command continues from.
  */
 export function ProofStep({
   step,
   index,
   current,
-  failed,
   goalSolved,
 }: {
   step: ApiProofStep
   index: number
   current: boolean
-  failed: boolean
   /** the step solves an intermediate goal */
   goalSolved: boolean
 }) {
@@ -46,9 +43,7 @@ export function ProofStep({
       {...selection.props}
       className={twMerge('my-2 rounded-lg p-2', selection.className)}
     >
-      {index > 0 && (
-        <Command step={step} index={index} current={current} failed={failed} />
-      )}
+      {index > 0 && <Command step={step} index={index} current={current} />}
       <Diagnostics diagnostics={step.diagnostics} />
       {goalSolved && (
         <div
@@ -60,8 +55,30 @@ export function ProofStep({
           {t('typewriter.goalSolved')}
         </div>
       )}
-      {mobile && !failed && <InlineHints step={index} />}
-      {!failed && <GoalTabs goals={step.goals} current={current} insertable />}
+      {mobile && <InlineHints step={index} />}
+      <GoalTabs goals={step.goals} current={current} insertable />
+    </div>
+  )
+}
+
+/**
+ * A last command with errors, which is replaced by the next command.
+ */
+export function FailedStep({
+  step,
+  ref,
+}: {
+  step: ApiProofStep
+  ref?: Ref<HTMLDivElement>
+}) {
+  const { t } = useTranslation()
+  return (
+    <div ref={ref} className="my-2 p-2">
+      <div className="mb-4 flex-col rounded-sm bg-(--section-bg) p-2">
+        <i>{t('typewriter.failedCommand')}:</i>
+        <span className="font-mono whitespace-pre-wrap">{step.tactic}</span>
+      </div>
+      <Diagnostics diagnostics={step.diagnostics} />
     </div>
   )
 }
@@ -74,25 +91,15 @@ function Command({
   step,
   index,
   current,
-  failed,
 }: {
   step: ApiProofStep
   index: number
   current: boolean
-  failed: boolean
 }) {
   const { t } = useTranslation()
   const mobile = useAtomValue(mobileAtom)
   const retryFromStep = useSetAtom(retryFromStepAtom)
   const [editingStep, setEditingStep] = useAtom(editingStepAtom)
-  if (failed) {
-    return (
-      <div className="mb-4 flex-col rounded-sm bg-(--section-bg) p-2">
-        <i>{t('typewriter.failedCommand')}:</i>
-        <span className="font-mono whitespace-pre-wrap">{step.tactic}</span>
-      </div>
-    )
-  }
   if (editingStep === index) return <EditCommand step={step} index={index} />
   return (
     <div className="mb-4 flex gap-2 rounded-sm bg-gray-300 p-2 dark:bg-gray-700">

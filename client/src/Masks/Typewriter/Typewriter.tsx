@@ -28,7 +28,7 @@ import { gameInfoAtom, levelInfoAtom } from '../../state/query-atoms'
 import { HttpError } from '../../utils/fetch'
 import { useGameTranslation } from '../../utils/translation'
 import { LeanProgress } from '../LeanProgress'
-import { ProofStep } from './ProofStep'
+import { FailedStep, ProofStep } from './ProofStep'
 import { proofResultEffect, resetEditingStepEffect } from './typewriter-atoms'
 import { typewriterToastAtom } from './typewriter-insert-atoms'
 import { TypewriterInput } from './TypewriterInput'
@@ -42,6 +42,7 @@ export function Typewriter() {
   const instance = useAtomValue(leanInstanceAtom)
   const check = useAtomValue(proofCheckAtom)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const failedRef = useRef<HTMLDivElement>(null)
   const mobile = useAtomValue(mobileAtom)
   const currentStep = useAtomValue(currentStepAtom)
 
@@ -61,7 +62,9 @@ export function Typewriter() {
       scrollRef.current?.scrollTo({ top: 0 })
       return
     }
-    const element = firstStepElement(scrollRef.current, count - 1)
+    // only set while a failed command is shown
+    const element =
+      failedRef.current ?? firstStepElement(scrollRef.current, count - 1)
     if (element) scrollToTop(element)
   }, [result])
 
@@ -90,16 +93,16 @@ export function Typewriter() {
               hovers={result?.hovers ?? []}
               hoverDocs={result?.hoverDocs ?? []}
             >
-              {steps.map((step, i) => (
+              {steps.slice(0, currentStep + 1).map((step, i) => (
                 <ProofStep
                   key={i}
                   step={step}
                   index={i}
                   current={i === currentStep}
-                  failed={failed && i === steps.length - 1}
                   goalSolved={solvesGoal(steps, i)}
                 />
               ))}
+              {failed && last && <FailedStep ref={failedRef} step={last} />}
             </HoverProvider>
             {last && !failed && last.goals.length === 0 && (
               <div
