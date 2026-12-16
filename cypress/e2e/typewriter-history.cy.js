@@ -79,6 +79,15 @@ describe('Typewriter history', () => {
     cy.contains('History').should('not.exist')
   })
 
+  it('keeps the history when reloading the page', () => {
+    cy.visit('/g/test/testgame/helloworld/1')
+    run('skip')
+    cy.reload()
+
+    input().should('not.be.disabled').type('{shift}{uparrow}')
+    input().should('have.value', 'skip')
+  })
+
   it('leaves plain ↑ to the step navigation', () => {
     cy.visit('/g/test/testgame/helloworld/1')
     run('skip')

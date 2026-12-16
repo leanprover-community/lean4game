@@ -1,5 +1,6 @@
 import { atom } from 'jotai'
 import { atomEffect } from 'jotai-effect'
+import { atomWithStorage, createJSONStorage } from 'jotai/utils'
 
 import { levelIdAtom, worldIdAtom } from '../../state/location-atoms'
 import {
@@ -24,10 +25,14 @@ export const typewriterInputAtom = atom('')
 const HISTORY_SIZE = 100
 
 /**
- * The commands entered in the input line or in place of an earlier step, oldest first, without duplicates: a command
- * entered again moves to the end. It is kept across levels, see `useCommandHistory`.
+ * The commands entered in the input line, oldest first, without duplicates.
  */
-export const commandHistoryAtom = atom<string[]>([])
+export const commandHistoryAtom = atomWithStorage<string[]>(
+  'commandHistory',
+  [],
+  createJSONStorage(() => sessionStorage),
+  { getOnInit: true },
+)
 
 /** Adds `command` to `commandHistoryAtom` */
 const addToHistoryAtom = atom(null, (_get, set, command: string) => {
