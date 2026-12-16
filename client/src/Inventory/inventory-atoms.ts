@@ -166,10 +166,7 @@ export const inventoryCurrentTabRecentTilesAtom = atom(get => {
   return get(inventoryTabRecentTilesAtom)[tab]
 })
 
-/**
- * The tiles of the current tab the player sees: not hidden, and unlocked unless the
- * locked items are shown
- */
+/** The tiles of the current tab the player sees */
 const visibleTabTilesAtom = atom(get => {
   const tab = get(inventoryTabAtom)
   const userInventory = get(inventoryAtom) ?? []
@@ -183,15 +180,15 @@ const visibleTabTilesAtom = atom(get => {
     .filter(it => !it.hidden && (showLocked || !it.locked))
 })
 
-/** All subtabs of current tab with visible items */
+/** All subtabs of the current tab which have at leat one visible item */
 export const inventorySubtabOptionsAtom = atom(get => [
   ...new Set(get(visibleTabTilesAtom).map(item => item.category)),
 ])
 
 /**
- * Currently selected subtab. Unless the player chose one, the theorem tab opens the
- * subtab the level asks for with `TheoremTab`, otherwise the first one. A subtab
- * without visible items is skipped.
+ * Currently selected subtab. The player's previous choice takes
+ * precedence, defaulting to the one specified by the game (`TheoremTab`),
+ * but never tabs without items in them, as they are hidden.
  */
 export const inventorySubtabAtom = atom(
   get => {
@@ -201,9 +198,7 @@ export const inventorySubtabAtom = atom(
     const data = get(inventoryDataAtom)
     const theoremTab = tab === InventoryTab.theorem ? data?.theoremTab : null
     return (
-      [subtab, theoremTab].find(
-        (it): it is string => it != null && options.includes(it),
-      ) ?? options[0]
+      [subtab, theoremTab].find(it => it != null && options.includes(it)) ?? options[0]
     )
   },
   (get, set, val: string) => {
