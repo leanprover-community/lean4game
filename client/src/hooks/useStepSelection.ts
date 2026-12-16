@@ -30,10 +30,10 @@ export function useStepSelection(step: number) {
           setSelectedStep(undefined)
       },
     },
-    // the highlight replaces the outline
+    // fading the other steps replaces the outline
     className: twMerge(
       'outline-none',
-      (selectedStep ?? currentStep) === step && 'ring-2 ring-primary',
+      (selectedStep ?? currentStep) !== step && 'opacity-50',
     ),
   }
 }
