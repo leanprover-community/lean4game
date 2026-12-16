@@ -54,12 +54,12 @@ partial def findForbiddenTactics
       -- Catch "unknown constant" error
       catch | _ => pure []
     for n in ns do
+      if some n = levelInfo.statementName then
+        -- Forbid the theorem or definition we are proving currently
+        logErrorAt stx m!"Structural recursion: you can't use '{n}' to prove itself!"
       let some (.thmInfo ..) := (← getEnv).find? n
         -- Not a theorem, no checks needed.
         | return ()
-      if some n = levelInfo.statementName then
-        -- Forbid the theorem we are proving currently
-        logErrorAt stx m!"Structural recursion: you can't use '{n}' to proof itself!"
       let theoremsAndDefs := levelInfo.theorems ++ levelInfo.definitions
       match theoremsAndDefs.find? (·.name == n) with
       | none =>

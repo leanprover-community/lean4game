@@ -244,6 +244,17 @@ elab "MakeGame" : command => do
     | some (world, level) => { tile with world := world, level := level, proven := true }
     | none => tile
 
+  -- The modules each level imports, to disable the items it does not import
+  let mut levelImports : HashMap (Name × Nat) (HashSet Name) := {}
+  for (worldId, world) in game.worlds.nodes.toArray do
+    for (levelId, level) in world.levels.toArray do
+      if let some modules := importClosure? env level.module then
+        levelImports := levelImports.insert (worldId, levelId) modules
+  let isImportedIn (worldId : Name) (levelId : Nat) (type : InventoryType) (item : Name) :=
+    match levelImports.get? (worldId, levelId) with
+    | some modules => isImported env modules item type
+    | none => true
+
   let mut allItemsByType : HashMap InventoryType (HashSet Name) := {}
   -- Compute which inventory items are available in which level:
   for inventoryType in #[.Tactic, .Definition, .Theorem] do
@@ -394,7 +405,9 @@ elab "MakeGame" : command => do
           |>.insertionSort (fun a b => a.1.toString < b.1.toString)
           |>.map (·.2)
           |>.map (fun item => { withProven item with
-            disabled := if levelInfo.only.size == 0 then
+            disabled := item.name == level.statementName ||
+              !isImportedIn worldId levelId inventoryType item.name ||
+              if levelInfo.only.size == 0 then
                 levelInfo.disabled.contains item.name
               else
                 not (levelInfo.only.contains item.name)
