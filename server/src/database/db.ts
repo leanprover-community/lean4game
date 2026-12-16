@@ -125,11 +125,17 @@ export function addGameActivity(activity: DbInsertGameActivity): void {
   )
 }
 
-/** The play statistics, optionally restricted to the intervals in `[from, to)` */
+export interface GameActivityQuery {
+  from?: string
+  to?: string
+  limit?: number
+}
+
+/** The play statistics, optionally restricted to `[from, to)` and capped at `limit` rows */
 export function getGameActivity(
-  from?: string,
-  to?: string,
+  query: GameActivityQuery = {},
 ): DbGameActivityRow[] {
+  const { from, to, limit } = query
   return db
     .prepare(
       `SELECT interval, owner, repo, language, preferred_language AS preferredLanguage,
@@ -138,12 +144,14 @@ export function getGameActivity(
          closed_sessions AS closedSessions, checks, play_seconds AS playSeconds
        FROM game_activity
        WHERE (? IS NULL OR interval >= ?) AND (? IS NULL OR interval < ?)
-       ORDER BY interval, owner, repo, language, preferred_language`,
+       ORDER BY interval, owner, repo, language, preferred_language
+       LIMIT ?`,
     )
     .all(
       from ?? null,
       from ?? null,
       to ?? null,
       to ?? null,
+      limit ?? -1,
     ) as unknown as DbGameActivityRow[]
 }

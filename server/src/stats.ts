@@ -3,6 +3,7 @@ import path from 'node:path'
 
 import type { ApiGameActivityStats, ApiGameImportStats } from './api.js'
 import {
+  type GameActivityQuery,
   addGameActivity,
   intervalOf,
   getGameActivity,
@@ -46,6 +47,9 @@ async function readToolchain(gamePath: string): Promise<string | null> {
 
 /** A gap between two checks longer than this counts as a break */
 const IDLE_MS = (Number(process.env.STATS_IDLE_MINUTES) || 20) * 60_000
+/** Default lookback window in days when `/stats/games` is queried without `from` */
+const DEFAULT_ACTIVITY_DAYS = 10
+const DAY_MS = 24 * 60 * 60_000
 
 /** A language tag like `de` or `pt-br`, anything else becomes `unknown` */
 function normalizeLanguage(language: unknown): string {
@@ -138,10 +142,19 @@ export function recordClose(instance: LeanInstance) {
   }
 }
 
-/** The anonymous play statistics, optionally restricted to the intervals in `[from, to)` */
+/** UTC date (`YYYY-MM-DD`) `DEFAULT_ACTIVITY_DAYS` before `to` (or before now) */
+function defaultActivityFrom(to?: string): string {
+  const parsed = to === undefined ? Number.NaN : Date.parse(to)
+  const endMs = Number.isNaN(parsed) ? Date.now() : parsed
+  return new Date(endMs - DEFAULT_ACTIVITY_DAYS * DAY_MS)
+    .toISOString()
+    .slice(0, 10)
+}
+
+/** The anonymous play statistics in `[from, to)`, defaulting `from` to 10 days back */
 export function listGameActivity(
-  from?: string,
-  to?: string,
+  query: GameActivityQuery = {},
 ): ApiGameActivityStats[] {
-  return getGameActivity(from, to)
+  const from = query.from ?? defaultActivityFrom(query.to)
+  return getGameActivity({ ...query, from })
 }
