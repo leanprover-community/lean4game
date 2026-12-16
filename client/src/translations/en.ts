@@ -166,6 +166,8 @@ export const en = {
   typewriter: {
     execute: 'Execute',
     inputPlaceholder: 'Enter a tactic',
+    history: 'History',
+    historyTitle: 'Shift+↑/↓ to browse earlier commands',
     retry: 'Retry',
     retryTitle: 'Retry proof from here',
     cancelEdit: 'Cancel editing',
