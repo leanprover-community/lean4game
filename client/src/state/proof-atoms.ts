@@ -301,6 +301,15 @@ export const leanPhaseAtom = atom<Exclude<ApiLeanPhase, 'idle'>>(get => {
 /** The result of the proof check, only changes when a new result arrives */
 export const proofResultAtom = atom(get => get(proofCheckAtom).data)
 
+/**
+ * The step the next command continues from: the last one, or the one before a failed
+ * last step. `-1` without a result.
+ */
+export const currentStepAtom = atom(get => {
+  const steps = get(proofCheckAtom).data?.steps ?? []
+  return steps.length - (steps.length > 1 && hasError(steps.at(-1)) ? 2 : 1)
+})
+
 /** Marks the level as completed when a result says so */
 export const levelCompletedEffect = atomEffect((get, set) => {
   const result = get(proofResultAtom)

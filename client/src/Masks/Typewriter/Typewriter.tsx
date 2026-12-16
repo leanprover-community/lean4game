@@ -1,6 +1,6 @@
 import { faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useAtomValue } from 'jotai'
+import { useAtomValue, useSetAtom } from 'jotai'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
@@ -18,6 +18,7 @@ import {
 import { gameIdAtom } from '../../state/location-atoms'
 import { mobileAtom } from '../../state/preferences-atoms'
 import {
+  currentStepAtom,
   hasError,
   leanInstanceAtom,
   proofCheckAtom,
@@ -27,10 +28,15 @@ import { gameInfoAtom, levelInfoAtom } from '../../state/query-atoms'
 import { HttpError } from '../../utils/fetch'
 import { useGameTranslation } from '../../utils/translation'
 import { LeanProgress } from '../LeanProgress'
-import { ProofStep } from './ProofStep'
-import { proofResultEffect, resetEditingStepEffect } from './typewriter-atoms'
+import { FailedStep, ProofStep } from './ProofStep'
+import {
+  proofResultEffect,
+  resetEditingStepEffect,
+  typewriterFocusAtom,
+} from './typewriter-atoms'
 import { typewriterToastAtom } from './typewriter-insert-atoms'
 import { TypewriterInput } from './TypewriterInput'
+import { useArrowKeySelection } from './useArrowKeySelection'
 
 /**
  * The typewriter: the proof steps on top of the world's image, and below them the input
@@ -40,12 +46,17 @@ export function Typewriter() {
   const { t } = useTranslation()
   const instance = useAtomValue(leanInstanceAtom)
   const check = useAtomValue(proofCheckAtom)
+  const rootRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const failedRef = useRef<HTMLDivElement>(null)
   const mobile = useAtomValue(mobileAtom)
+  const currentStep = useAtomValue(currentStepAtom)
+  const focusInput = useSetAtom(typewriterFocusAtom)
 
   useAtomValue(proofResultEffect)
   useAtomValue(resetEditingStepEffect)
   useScrollToSelectedStep(scrollRef)
+  useArrowKeySelection(rootRef, () => focusInput(n => n + 1))
 
   const checkStatus =
     check.error instanceof HttpError ? check.error.status : undefined
@@ -59,7 +70,9 @@ export function Typewriter() {
       scrollRef.current?.scrollTo({ top: 0 })
       return
     }
-    const element = firstStepElement(scrollRef.current, count - 1)
+    // only set while a failed command is shown
+    const element =
+      failedRef.current ?? firstStepElement(scrollRef.current, count - 1)
     if (element) scrollToTop(element)
   }, [result])
 
@@ -71,7 +84,10 @@ export function Typewriter() {
     (checkStatus === 404 || checkStatus === 409 ? null : check.error)
 
   return (
-    <div className="relative flex-col h-full bg-(--section-bg) text-left">
+    <div
+      ref={rootRef}
+      className="relative flex-col h-full bg-(--section-bg) text-left"
+    >
       {/* what clicking an insertion button inserted */}
       <Toast messageAtom={typewriterToastAtom} />
       <div className="relative min-h-0 flex-1">
@@ -88,16 +104,16 @@ export function Typewriter() {
               hovers={result?.hovers ?? []}
               hoverDocs={result?.hoverDocs ?? []}
             >
-              {steps.map((step, i) => (
+              {steps.slice(0, currentStep + 1).map((step, i) => (
                 <ProofStep
                   key={i}
                   step={step}
                   index={i}
-                  current={i === steps.length - (failed ? 2 : 1)}
-                  failed={failed && i === steps.length - 1}
+                  current={i === currentStep}
                   goalSolved={solvesGoal(steps, i)}
                 />
               ))}
+              {failed && last && <FailedStep ref={failedRef} step={last} />}
             </HoverProvider>
             {last && !failed && last.goals.length === 0 && (
               <div

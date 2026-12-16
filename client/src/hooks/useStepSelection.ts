@@ -1,20 +1,24 @@
 import { useAtom, useAtomValue } from 'jotai'
 import { type FocusEvent, type RefObject, useEffect } from 'react'
-import { twMerge } from 'tailwind-merge'
 
 import { selectedStepAtom } from '../Chat/chat-atoms'
+import { currentStepAtom } from '../state/proof-atoms'
 
 /** The attribute marking the elements of a step, i.e. a proof step and its hints */
 const STEP_ATTRIBUTE = 'data-step'
 
+/** Whether `element` is inside an element of a proof step, see `useStepSelection` */
+export function isInStep(element: EventTarget | null) {
+  return element instanceof Element && !!element.closest(`[${STEP_ATTRIBUTE}]`)
+}
+
 /**
- * Makes an element of the proof step `step` focusable: spread `props` on it and merge
- * `className` into its classes. While focus is inside it, the step is selected, which
- * highlights the step and its hints. Focus moving elsewhere, e.g. into the input line,
- * clears the selection.
+ * Makes an element of the proof step `step` focusable. When clicked away, the last step
+ * is focused again.
  */
 export function useStepSelection(step: number) {
   const [selectedStep, setSelectedStep] = useAtom(selectedStepAtom)
+  const currentStep = useAtomValue(currentStepAtom)
   return {
     props: {
       tabIndex: 0,
@@ -22,19 +26,12 @@ export function useStepSelection(step: number) {
       onFocus: () => setSelectedStep(step),
       onBlur: (e: FocusEvent) => {
         // moving to another step selects that one in its `onFocus`
-        const target = e.relatedTarget
-        if (
-          !(target instanceof Element) ||
-          !target.closest(`[${STEP_ATTRIBUTE}]`)
-        )
-          setSelectedStep(undefined)
+        if (!isInStep(e.relatedTarget)) setSelectedStep(undefined)
       },
     },
-    // the highlight replaces the outline
-    className: twMerge(
-      'outline-none',
-      selectedStep === step && 'ring-2 ring-primary',
-    ),
+    // `currentStep` might be -1
+    selected: (selectedStep ?? Math.max(currentStep, 0)) === step,
+    className: 'outline-none',
   }
 }
 

@@ -113,7 +113,10 @@ function StepMessage({ step, ...props }: ChatMessageProps & { step: number }) {
     <ChatMessage
       {...props}
       {...selection.props}
-      className={selection.className}
+      className={twMerge(
+        selection.className,
+        !selection.selected && 'opacity-50',
+      )}
     />
   )
 }
