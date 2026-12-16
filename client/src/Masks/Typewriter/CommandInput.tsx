@@ -38,7 +38,7 @@ export function AbbreviationBar({
     abbreviations.subscribe,
     abbreviations.typed,
   )
-  // a lone backslash would match everything, with no sensible order
+  // a lone abbreviation character would match everything, with no sensible order
   if (!typed) return null
   const suggestions = abbreviationSuggestions(typed, 5)
   if (suggestions.length === 0) return null

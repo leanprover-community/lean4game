@@ -7,21 +7,24 @@ import {
   Range,
   type SelectionMoveMode,
 } from '@leanprover/unicode-input'
+import { useAtomValue } from 'jotai'
 import { type RefObject, useLayoutEffect, useState } from 'react'
 
-const config: AbbreviationConfig = {
+import { abbreviationCharacterAtom } from '../state/preferences-atoms'
+
+const defaultConfig: AbbreviationConfig = {
   abbreviationCharacter: '\\',
   customTranslations: {},
   eagerReplacementEnabled: true,
 }
-const provider = new AbbreviationProvider(config)
+const provider = new AbbreviationProvider(defaultConfig)
 
 /** The abbreviations of `symbol`, shortest first, e.g. `\l` and `\leftarrow` for `←` */
-export function abbreviationsOf(symbol: string) {
+export function abbreviationsOf(symbol: string, abbreviationCharacter: string) {
   return provider
     .collectAllAbbreviations(symbol)
     .toSorted((a, b) => a.length - b.length)
-    .map(abbreviation => config.abbreviationCharacter + abbreviation)
+    .map(abbreviation => abbreviationCharacter + abbreviation)
 }
 
 /**
@@ -66,7 +69,13 @@ function diff(before: string, after: string, cursor: number): Change {
 
 /** Connects a textarea to the `AbbreviationRewriter` of `@leanprover/unicode-input` */
 class TextareaAbbreviations implements AbbreviationTextSource {
-  private readonly rewriter = new AbbreviationRewriter(config, provider, this)
+  /** changed in place by `update`, the rewriter reads it on each change */
+  private readonly config = { ...defaultConfig }
+  private readonly rewriter = new AbbreviationRewriter(
+    this.config,
+    provider,
+    this,
+  )
   /** the text the rewriter knows about */
   private text = ''
   private composing = false
@@ -79,8 +88,13 @@ class TextareaAbbreviations implements AbbreviationTextSource {
   }
 
   /** To be called after each render with the current props of the input */
-  update(value: string, onChange: (value: string) => void) {
+  update(
+    value: string,
+    onChange: (value: string) => void,
+    abbreviationCharacter: string,
+  ) {
     this.onChange = onChange
+    this.config.abbreviationCharacter = abbreviationCharacter
     // the text was set from outside: the positions of the abbreviations are void
     if (value === this.text) return
     this.text = value
@@ -100,7 +114,10 @@ class TextareaAbbreviations implements AbbreviationTextSource {
     for (const listener of this.listeners) listener()
   }
 
-  /** The abbreviation being typed, without the backslash, `undefined` if there is none */
+  /**
+   * The abbreviation being typed, without the abbreviation character, `undefined` if
+   * there is none
+   */
   typed = () => this.current()?.abbreviation
 
   /** A finished abbreviation only waits for an input method to end to be replaced */
@@ -212,16 +229,20 @@ class TextareaAbbreviations implements AbbreviationTextSource {
 
 /**
  * Replaces abbreviations with the unicode symbols of Lean while typing in the textarea
- * `ref`, e.g. `\to` with `→`. This happens as soon as the abbreviation is unambiguous and
- * complete, when it is continued with another character such as a space, when the cursor
- * leaves it, and with `replaceAll`.
+ * `ref`, e.g. `\to` with `→`, where `\` is the player's `abbreviationCharacter`. This
+ * happens as soon as the abbreviation is unambiguous and complete, when it is continued
+ * with another character such as a space, when the cursor leaves it, and with
+ * `replaceAll`.
  */
 export function useAbbreviations(
   ref: RefObject<HTMLTextAreaElement | null>,
   value: string,
   onChange: (value: string) => void,
 ) {
+  const abbreviationCharacter = useAtomValue(abbreviationCharacterAtom)
   const [abbreviations] = useState(() => new TextareaAbbreviations(ref))
-  useLayoutEffect(() => abbreviations.update(value, onChange))
+  useLayoutEffect(() =>
+    abbreviations.update(value, onChange, abbreviationCharacter),
+  )
   return abbreviations
 }

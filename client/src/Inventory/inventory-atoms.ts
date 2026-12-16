@@ -198,7 +198,8 @@ export const inventorySubtabAtom = atom(
     const data = get(inventoryDataAtom)
     const theoremTab = tab === InventoryTab.theorem ? data?.theoremTab : null
     return (
-      [subtab, theoremTab].find(it => it != null && options.includes(it)) ?? options[0]
+      [subtab, theoremTab].find(it => it != null && options.includes(it)) ??
+      options[0]
     )
   },
   (get, set, val: string) => {
