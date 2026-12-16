@@ -1,13 +1,10 @@
-import { faClockRotateLeft } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { twMerge } from 'tailwind-merge'
 
 import { useFocusOnLevelOpen } from '../../hooks/useFocusOnLevelOpen'
 import { proofCheckAtom } from '../../state/proof-atoms'
-import { CommandInput, focusAtEnd } from './CommandInput'
+import { CommandInput, focusAtEnd, HistoryTab } from './CommandInput'
 import {
   submitTacticAtom,
   typewriterFocusAtom,
@@ -67,29 +64,5 @@ export function TypewriterInput() {
     >
       {history.position && <HistoryTab position={history.position} />}
     </CommandInput>
-  )
-}
-
-/**
- * A tab on top of the input line while browsing the earlier commands, showing which one
- * is shown, e.g. "History 3/12"
- */
-function HistoryTab({ position: [n, total] }: { position: [number, number] }) {
-  const { t } = useTranslation()
-  return (
-    <div
-      className={twMerge(
-        'absolute right-2 bottom-full z-10 flex items-center gap-1.5 rounded-t-md',
-        'bg-primary px-2.5 pt-1 pb-0.5 text-xs text-white',
-      )}
-      title={t('typewriter.historyTitle')}
-      aria-live="polite"
-    >
-      <FontAwesomeIcon icon={faClockRotateLeft} />
-      <span>{t('typewriter.history')}</span>
-      <span className="font-mono tabular-nums">
-        {n}/{total}
-      </span>
-    </div>
   )
 }

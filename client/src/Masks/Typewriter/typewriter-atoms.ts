@@ -24,10 +24,17 @@ export const typewriterInputAtom = atom('')
 const HISTORY_SIZE = 100
 
 /**
- * The commands entered in the input line, oldest first, without duplicates: a command
+ * The commands entered in the input line or in place of an earlier step, oldest first, without duplicates: a command
  * entered again moves to the end. It is kept across levels, see `useCommandHistory`.
  */
 export const commandHistoryAtom = atom<string[]>([])
+
+/** Adds `command` to `commandHistoryAtom` */
+const addToHistoryAtom = atom(null, (_get, set, command: string) => {
+  set(commandHistoryAtom, history =>
+    [...history.filter(c => c !== command), command].slice(-HISTORY_SIZE),
+  )
+})
 
 /** Incremented to focus the input line, e.g. after putting a command there to modify it */
 export const typewriterFocusAtom = atom(0)
@@ -46,9 +53,7 @@ export const editInTypewriterAtom = atom(null, (_get, set, text: string) => {
 export const submitTacticAtom = atom(null, (get, set, text: string) => {
   const input = text.trimEnd()
   if (input.trim().length === 0) return false
-  set(commandHistoryAtom, history =>
-    [...history.filter(c => c !== input), input].slice(-HISTORY_SIZE),
-  )
+  set(addToHistoryAtom, input)
   const steps = get(proofCheckAtom).data?.steps
   let proof = get(proofAtom)
   if (steps && steps.length > 1 && hasError(steps.at(-1))) {
@@ -83,6 +88,7 @@ export const replaceStepAtom = atom(
     const steps = get(proofCheckAtom).data?.steps
     const input = text.trimEnd()
     if (!steps || input.trim().length === 0) return false
+    set(addToHistoryAtom, input)
     const changed = set(setProofAtom, [
       ...proofOfSteps(steps.slice(0, i)),
       input,

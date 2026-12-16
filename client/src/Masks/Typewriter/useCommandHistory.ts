@@ -5,16 +5,17 @@ import { focusAtEnd } from './CommandInput'
 import { commandHistoryAtom } from './typewriter-atoms'
 
 /**
- * Browsing the earlier commands in the input line with Shift+↑/↓, like in a shell. Plain
- * ↑/↓ are left to move between the proof steps, see `useArrowKeySelection`.
+ * Browsing the earlier commands with Shift+↑/↓, like in a shell, in the input line or in
+ * an earlier step edited in place. Plain ↑/↓ are left to move between the proof steps,
+ * see `useArrowKeySelection`.
  *
  * Shift+↑ replaces `text` by the previous command, Shift+↓ by the next one, and past the
  * newest by the text that was there before browsing. Editing the shown command, or
  * changing the text from outside, e.g. clearing it after submitting, stops browsing.
  *
  * Returns the `onKeyDown` handler to pass to `CommandInput`, the shown `position` in the
- * history as `[n, total]`, `null` while not browsing, and `reset` to stop browsing, e.g.
- * when submitting.
+ * history as `[n, total]`, counted back from the newest command, which is 1, or `null`
+ * while not browsing, and `reset` to stop browsing, e.g. when submitting.
  */
 export function useCommandHistory(
   ref: RefObject<HTMLTextAreaElement | null>,
@@ -65,6 +66,8 @@ export function useCommandHistory(
     onKeyDown,
     reset: () => setBrowsing(null),
     position:
-      index === null ? null : ([index + 1, history.length] as [number, number]),
+      index === null
+        ? null
+        : ([history.length - index, history.length] as [number, number]),
   }
 }

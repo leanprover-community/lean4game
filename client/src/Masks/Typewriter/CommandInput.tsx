@@ -1,4 +1,5 @@
 import {
+  faClockRotateLeft,
   faSpinner,
   faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons'
@@ -221,6 +222,34 @@ export function CommandInput({
       </button>
       {children}
     </form>
+  )
+}
+
+/**
+ * A tab on top of a `CommandInput` while browsing the earlier commands, showing which one
+ * is shown, e.g. "History 3/12", see `useCommandHistory`
+ */
+export function HistoryTab({
+  position: [n, total],
+}: {
+  position: [number, number]
+}) {
+  const { t } = useTranslation()
+  return (
+    <div
+      className={twMerge(
+        'absolute left-2 bottom-full z-10 flex items-center gap-1.5 rounded-t-md',
+        'bg-primary px-2.5 pt-1 pb-0.5 text-xs text-white',
+      )}
+      title={t('typewriter.historyTitle')}
+      aria-live="polite"
+    >
+      <FontAwesomeIcon icon={faClockRotateLeft} />
+      <span>{t('typewriter.history')}</span>
+      <span className="font-mono tabular-nums">
+        {n}/{total}
+      </span>
+    </div>
   )
 }
 

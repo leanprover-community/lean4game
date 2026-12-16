@@ -11,12 +11,13 @@ import { GoalTabs } from '../../GoalView/GoalTabs'
 import { useStepSelection } from '../../hooks/useStepSelection'
 import { mobileAtom } from '../../state/preferences-atoms'
 import { proofCheckAtom } from '../../state/proof-atoms'
-import { CommandInput, focusAtEnd } from './CommandInput'
+import { CommandInput, focusAtEnd, HistoryTab } from './CommandInput'
 import {
   editingStepAtom,
   replaceStepAtom,
   retryFromStepAtom,
 } from './typewriter-atoms'
+import { useCommandHistory } from './useCommandHistory'
 import { useInsertion } from './useInsertion'
 
 /**
@@ -135,7 +136,8 @@ function Command({
 
 /**
  * An earlier command, edited in place. Only executing it deletes the rest of the proof
- * and checks it with the new command; while checking, it is disabled.
+ * and checks it with the new command; while checking, it is disabled. Shift+↑/↓ browse
+ * the earlier commands, see `useCommandHistory`.
  */
 function EditCommand({ step, index }: { step: ApiProofStep; index: number }) {
   const { t } = useTranslation()
@@ -146,6 +148,7 @@ function EditCommand({ step, index }: { step: ApiProofStep; index: number }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   // takes the insertions while it was focused last, which it is when it opens
   const insertion = useInsertion(textareaRef, text, setText)
+  const history = useCommandHistory(textareaRef, text, setText)
 
   useEffect(() => focusAtEnd(textareaRef.current), [])
 
@@ -156,13 +159,16 @@ function EditCommand({ step, index }: { step: ApiProofStep; index: number }) {
       {...insertion}
       // closed once the result of the new proof arrives, see `proofResultEffect`
       onSubmit={value => {
+        history.reset()
         if (!replaceStep(index, value)) setEditingStep(null)
       }}
+      onKeyDown={history.onKeyDown}
       onCancel={() => setEditingStep(null)}
       disabled={isFetching}
       pending={isFetching}
       className="mb-4 rounded-sm"
     >
+      {history.position && <HistoryTab position={history.position} />}
       <button
         type="button"
         className={twMerge(

@@ -21,11 +21,11 @@ describe('Typewriter history', () => {
 
     input().type('{shift}{uparrow}')
     input().should('have.value', 'rw [h]')
-    cy.contains('History').parent().should('contain.text', '2/2')
+    cy.contains('History').parent().should('contain.text', '1/2')
 
     input().type('{shift}{uparrow}')
     input().should('have.value', 'skip')
-    cy.contains('History').parent().should('contain.text', '1/2')
+    cy.contains('History').parent().should('contain.text', '2/2')
 
     // stays at the oldest command
     input().type('{shift}{uparrow}')
@@ -49,6 +49,33 @@ describe('Typewriter history', () => {
     cy.contains('History').should('exist')
 
     input().type(' ')
+    cy.contains('History').should('not.exist')
+  })
+
+  it('browses the earlier commands when editing an earlier step', () => {
+    cy.visit('/g/test/testgame/helloworld/1')
+    run('skip')
+    run('rw [h]')
+
+    // the first step is not the current one, so it is edited in place
+    cy.get('button[aria-label="Retry"]').first().click()
+    const editor = () =>
+      cy
+        .get('textarea')
+        .not('[aria-label="Enter a tactic"]')
+        .should('be.focused')
+    editor().should('have.value', 'skip')
+
+    editor().type('{shift}{uparrow}')
+    editor().should('have.value', 'rw [h]')
+    cy.contains('History').parent().should('contain.text', '1/2')
+
+    editor().type('{shift}{uparrow}')
+    editor().should('have.value', 'skip')
+    cy.contains('History').parent().should('contain.text', '2/2')
+
+    editor().type('{shift}{downarrow}{shift}{downarrow}')
+    editor().should('have.value', 'skip')
     cy.contains('History').should('not.exist')
   })
 
