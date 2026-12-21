@@ -34,7 +34,8 @@ export function TileGrid({
   return (
     <div
       className={twMerge(
-        'grid content-start',
+        // room for the focus ring, a scrolling parent would cut it off
+        'grid content-start p-1',
         tab === InventoryTab.theorem
           ? 'grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]'
           : 'grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]',
@@ -103,7 +104,8 @@ export function InventoryItem({
         type="button"
         className={twMerge(
           'min-w-0 flex-1 cursor-pointer py-0.5 pl-6 text-left wrap-break-word',
-          'hover:underline',
+          // above the next row, which would cover the focus ring
+          'hover:underline focus-visible:relative',
         )}
         title={title}
         onClick={() => {

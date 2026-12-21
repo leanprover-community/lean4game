@@ -109,7 +109,8 @@ function TabBar() {
   return (
     <div
       className={twMerge(
-        'flex shrink-0 flex-wrap border-b border-(--border) font-bold',
+        // `px-1` leaves room for the focus ring, see `SubtabBar`
+        'flex shrink-0 flex-wrap border-b border-(--border) px-1 font-bold',
         hasSymbols && 'text-sm',
       )}
     >
@@ -151,7 +152,8 @@ function SubtabBar() {
   const recentTiles = useAtomValue(inventoryCurrentTabRecentTilesAtom)
   if (options.length < 2) return null
   return (
-    <div className="flex shrink-0 flex-wrap border-b border-(--border)">
+    // `px-1` leaves room for the focus ring, the panel would cut it off
+    <div className="flex shrink-0 flex-wrap border-b border-(--border) px-1">
       {options.map(category => (
         <Tab
           key={category}

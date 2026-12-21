@@ -35,7 +35,7 @@ export function SearchBox() {
           'min-w-0 flex-1 bg-primary/8 py-1.5 pr-8 pl-8 text-(--text-h)',
           focusBorders
             ? // the focus ring inside, the panel would cut it off around the input
-              'focus-visible:-outline-offset-3 focus-visible:shadow-[inset_0_0_0_4px_white]'
+              'focus-visible:focus-ring-inset'
             : 'outline-none focus-visible:shadow-none',
         )}
         onChange={e => setSearch(e.target.value)}

@@ -121,7 +121,8 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
       <div className="sticky top-0 z-10 h-0 shrink-0 self-end">
         <div
           className={twMerge(
-            'pt-4 pb-1 pl-1',
+            // `pr-1` leaves room for the focus ring
+            'pt-4 pr-1 pb-1 pl-1',
             !tall && 'overflow-hidden scrollbar-gutter-stable',
           )}
         >
@@ -174,6 +175,8 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
       <div
         className={twMerge(
           'min-h-0 grow overflow-auto pt-1 pr-8 pb-4 pl-4 scrollbar-gutter-stable',
+          // inside, the panel would cut it off
+          'focus-visible:focus-ring-inset',
           tall && 'shrink-0 overflow-visible',
         )}
         // on firefox focus already works correctly without, but it does not on chromium or safari
