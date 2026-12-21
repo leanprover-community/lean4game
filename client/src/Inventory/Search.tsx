@@ -2,7 +2,9 @@ import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtom, useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
+import { twMerge } from 'tailwind-merge'
 
+import { focusBordersAtom } from '../state/preferences-atoms'
 import { difficultyAtom } from '../state/progress-atoms'
 import {
   InventoryTab,
@@ -16,6 +18,7 @@ import { InventoryItem, sortTiles, TileGrid, tabTitles } from './InventoryItem'
 export function SearchBox() {
   const { t } = useTranslation()
   const [search, setSearch] = useAtom(inventorySearchAtom)
+  const focusBorders = useAtomValue(focusBordersAtom)
   return (
     <div className="relative flex shrink-0 items-center border-b border-(--border)">
       <FontAwesomeIcon
@@ -28,7 +31,10 @@ export function SearchBox() {
         aria-label={t('inventory.search')}
         autoComplete="off"
         spellCheck={false}
-        className="min-w-0 flex-1 bg-primary/8 py-1.5 pr-8 pl-8 text-(--text-h) outline-none"
+        className={twMerge(
+          'min-w-0 flex-1 bg-primary/8 py-1.5 pr-8 pl-8 text-(--text-h)',
+          !focusBorders && 'outline-none',
+        )}
         onChange={e => setSearch(e.target.value)}
         onKeyDown={e => {
           if (e.key === 'Escape') setSearch('')

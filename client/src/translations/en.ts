@@ -76,6 +76,8 @@ export const en = {
       'Unicode symbols are typed as abbreviations starting with this character, e.g. {{character}}to for →.',
     theme: 'Theme',
     themes: { light: 'Light', auto: 'Auto', dark: 'Dark' },
+    accessibility: 'Accessibility',
+    focusBorders: 'Show uniform focus borders',
     browserStorage: 'Browser Storage',
     browserStorageNote: 'Preferences are stored in the browser storage.',
     reset: 'Reset to default',

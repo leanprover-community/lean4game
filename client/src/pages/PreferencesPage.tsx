@@ -115,6 +115,14 @@ export function PreferencesPage() {
         />
       </Category>
 
+      <Category title={t('preferences.accessibility')}>
+        <Switch
+          checked={preferences.focusBorders}
+          onChange={focusBorders => update({ focusBorders })}
+          label={t('preferences.focusBorders')}
+        />
+      </Category>
+
       <Category title={t('preferences.browserStorage')}>
         <p>{t('preferences.browserStorageNote')}</p>
         <Button

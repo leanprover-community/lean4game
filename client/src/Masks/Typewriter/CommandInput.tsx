@@ -18,7 +18,7 @@ import {
   abbreviationSuggestions,
   useAbbreviations,
 } from '../../hooks/useAbbreviations'
-import { mobileAtom } from '../../state/preferences-atoms'
+import { focusBordersAtom, mobileAtom } from '../../state/preferences-atoms'
 import { codeFieldProps } from '../../utils/text-field'
 
 /**
@@ -113,6 +113,7 @@ export function CommandInput({
 }) {
   const { t } = useTranslation()
   const mobile = useAtomValue(mobileAtom)
+  const focusBorders = useAtomValue(focusBordersAtom)
   const abbreviations = useAbbreviations(ref, value, onChange)
 
   // grow with the content, up to a third of the window
@@ -151,7 +152,8 @@ export function CommandInput({
         placeholder={placeholder}
         className={twMerge(
           'min-h-7.5 min-w-0 flex-1 resize-none bg-(--bg) px-2.5 py-0.5',
-          'font-mono text-(--text-h) outline-none',
+          'font-mono text-(--text-h)',
+          !focusBorders && 'outline-none',
           'disabled:bg-gray-100 disabled:text-gray-500',
           'dark:disabled:bg-gray-800 dark:disabled:text-gray-400',
         )}
