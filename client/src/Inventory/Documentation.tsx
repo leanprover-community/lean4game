@@ -121,8 +121,7 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
       <div className="sticky top-0 z-10 h-0 shrink-0 self-end">
         <div
           className={twMerge(
-            // `pr-1` leaves room for the focus ring
-            'pt-4 pr-1 pb-1 pl-1',
+            'p-1 pt-4',
             !tall && 'overflow-hidden scrollbar-gutter-stable',
           )}
         >
@@ -175,7 +174,6 @@ export function Documentation({ tile }: { tile: ApiInventoryTile }) {
       <div
         className={twMerge(
           'min-h-0 grow overflow-auto pt-1 pr-8 pb-4 pl-4 scrollbar-gutter-stable',
-          // inside, the panel would cut it off
           'focus-visible:focus-ring-inset',
           tall && 'shrink-0 overflow-visible',
         )}

@@ -11,7 +11,6 @@ export function Switch({
   label: string
 }) {
   return (
-    // `relative` keeps the hidden checkbox inside, otherwise it can make the page scroll
     <label className="relative inline-flex cursor-pointer items-center gap-3">
       <input
         type="checkbox"

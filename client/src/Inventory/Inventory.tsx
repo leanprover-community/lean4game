@@ -151,7 +151,6 @@ function SubtabBar() {
   const recentTiles = useAtomValue(inventoryCurrentTabRecentTilesAtom)
   if (options.length < 2) return null
   return (
-    // `px-1` leaves room for the focus ring, the panel would cut it off
     <div className="flex shrink-0 flex-wrap border-b border-(--border) px-1">
       {options.map(category => (
         <Tab
@@ -182,7 +181,6 @@ function InventoryList() {
           tab={tab}
           tile={tile}
           recent={recentTiles.some(it => it.name === tile.name)}
-          // on the easiest difficulty, everything can be used
           enableAll={difficulty === 0}
         />
       ))}

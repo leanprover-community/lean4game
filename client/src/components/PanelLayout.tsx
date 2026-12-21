@@ -175,8 +175,7 @@ function PanelSeparator() {
       className={twMerge(
         'w-px bg-(--border)',
         focusBorders
-          ? // the line itself is the orange of the focus ring: 3px wide, white around
-            'focus-visible:bg-(--focus) focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:shadow-[0_0_0_2px_white]'
+          ? 'focus-visible:bg-(--focus) focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:shadow-[0_0_0_2px_white]'
           : 'outline-none focus-visible:bg-primary focus-visible:shadow-none',
         'data-[separator=active]:bg-primary data-[separator=hover]:bg-primary',
       )}

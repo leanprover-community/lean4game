@@ -99,10 +99,9 @@ function LevelLink({
       href={
         level > 0 ? gamePath(gameId, world, level) : gamePath(gameId, world)
       }
-      // Safari draws no outline on svg elements, so `FocusRing` shows the focus instead
       className={twMerge(
-        className,
         'group/link cursor-pointer no-underline outline-none',
+        className,
       )}
     >
       {children}
@@ -110,7 +109,7 @@ function LevelLink({
   )
 }
 
-/** The focus ring around a circle inside a `LevelLink`: white inside, orange outside */
+/** inside the SVG we need to add focus border manually, in particular for safari */
 function FocusRing({
   cx,
   cy,
@@ -120,7 +119,6 @@ function FocusRing({
   cy: number
   radius: number
 }) {
-  // one pixel on the screen, as the svg is scaled by `ds`
   const px = 1 / ds
   return (
     <g className="pointer-events-none invisible fill-none group-focus-visible/link:visible">
