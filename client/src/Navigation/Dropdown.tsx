@@ -20,7 +20,7 @@ export function Dropdown({
     <div
       className={twMerge(
         'absolute top-full right-0 z-10 flex-col max-h-[calc(100dvh-100%)]',
-        'overflow-y-auto overscroll-contain rounded-bl-lg bg-primary py-1',
+        'overflow-y-auto overscroll-contain rounded-bl-lg bg-primary p-1',
         'shadow-lg *:justify-start *:rounded-none',
         className,
       )}

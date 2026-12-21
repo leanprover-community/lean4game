@@ -10,6 +10,8 @@ export interface Preferences {
   showLockedInventory: boolean
   /** The character starting a unicode abbreviation like `\to` */
   abbreviationCharacter: string
+  /** Enable all focus borders */
+  focusBorders: boolean
 }
 
 export function getWindowDimensions() {
@@ -24,6 +26,7 @@ const defaultPreferences: Preferences = {
   theme: 'auto',
   showLockedInventory: true,
   abbreviationCharacter: '\\',
+  focusBorders: false,
 }
 
 /**
@@ -67,6 +70,9 @@ export const mobileAtom = atom(get => {
 
 /** The colour theme */
 export const themeAtom = atom(get => get(preferencesAtom).theme)
+
+/** Enable all focus borders */
+export const focusBordersAtom = atom(get => get(preferencesAtom).focusBorders)
 
 /** The character starting a unicode abbreviation */
 export const abbreviationCharacterAtom = atom(

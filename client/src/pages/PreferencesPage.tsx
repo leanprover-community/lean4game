@@ -115,6 +115,15 @@ export function PreferencesPage() {
         />
       </Category>
 
+      <Category title={t('preferences.accessibility')}>
+        <Switch
+          checked={preferences.focusBorders}
+          onChange={focusBorders => update({ focusBorders })}
+          label={t('preferences.focusBorders')}
+        />
+        <p>{t('preferences.focusBordersDescription')}</p>
+      </Category>
+
       <Category title={t('preferences.browserStorage')}>
         <p>{t('preferences.browserStorageNote')}</p>
         <Button
@@ -165,15 +174,16 @@ function Choice<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex self-start overflow-hidden rounded border border-primary"
+      className={twMerge(
+        'inline-flex self-start overflow-hidden rounded border border-primary',
+        'has-focus-visible:focus-ring',
+      )}
     >
       {options.map(option => (
         <label
           key={option.value}
           className={twMerge(
             'cursor-pointer px-4 py-2 has-checked:bg-primary has-checked:text-white',
-            'has-focus-visible:outline-2 has-focus-visible:-outline-offset-4',
-            'has-focus-visible:outline-white',
           )}
         >
           <input

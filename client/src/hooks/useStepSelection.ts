@@ -2,6 +2,7 @@ import { useAtom, useAtomValue } from 'jotai'
 import { type FocusEvent, type RefObject, useEffect } from 'react'
 
 import { selectedStepAtom } from '../Chat/chat-atoms'
+import { focusBordersAtom } from '../state/preferences-atoms'
 import { currentStepAtom } from '../state/proof-atoms'
 
 /** The attribute marking the elements of a step, i.e. a proof step and its hints */
@@ -19,6 +20,7 @@ export function isInStep(element: EventTarget | null) {
 export function useStepSelection(step: number) {
   const [selectedStep, setSelectedStep] = useAtom(selectedStepAtom)
   const currentStep = useAtomValue(currentStepAtom)
+  const focusBorders = useAtomValue(focusBordersAtom)
   return {
     props: {
       tabIndex: 0,
@@ -31,7 +33,7 @@ export function useStepSelection(step: number) {
     },
     // `currentStep` might be -1
     selected: (selectedStep ?? Math.max(currentStep, 0)) === step,
-    className: 'outline-none',
+    className: focusBorders ? '' : 'outline-none focus-visible:shadow-none',
   }
 }
 

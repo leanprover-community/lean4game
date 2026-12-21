@@ -11,7 +11,7 @@ export function Switch({
   label: string
 }) {
   return (
-    <label className="inline-flex cursor-pointer items-center gap-3">
+    <label className="relative inline-flex cursor-pointer items-center gap-3">
       <input
         type="checkbox"
         role="switch"
@@ -24,8 +24,7 @@ export function Switch({
         className={twMerge(
           // the track
           'relative h-6 w-11 shrink-0 rounded-full bg-gray-300 transition-colors',
-          'peer-checked:bg-primary peer-focus-visible:outline-2',
-          'peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary',
+          'peer-checked:bg-primary peer-focus-visible:focus-ring',
           // the knob
           'after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full',
           'after:bg-white after:shadow after:transition-transform',

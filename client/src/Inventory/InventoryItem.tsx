@@ -34,7 +34,7 @@ export function TileGrid({
   return (
     <div
       className={twMerge(
-        'grid content-start',
+        'grid content-start p-1',
         tab === InventoryTab.theorem
           ? 'grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]'
           : 'grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]',
@@ -103,7 +103,7 @@ export function InventoryItem({
         type="button"
         className={twMerge(
           'min-w-0 flex-1 cursor-pointer py-0.5 pl-6 text-left wrap-break-word',
-          'hover:underline',
+          'hover:underline focus-visible:relative',
         )}
         title={title}
         onClick={() => {
@@ -120,7 +120,6 @@ export function InventoryItem({
       {insertable && (
         <button
           type="button"
-          // like the names of the hypotheses in the goal
           className={twMerge(
             'mr-1 flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center',
             'rounded border border-(--text) text-xs text-gray-400 hover:text-primary',
@@ -130,11 +129,8 @@ export function InventoryItem({
           onClick={() =>
             insert(
               isTactic
-                ? // games built before templates existed have none
-                  { kind: 'tactic', template: tile.insert ?? `${tile.name} $+` }
-                : // by default the full name, e.g. `Nat.add_comm`, the display name
-                  // might not be Lean
-                  { kind: 'name', name: tile.insert ?? tile.name },
+                ? { kind: 'tactic', template: tile.insert ?? `${tile.name} $+` } // backwards compat: older games might have none
+                : { kind: 'name', name: tile.insert ?? tile.name },
             )
           }
         >
