@@ -17,21 +17,22 @@
 - Code quality and maintainability is very important. Prefer code understandability where possible.
 - New dependencies should be considered carefully before adding them. Are they actively maintained?
   Are they easy to use?
-- Keep the documentation updated. It should be kept concise. It's better not to add
-  large text blocks unless explicitly instructed.
-- Functions should have a short (1-2 lines) docstring, `/**  */` for TS, `/--  -/` for Lean. It should only
-  mention the most important part for understanding what the function is for and not mention every
-  special case.
-- Comments should be used sparsely. Only use them to describe something unexpected and keep it concise.
-- Use `// TODO:` or `-- TODO:` for deliberate places which should be addressed later.
-- check `npm run lint` and run `npm run fmt`
+- check `npm run lint` and run `npm run fmt`.
+
+### Comments & documentation
+
+- Do not add comments or docstrings automatically. These should only be added manually.
+- Only update mechnaical parts of the documentation, like keeping lists and tables complete.
+  Do not write documentation automatically, but do flag outdatedc documentation so it can be updated
+  manually.
+- Use `// TODO:` or `-- TODO:` to mark places which need to be addressed later.
 
 ### Typescript
 
 Patterns to avoid:
 
-- `export default`, unless necessary, e.g. in config files or for lazy-loading
-- `const f = () => {}`; use `function f() {}` instead and prefer functional React-components
+- `export default`, unless necessary, e.g. in config files or for lazy-loading.
+- `const f = () => {}`; use `function f() {}` instead and prefer functional React-components.
 
 ## Commits
 

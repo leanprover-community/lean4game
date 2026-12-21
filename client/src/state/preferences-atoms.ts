@@ -10,7 +10,7 @@ export interface Preferences {
   showLockedInventory: boolean
   /** The character starting a unicode abbreviation like `\to` */
   abbreviationCharacter: string
-  /** Whether elements which hide their focus border by default show it */
+  /** Enable all focus borders */
   focusBorders: boolean
 }
 
@@ -71,7 +71,7 @@ export const mobileAtom = atom(get => {
 /** The colour theme */
 export const themeAtom = atom(get => get(preferencesAtom).theme)
 
-/** Whether elements which hide their focus border by default show it */
+/** Enable all focus borders */
 export const focusBordersAtom = atom(get => get(preferencesAtom).focusBorders)
 
 /** The character starting a unicode abbreviation */

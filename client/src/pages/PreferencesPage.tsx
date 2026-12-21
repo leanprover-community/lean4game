@@ -174,7 +174,6 @@ function Choice<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      // around the whole group, as `overflow-hidden` would cut it off around an option
       className={twMerge(
         'inline-flex self-start overflow-hidden rounded border border-primary',
         'has-focus-visible:focus-ring',

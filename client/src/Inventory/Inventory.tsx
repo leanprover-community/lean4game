@@ -109,7 +109,6 @@ function TabBar() {
   return (
     <div
       className={twMerge(
-        // `px-1` leaves room for the focus ring, see `SubtabBar`
         'flex shrink-0 flex-wrap border-b border-(--border) px-1 font-bold',
         hasSymbols && 'text-sm',
       )}

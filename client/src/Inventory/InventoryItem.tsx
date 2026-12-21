@@ -104,7 +104,6 @@ export function InventoryItem({
         type="button"
         className={twMerge(
           'min-w-0 flex-1 cursor-pointer py-0.5 pl-6 text-left wrap-break-word',
-          // above the next row, which would cover the focus ring
           'hover:underline focus-visible:relative',
         )}
         title={title}

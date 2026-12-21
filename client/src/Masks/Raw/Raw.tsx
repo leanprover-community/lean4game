@@ -135,7 +135,6 @@ export function Raw() {
                 'block min-h-[calc(3lh+1rem)] w-full resize-none rounded-sm',
                 'border-0 bg-(--code-bg) p-2 [font:inherit] text-inherit',
                 'field-sizing-content',
-                // otherwise the global focus style
                 !focusBorders &&
                   'focus:ring-1 focus:ring-primary focus:outline-none',
               )}

@@ -34,8 +34,7 @@ export function SearchBox() {
         className={twMerge(
           'min-w-0 flex-1 bg-primary/8 py-1.5 pr-8 pl-8 text-(--text-h)',
           focusBorders
-            ? // the focus ring inside, the panel would cut it off around the input
-              'focus-visible:focus-ring-inset'
+            ? 'focus-visible:focus-ring-inset'
             : 'outline-none focus-visible:shadow-none',
         )}
         onChange={e => setSearch(e.target.value)}
