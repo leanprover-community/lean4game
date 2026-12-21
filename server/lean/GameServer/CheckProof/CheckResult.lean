@@ -55,6 +55,9 @@ structure CheckDiagnostic where
   /-- 0-based line relative to the first tactic -/
   line : Nat
   character : Nat
+  /-- The end of the range of the message, in the same form as `line` and `character` -/
+  endLine : Nat
+  endCharacter : Nat
   deriving FromJson, ToJson
 
 def CheckDiagnostic.ofInteractive (proofStartLine : Nat) (diag : InteractiveDiagnostic) :
@@ -67,6 +70,8 @@ def CheckDiagnostic.ofInteractive (proofStartLine : Nat) (diag : InteractiveDiag
   message := diag.toDiagnostic.message
   line := diag.range.start.line - proofStartLine
   character := diag.range.start.character
+  endLine := diag.range.end.line - proofStartLine
+  endCharacter := diag.range.end.character
 
 structure CheckStep where
   /-- The tactic of this step. Empty for the initial state. -/

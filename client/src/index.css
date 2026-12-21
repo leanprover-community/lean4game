@@ -115,6 +115,13 @@ stay readable.
   --bg: light-dark(#fff, #16171d);
   --border: light-dark(#e5e4e7, #2e303a);
   --code-bg: light-dark(#f4f3ec, #1f2028);
+  /* syntax highlighting of Lean code, at least 4.5:1 on the backgrounds above */
+  --code-keyword: light-dark(#8a2ea6, #d4a3f5);
+  --code-tactic: light-dark(#0a65a0, #5ec6f2);
+  --code-comment: light-dark(#66705f, #8f9a88);
+  --code-number: light-dark(#9a4d00, #f2a65e);
+  --code-string: light-dark(#2b7230, #8fd494);
+  --code-symbol: light-dark(#a82d63, #f28fb8);
   /* every second section of the landing page */
   --section-bg: light-dark(#f8f9fa, #1c1d24);
   --accent: light-dark(#1070b0, #00b0e0);
