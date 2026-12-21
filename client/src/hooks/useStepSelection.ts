@@ -33,7 +33,7 @@ export function useStepSelection(step: number) {
     },
     // `currentStep` might be -1
     selected: (selectedStep ?? Math.max(currentStep, 0)) === step,
-    className: focusBorders ? '' : 'outline-none',
+    className: focusBorders ? '' : 'outline-none focus-visible:shadow-none',
   }
 }
 

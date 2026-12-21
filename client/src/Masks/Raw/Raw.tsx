@@ -12,6 +12,7 @@ import { GoalTabs } from '../../GoalView/GoalTabs'
 import { HoverProvider } from '../../GoalView/HoverCode'
 import { useAbbreviations } from '../../hooks/useAbbreviations'
 import { useFocusOnLevelOpen } from '../../hooks/useFocusOnLevelOpen'
+import { focusBordersAtom } from '../../state/preferences-atoms'
 import { proofOfCode } from '../../state/progress-schema'
 import {
   currentStepAtom,
@@ -104,6 +105,8 @@ export function Raw() {
   const entries = useTranscriptEntries(text)
   const messageLines = new Set(entries.map(entry => entry.line))
 
+  const focusBorders = useAtomValue(focusBordersAtom)
+
   // focus input when page loaded
   useFocusOnLevelOpen(textareaRef, true)
 
@@ -131,7 +134,10 @@ export function Raw() {
               className={twMerge(
                 'block min-h-[calc(3lh+1rem)] w-full resize-none rounded-sm',
                 'border-0 bg-(--code-bg) p-2 [font:inherit] text-inherit',
-                'field-sizing-content focus:ring-1 focus:ring-primary focus:outline-none',
+                'field-sizing-content',
+                // otherwise the global focus style
+                !focusBorders &&
+                  'focus:ring-1 focus:ring-primary focus:outline-none',
               )}
               aria-label={t('masks.proof')}
               value={text}

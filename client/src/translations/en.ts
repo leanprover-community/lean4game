@@ -78,6 +78,8 @@ export const en = {
     themes: { light: 'Light', auto: 'Auto', dark: 'Dark' },
     accessibility: 'Accessibility',
     focusBorders: 'Show uniform focus borders',
+    focusBordersDescription:
+      'Activates focus borders, where they are disabled or customised by default: input fields, chat messages, typewriter steps, …',
     browserStorage: 'Browser Storage',
     browserStorageNote: 'Preferences are stored in the browser storage.',
     reset: 'Reset to default',

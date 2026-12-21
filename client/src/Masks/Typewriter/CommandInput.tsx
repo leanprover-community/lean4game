@@ -153,7 +153,7 @@ export function CommandInput({
         className={twMerge(
           'min-h-7.5 min-w-0 flex-1 resize-none bg-(--bg) px-2.5 py-0.5',
           'font-mono text-(--text-h)',
-          !focusBorders && 'outline-none',
+          !focusBorders && 'outline-none focus-visible:shadow-none',
           'disabled:bg-gray-100 disabled:text-gray-500',
           'dark:disabled:bg-gray-800 dark:disabled:text-gray-400',
         )}

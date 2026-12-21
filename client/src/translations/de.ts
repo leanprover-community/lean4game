@@ -81,6 +81,9 @@ export const de: DeepPartialTranslation<typeof en> = {
     themes: { light: 'Hell', auto: 'Auto', dark: 'Dunkel' },
     accessibility: 'Barrierefreiheit',
     focusBorders: 'einheitliche Fokusrahmen anzeigen',
+    focusBordersDescription:
+      'Aktiviert Fokusrahmen, wo diese standarmässig deaktiviert oder abgeändert sind: Eingabefelder, Chat-Nachrichten, Typewriter-Schritte, …',
+
     browserStorage: 'Browserspeicher',
     browserStorageNote: 'Einstellungen werden im Browserspeicher gespeichert.',
     reset: 'Auf Standard zurücksetzen',

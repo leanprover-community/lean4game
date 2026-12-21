@@ -121,6 +121,7 @@ export function PreferencesPage() {
           onChange={focusBorders => update({ focusBorders })}
           label={t('preferences.focusBorders')}
         />
+        <p>{t('preferences.focusBordersDescription')}</p>
       </Category>
 
       <Category title={t('preferences.browserStorage')}>
@@ -173,15 +174,17 @@ function Choice<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex self-start overflow-hidden rounded border border-primary"
+      // around the whole group, as `overflow-hidden` would cut it off around an option
+      className={twMerge(
+        'inline-flex self-start overflow-hidden rounded border border-primary',
+        'has-focus-visible:focus-ring',
+      )}
     >
       {options.map(option => (
         <label
           key={option.value}
           className={twMerge(
             'cursor-pointer px-4 py-2 has-checked:bg-primary has-checked:text-white',
-            'has-focus-visible:outline-2 has-focus-visible:-outline-offset-4',
-            'has-focus-visible:outline-white',
           )}
         >
           <input

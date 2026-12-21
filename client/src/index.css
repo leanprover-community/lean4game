@@ -88,6 +88,11 @@ stay readable.
     padding: 4px 8px;
     background: var(--code-bg);
   }
+
+  /* the same in every browser; elements with their own focus style override it */
+  :focus-visible {
+    @apply focus-ring;
+  }
 }
 
 /* `dark:` follows the `theme` preference, or the system if it is `auto` */
@@ -100,6 +105,16 @@ stay readable.
       @slot;
     }
   }
+}
+
+/*
+The focus style, also for elements showing the focus of a hidden input. The outline is
+painted above the shadow, so it has a white line of 1px on both sides.
+*/
+@utility focus-ring {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px white;
 }
 
 /* `flex-col` implies `flex`, so `flex flex-col` can be shortened to `flex-col` */
@@ -118,6 +133,8 @@ stay readable.
   /* every second section of the landing page */
   --section-bg: light-dark(#f8f9fa, #1c1d24);
   --accent: light-dark(#1070b0, #00b0e0);
+  /* the focus outline, distinct from the accent and the background */
+  --focus: light-dark(#c2410c, #fb923c);
   --accent-bg: light-dark(rgba(16, 112, 176, 0.1), rgba(0, 176, 224, 0.15));
   --accent-border: light-dark(rgba(16, 112, 176, 0.5), rgba(0, 176, 224, 0.5));
   --shadow:

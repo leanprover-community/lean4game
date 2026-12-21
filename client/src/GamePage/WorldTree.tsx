@@ -99,10 +99,46 @@ function LevelLink({
       href={
         level > 0 ? gamePath(gameId, world, level) : gamePath(gameId, world)
       }
-      className={twMerge(className, 'cursor-pointer no-underline')}
+      // Safari draws no outline on svg elements, so `FocusRing` shows the focus instead
+      className={twMerge(
+        className,
+        'group/link cursor-pointer no-underline outline-none',
+      )}
     >
       {children}
     </Link>
+  )
+}
+
+/** The focus ring around a circle inside a `LevelLink`: white inside, orange outside */
+function FocusRing({
+  cx,
+  cy,
+  radius,
+}: {
+  cx: number
+  cy: number
+  radius: number
+}) {
+  // one pixel on the screen, as the svg is scaled by `ds`
+  const px = 1 / ds
+  return (
+    <g className="pointer-events-none invisible fill-none group-focus-visible/link:visible">
+      <circle
+        cx={cx}
+        cy={cy}
+        r={radius + 0.5 * px}
+        strokeWidth={px}
+        className="stroke-white"
+      />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={radius + 2 * px}
+        strokeWidth={2 * px}
+        className="stroke-(--focus)"
+      />
+    </g>
   )
 }
 
@@ -207,6 +243,7 @@ function LevelIcon({
         cy={y}
         r={r}
       />
+      <FocusRing cx={x} cy={y} radius={r} />
       <foreignObject
         x={x}
         y={y}
@@ -303,6 +340,7 @@ function WorldIcon({
               : 'fill-gray-400'
         }
       />
+      <FocusRing cx={s * position.x} cy={s * position.y} radius={R} />
       {unlocked && !completed && (
         <PlayIcon cx={s * position.x} cy={s * position.y} size={0.45 * R} />
       )}
