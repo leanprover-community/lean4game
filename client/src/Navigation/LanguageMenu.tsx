@@ -31,6 +31,7 @@ export function LanguageButton({
       title={
         open ? t('appBar.closeLanguageMenu') : t('appBar.openLanguageMenu')
       }
+      expanded={open}
       onClick={onToggle}
     />
   )
