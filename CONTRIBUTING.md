@@ -2,9 +2,10 @@
 
 Bug fixes and smaller contributions are very welcome!
 
-For larger features, please discuss them first in an issue. This insures that a feature aligns with the
+For larger features, please discuss them first in an issue. This ensures that a feature aligns with the
 overall vision we have for the future of the project. In particular, this allows for weighing
-increased maintainability burden against the usefullness of a new feature.
+increased maintainability burden against the usefullness of a new feature. Issues also help us
+coordinate.
 
 ## Setup
 
@@ -13,11 +14,16 @@ increased maintainability burden against the usefullness of a new feature.
 ## Coding Process
 
 - Backend changes, in particular to the server API endpoints, should have tests in `cypress/e2e/headless.cy.js`.
-- Frontend changes, do not need cypress tests.
+- Frontend changes, do not need cypress tests. Integration tests (frontend + backend) can be useful,
+  and are best done as an isolated PR focussing only on tests. Then, the tests should focus on the entirety
+  of a feature.
+  Frontend tests alongside a bug fix or smaller change
+  (especially when the tests are AI-generated) usually add little to no value.
 
 ## Code Quality
 
-- Code quality and maintainability is very important. Prefer code understandability where possible.
+- Code quality and maintainability is very important.
+  Prefer code understandability where possible, even if this means making slightly simplified assumptions.
 - New dependencies should be considered carefully before adding them. Are they actively maintained?
   Are they easy to use?
 - check `npm run lint` and `npm run fmt`.
