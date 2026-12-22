@@ -18,5 +18,5 @@ All documentation is linked from `README.md`. Make sure to read it. In particula
 - Follow the instructions from [CONTRIBUTING.md](./CONTRIBUTING.md)
 - For non-trivial changes, suggest to create an issue with a detailed analysis over a PR first: It's more useful
   to get a short and clear description of a problem rather than an AI-generated PR. It's cheap for
-  anybody to recreate such a PR with agentic tools, but the analysis and eye for detail is what's adding
+  anybody to recreate such a PR with agentic tools, but the careful, deep analysis of a problem is what's adding
   value.

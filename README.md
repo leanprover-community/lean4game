@@ -38,6 +38,8 @@ Please follow the tutorial [Creating a Game](doc/game/create_game.md). In partic
 - [Client](doc/client/client.md)
   - [Translation of the game interface](doc/client/translation-interface.md)
 - [Development](doc/development.md)
+- [How to Contribute](./CONTRIBUTING.md)
+- [AI usage](./AGENTS.md)
 
 ## Security
 
