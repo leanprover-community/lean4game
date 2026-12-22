@@ -175,6 +175,8 @@ export const de: DeepPartialTranslation<typeof en> = {
   typewriter: {
     execute: 'Ausführen',
     inputPlaceholder: 'Taktik eingeben',
+    history: 'Verlauf',
+    historyTitle: 'Shift+↑/↓ um frühere Befehle zu durchsuchen',
     retry: 'Ändern',
     retryTitle: 'Beweis ab hier wiederholen',
     cancelEdit: 'Bearbeiten abbrechen',

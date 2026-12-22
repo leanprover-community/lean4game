@@ -1,10 +1,12 @@
 import {
+  faClockRotateLeft,
   faSpinner,
   faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtomValue } from 'jotai'
 import {
+  type KeyboardEvent,
   type ReactNode,
   type RefObject,
   type SyntheticEvent,
@@ -82,7 +84,9 @@ export function AbbreviationBar({
  * execute button. Used for the input line at the bottom and for editing earlier steps.
  * Enter or the button submits it, Ctrl+Enter (or Shift+Enter) starts a new line, Escape
  * calls `onCancel`, Tab completes a unicode abbreviation like `\to`. It grows with its
- * content. `children` are further buttons after the execute button, `className` places it.
+ * content. `children` are further buttons after the execute button, or absolutely
+ * positioned decorations of the frame; `className` places it. `onKeyDown` sees the keys
+ * first and takes one by calling `preventDefault`.
  */
 export function CommandInput({
   ref,
@@ -92,6 +96,7 @@ export function CommandInput({
   onCancel,
   onSelectionChange,
   onFocus,
+  onKeyDown,
   disabled,
   pending = false,
   placeholder,
@@ -105,6 +110,7 @@ export function CommandInput({
   onCancel?: () => void
   onSelectionChange?: (selection: [number, number]) => void
   onFocus?: () => void
+  onKeyDown?: (ev: KeyboardEvent<HTMLTextAreaElement>) => void
   disabled: boolean
   pending?: boolean
   placeholder?: string
@@ -168,6 +174,8 @@ export function CommandInput({
         onCompositionStart={() => abbreviations.compositionStart()}
         onCompositionEnd={() => abbreviations.compositionEnd()}
         onKeyDown={ev => {
+          onKeyDown?.(ev)
+          if (ev.defaultPrevented) return
           if (ev.key === 'Escape' && onCancel) {
             ev.preventDefault()
             onCancel()
@@ -216,6 +224,34 @@ export function CommandInput({
       </button>
       {children}
     </form>
+  )
+}
+
+/**
+ * A tab on top of a `CommandInput` while browsing the earlier commands, showing which one
+ * is shown, e.g. "History 3/12", see `useCommandHistory`
+ */
+export function HistoryTab({
+  position: [n, total],
+}: {
+  position: [number, number]
+}) {
+  const { t } = useTranslation()
+  return (
+    <div
+      className={twMerge(
+        'absolute left-2 bottom-full z-10 flex items-center gap-1.5 rounded-t-md',
+        'bg-primary px-2.5 pt-1 pb-0.5 text-xs text-white',
+      )}
+      title={t('typewriter.historyTitle')}
+      aria-live="polite"
+    >
+      <FontAwesomeIcon icon={faClockRotateLeft} />
+      <span>{t('typewriter.history')}</span>
+      <span className="font-mono tabular-nums">
+        {n}/{total}
+      </span>
+    </div>
   )
 }
 
