@@ -1,9 +1,10 @@
 import './i18n'
-import { useAtomValue } from 'jotai'
+import { useAtomValue, useSetAtom } from 'jotai'
 
 import { NotFound } from './ErrorPage/NotFound'
 import { GamePage } from './GamePage/GamePage'
 import { useDocumentTitle } from './hooks/useDocumentTitle'
+import { useEscToClose } from './hooks/useEscToClose'
 import { useKeyboardViewport } from './hooks/useKeyboardViewport'
 import { useLanguageInUrl } from './hooks/useLanguageInUrl'
 import { useTheme } from './hooks/useTheme'
@@ -16,8 +17,12 @@ import { LevelPage } from './pages/LevelPage'
 import { PreferencesPage } from './pages/PreferencesPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { WorldPage } from './pages/WorldPage'
-import { canonicalGamePathEffect, routeAtom } from './state/location-atoms'
-import { lastPageEffect } from './state/navigation-atoms'
+import {
+  canonicalGamePathEffect,
+  isMenuPage,
+  routeAtom,
+} from './state/location-atoms'
+import { lastPageEffect, leaveMenuPageAtom } from './state/navigation-atoms'
 import { stopLeanOnLandingEffect } from './state/proof-atoms'
 
 export function App() {
@@ -28,6 +33,9 @@ export function App() {
   useTheme()
   useDocumentTitle()
   useKeyboardViewport()
+  const route = useAtomValue(routeAtom)
+  const leaveMenuPage = useSetAtom(leaveMenuPageAtom)
+  useEscToClose(leaveMenuPage, isMenuPage(route))
   return (
     <>
       <AppBar />
