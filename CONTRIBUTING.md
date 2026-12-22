@@ -1,11 +1,14 @@
 # Contributing
 
-Bug fixes and smaller contributions are very welcome!
+Translations, bug fixes and smaller contributions are very welcome!
 
-For larger features, please discuss them first in an issue. This ensures that a feature aligns with the
-overall vision we have for the future of the project. In particular, this allows for weighing
-increased maintainability burden against the usefullness of a new feature. Issues also help us
-coordinate.
+For larger changes or new features, please discuss them first in an issue.
+
+This ensures that a feature aligns with the
+overall vision we have for the future of the project and helps us coordinate.
+
+For example, it might be necessary to weigh an
+increased maintenance burden against the gains from a new feature.
 
 ## Setup
 
@@ -44,5 +47,5 @@ Patterns to avoid:
 
 ## Commits
 
-- in particular, ensure `server/config.json` and `ecosystem.config.cjs` do not contain any personal information.
-  (These are config files which a deployment then overrides)
+- Ensure that files, in particular the deployment configurations `server/config.json` and `ecosystem.config.cjs`,
+  do not contain any personal information.
