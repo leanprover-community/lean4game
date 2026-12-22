@@ -34,22 +34,24 @@ export function Inventory() {
   const searching = useAtomValue(inventorySearchResultsAtom) !== undefined
   return (
     <div className="relative flex-col h-full text-left">
-      <SearchBox />
-      {searching ? (
-        <SearchResults />
-      ) : (
-        <>
-          <TabBar />
-          {symbolsOpen ? (
-            <SymbolList symbols={symbols} />
-          ) : (
-            <>
-              <SubtabBar />
-              <InventoryList />
-            </>
-          )}
-        </>
-      )}
+      <div className="flex-col min-h-0 flex-1" inert={doc !== null}>
+        <SearchBox />
+        {searching ? (
+          <SearchResults />
+        ) : (
+          <>
+            <TabBar />
+            {symbolsOpen ? (
+              <SymbolList symbols={symbols} />
+            ) : (
+              <>
+                <SubtabBar />
+                <InventoryList />
+              </>
+            )}
+          </>
+        )}
+      </div>
       {doc && <Documentation tile={doc} />}
     </div>
   )
@@ -109,7 +111,7 @@ function TabBar() {
   return (
     <div
       className={twMerge(
-        'flex shrink-0 flex-wrap border-b border-(--border) font-bold',
+        'flex shrink-0 flex-wrap border-b border-(--border) px-1 font-bold',
         hasSymbols && 'text-sm',
       )}
     >
@@ -151,7 +153,7 @@ function SubtabBar() {
   const recentTiles = useAtomValue(inventoryCurrentTabRecentTilesAtom)
   if (options.length < 2) return null
   return (
-    <div className="flex shrink-0 flex-wrap border-b border-(--border)">
+    <div className="flex shrink-0 flex-wrap border-b border-(--border) px-1">
       {options.map(category => (
         <Tab
           key={category}
@@ -181,7 +183,6 @@ function InventoryList() {
           tab={tab}
           tile={tile}
           recent={recentTiles.some(it => it.name === tile.name)}
-          // on the easiest difficulty, everything can be used
           enableAll={difficulty === 0}
         />
       ))}

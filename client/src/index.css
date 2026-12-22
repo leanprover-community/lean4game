@@ -27,7 +27,6 @@
 
   --color-primary: #1070b0;
 
-  /* the offset shadow of the game tiles on the landing page */
   --shadow-tile: 5px 5px 8px var(--color-neutral-400);
 
   /* error messages, e.g. `border-error bg-error-bg` */
@@ -88,9 +87,12 @@ stay readable.
     padding: 4px 8px;
     background: var(--code-bg);
   }
+
+  :focus-visible {
+    @apply focus-ring;
+  }
 }
 
-/* `dark:` follows the `theme` preference, or the system if it is `auto` */
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {
     @slot;
@@ -102,22 +104,87 @@ stay readable.
   }
 }
 
-/* `flex-col` implies `flex`, so `flex flex-col` can be shortened to `flex-col` */
+@utility focus-ring {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px white;
+}
+
+@utility focus-ring-inset {
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 4px white;
+}
+
+/* style for the rules slider to look the same across different browsers. */
+@utility range-slider {
+  --track: 6px;
+  --thumb: calc(var(--track) - 2px);
+  --thumb-ring: 5px;
+  --fill-stop: calc(var(--track) / 2 + (100% - var(--track)) * var(--fill, 0));
+  --track-bg:
+    linear-gradient(
+        to top,
+        var(--color-primary) var(--fill-stop),
+        transparent var(--fill-stop)
+      )
+      border-box,
+    linear-gradient(
+        light-dark(var(--color-neutral-100), var(--color-neutral-700)) 0 0
+      )
+      padding-box,
+    light-dark(var(--color-neutral-300), var(--color-neutral-500)) border-box;
+  appearance: none;
+  background: transparent;
+
+  /* Chromium, Safari */
+  &::-webkit-slider-runnable-track {
+    box-sizing: border-box;
+    block-size: var(--track);
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    background: var(--track-bg);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 var(--thumb-ring) var(--color-primary);
+  }
+
+  /* Firefox */
+  &::-moz-range-track {
+    box-sizing: border-box;
+    block-size: var(--track);
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    background: var(--track-bg);
+  }
+  &::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: none;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 var(--thumb-ring) var(--color-primary);
+  }
+}
+
 @utility flex-col {
   display: flex;
   flex-direction: column;
 }
 
 :root {
-  /* light and dark colours, see the `theme` preference */
   --text: light-dark(#6b6375, #9ca3af);
   --text-h: light-dark(#08060d, #f3f4f6);
   --bg: light-dark(#fff, #16171d);
   --border: light-dark(#e5e4e7, #2e303a);
   --code-bg: light-dark(#f4f3ec, #1f2028);
-  /* every second section of the landing page */
   --section-bg: light-dark(#f8f9fa, #1c1d24);
   --accent: light-dark(#1070b0, #00b0e0);
+  --focus: light-dark(#c2410c, #fb923c);
   --accent-bg: light-dark(rgba(16, 112, 176, 0.1), rgba(0, 176, 224, 0.15));
   --accent-border: light-dark(rgba(16, 112, 176, 0.5), rgba(0, 176, 224, 0.5));
   --shadow:
@@ -130,7 +197,6 @@ stay readable.
 
   font: 16px/1.45 var(--sans);
   letter-spacing: 0.18px;
-  /* `light-dark()` follows the system, unless the player chose a theme */
   color-scheme: light dark;
   color: var(--text);
   background: var(--bg);

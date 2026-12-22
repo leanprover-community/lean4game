@@ -124,6 +124,7 @@ export function AppBar() {
             <NavButton
               icon={navOpen ? faXmark : faBars}
               title={navOpen ? t('appBar.closeMenu') : t('appBar.openMenu')}
+              expanded={navOpen}
               onClick={toggleNav}
             />
           </div>
@@ -151,6 +152,7 @@ export function AppBar() {
             <NavButton
               icon={navOpen ? faXmark : faBars}
               title={navOpen ? t('appBar.closeMenu') : t('appBar.openMenu')}
+              expanded={navOpen}
               onClick={toggleNav}
             />
           </div>

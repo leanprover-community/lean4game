@@ -25,7 +25,7 @@ import {
   panelSizesAtom,
   rightPanelOpenAtom,
 } from '../state/layout-atoms'
-import { mobileAtom } from '../state/preferences-atoms'
+import { focusBordersAtom, mobileAtom } from '../state/preferences-atoms'
 
 type Side = 'left' | 'right'
 
@@ -169,10 +169,14 @@ function SidePanel({
 }
 
 function PanelSeparator() {
+  const focusBorders = useAtomValue(focusBordersAtom)
   return (
     <Separator
       className={twMerge(
-        'w-px bg-(--border) outline-none focus-visible:bg-primary',
+        'w-px bg-(--border)',
+        focusBorders
+          ? 'focus-visible:bg-(--focus) focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:shadow-[0_0_0_2px_white]'
+          : 'outline-none focus-visible:bg-primary focus-visible:shadow-none',
         'data-[separator=active]:bg-primary data-[separator=hover]:bg-primary',
       )}
     />

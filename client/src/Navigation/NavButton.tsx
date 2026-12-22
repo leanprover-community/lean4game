@@ -17,6 +17,7 @@ type NavButtonProps = {
   href?: string
   onClick?: () => void
   disabled?: boolean
+  expanded?: boolean
   className?: string
 }
 
@@ -29,6 +30,7 @@ export function NavButton({
   href,
   onClick,
   disabled = false,
+  expanded,
   className,
 }: NavButtonProps) {
   const classes = twMerge(
@@ -79,6 +81,7 @@ export function NavButton({
       title={title}
       aria-label={ariaLabel}
       disabled={disabled}
+      aria-expanded={expanded}
       onClick={onClick}
     >
       {content}

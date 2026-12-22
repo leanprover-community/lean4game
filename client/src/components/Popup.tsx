@@ -4,6 +4,8 @@ import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
+import { useEscToClose } from '../hooks/useEscToClose'
+
 /**
  * A modal popup with a `title` and a close button. Closes with Escape and by clicking
  * outside of it.
@@ -22,6 +24,7 @@ export function Popup({
   const { t } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  useEscToClose(onClose, open)
 
   useEffect(() => {
     const dialog = dialogRef.current
