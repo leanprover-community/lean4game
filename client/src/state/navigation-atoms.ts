@@ -28,3 +28,12 @@ export const lastPageEffect = atomEffect((get, set) => {
   const search = location.searchParams?.toString()
   set(lastPageAtom, `${location.pathname ?? '/'}${search ? `?${search}` : ''}`)
 })
+
+export const leaveMenuPageAtom = atom(null, (get, set) => {
+  const url = new URL(get(lastPageAtom), window.location.href)
+  set(locationAtom, {
+    pathname: url.pathname,
+    searchParams: url.searchParams,
+    hash: '',
+  })
+})

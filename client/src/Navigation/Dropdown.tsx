@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 
+import { useEscToClose } from '../hooks/useEscToClose'
+
 /** A dropdown below the app bar, aligned to the right unless `className` says otherwise */
 export function Dropdown({
   open,
@@ -13,6 +15,7 @@ export function Dropdown({
   className?: string
   children: ReactNode
 }) {
+  useEscToClose(onClose, open)
   if (!open) return null
   return (
     // clicks on the (focusable) items bubble up here, also when triggered by keyboard
