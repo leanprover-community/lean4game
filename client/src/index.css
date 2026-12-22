@@ -115,6 +115,62 @@ stay readable.
   box-shadow: inset 0 0 0 4px white;
 }
 
+/* style for the rules slider to look the same across different browsers. */
+@utility range-slider {
+  --track: 6px;
+  --thumb: calc(var(--track) - 2px);
+  --thumb-ring: 5px;
+  --fill-stop: calc(var(--track) / 2 + (100% - var(--track)) * var(--fill, 0));
+  --track-bg:
+    linear-gradient(
+        to top,
+        var(--color-primary) var(--fill-stop),
+        transparent var(--fill-stop)
+      )
+      border-box,
+    linear-gradient(
+        light-dark(var(--color-neutral-100), var(--color-neutral-700)) 0 0
+      )
+      padding-box,
+    light-dark(var(--color-neutral-300), var(--color-neutral-500)) border-box;
+  appearance: none;
+  background: transparent;
+
+  /* Chromium, Safari */
+  &::-webkit-slider-runnable-track {
+    box-sizing: border-box;
+    block-size: var(--track);
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    background: var(--track-bg);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 var(--thumb-ring) var(--color-primary);
+  }
+
+  /* Firefox */
+  &::-moz-range-track {
+    box-sizing: border-box;
+    block-size: var(--track);
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    background: var(--track-bg);
+  }
+  &::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: none;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 var(--thumb-ring) var(--color-primary);
+  }
+}
+
 @utility flex-col {
   display: flex;
   flex-direction: column;

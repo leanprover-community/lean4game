@@ -1,6 +1,7 @@
 import { faLock, faLockOpen } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtom } from 'jotai'
+import type { CSSProperties } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
@@ -83,12 +84,12 @@ export function RulesPopup({
                     aria-label={t('rules.gameRules')}
                     aria-valuetext={label(difficulty)}
                     onChange={e => setDifficulty(Number(e.target.value))}
+                    style={{ '--fill': difficulty / 2 } as CSSProperties}
                     // vertical, with the maximum at the top. From the middle of the first row to
                     // the middle of the last one, plus the thumb, so that the thumb is in line
                     // with the option's text
                     className={twMerge(
-                      // two rows of `h-8` plus the thumb of 16px
-                      'block h-20 cursor-pointer accent-primary',
+                      'block h-17.5 w-4 cursor-pointer range-slider',
                       '[direction:rtl] [writing-mode:vertical-lr]',
                     )}
                   />
