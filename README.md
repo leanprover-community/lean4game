@@ -49,12 +49,7 @@ For security concerns, please use the github feature under "Security and quality
 
 Contributions to `lean4game` are always welcome!
 
-- [Development Instructions](./doc/development.md)
-
-### LLM / AI / code generation
-
-Note that with the existence of these tools, it's often more useful to get a short and clear description of a problem rather than an AI-generated PR. It's
-often almost cheaper to recreate such a PR rather than to review them, but the problem description and understanding of the issue is what's really valuable.
+See [Contribution Instructions](./CONTRIBUTING.md).
 
 ### Translation
 
