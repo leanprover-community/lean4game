@@ -34,22 +34,24 @@ export function Inventory() {
   const searching = useAtomValue(inventorySearchResultsAtom) !== undefined
   return (
     <div className="relative flex-col h-full text-left">
-      <SearchBox />
-      {searching ? (
-        <SearchResults />
-      ) : (
-        <>
-          <TabBar />
-          {symbolsOpen ? (
-            <SymbolList symbols={symbols} />
-          ) : (
-            <>
-              <SubtabBar />
-              <InventoryList />
-            </>
-          )}
-        </>
-      )}
+      <div className="flex-col min-h-0 flex-1" inert={doc !== null}>
+        <SearchBox />
+        {searching ? (
+          <SearchResults />
+        ) : (
+          <>
+            <TabBar />
+            {symbolsOpen ? (
+              <SymbolList symbols={symbols} />
+            ) : (
+              <>
+                <SubtabBar />
+                <InventoryList />
+              </>
+            )}
+          </>
+        )}
+      </div>
       {doc && <Documentation tile={doc} />}
     </div>
   )
