@@ -97,7 +97,7 @@ Developed by: Alexander Bentkamp, Jon Eugster, Marcus Zibrowius
 Special thanks to several student assistants at [HHU](https://www.math.hhu.de) for contributing to this project
 
 - It is based on ideas from the [Lean Game Maker](https://github.com/mpedramfar/Lean-game-maker) and the [Natural Number Game
-  (NNG)](https://www.ma.imperial.ac.uk/~buzzard/xena/natural_number_game/) by Kevin Buzzard and Mohammad Pedramfar
+  for Lean 3](https://github.com/ImperialCollegeLondon/natural_number_game) by Kevin Buzzard and Mohammad Pedramfar
 - An early prototype by Patrick Massot inspired the first draft of this project
 - Parts of the unicode abbreviation feature were inspired by [@leanprover/unicode-input-component](https://www.npmjs.com/package/@leanprover/unicode-input-component).
 
