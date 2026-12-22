@@ -2,12 +2,19 @@
 Shift+↑/↓ in the typewriter's input line browse the earlier commands, like in a shell.
 */
 
-const input = () => cy.get('textarea[aria-label="Enter a tactic"]')
+const LEAN_TIMEOUT = 120_000
+
+const input = options =>
+  cy.get('textarea[aria-label="Enter a tactic"]', options)
 
 /** Enters `command` and waits until it worked, i.e. the input line is cleared */
 function run(command) {
-  input().should('not.be.disabled').type(`${command}{enter}`)
-  input().should('not.be.disabled').and('have.value', '')
+  input({ timeout: LEAN_TIMEOUT })
+    .should('not.be.disabled')
+    .type(`${command}{enter}`)
+  input({ timeout: LEAN_TIMEOUT })
+    .should('not.be.disabled')
+    .and('have.value', '')
 }
 
 describe('Typewriter history', () => {
@@ -84,7 +91,9 @@ describe('Typewriter history', () => {
     run('skip')
     cy.reload()
 
-    input().should('not.be.disabled').type('{shift}{uparrow}')
+    input({ timeout: LEAN_TIMEOUT })
+      .should('not.be.disabled')
+      .type('{shift}{uparrow}')
     input().should('have.value', 'skip')
   })
 
