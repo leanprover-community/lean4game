@@ -50,19 +50,17 @@ export function GameNavigation() {
     const locked = !completed && difficulty >= 2
     return (
       <>
-        {levelId > 1 ? (
-          <NavButton
-            icon={faArrowLeft}
-            title={t('appBar.previousLevel')}
-            href={gamePath(gameId, worldId, levelId - 1)}
-          />
-        ) : (
-          <NavButton
-            icon={faArrowLeft}
-            title={t('appBar.backToWorld')}
-            href={gamePath(gameId, worldId)}
-          />
-        )}
+        <NavButton
+          icon={faArrowLeft}
+          title={t('appBar.previousLevel')}
+          href={gamePath(gameId, worldId, levelId - 1)}
+          disabled={levelId <= 1}
+        />
+        <NavButton
+          icon={faHome}
+          title={t('appBar.backToGame')}
+          href={gamePath(gameId)}
+        />
         {worldSize !== undefined &&
           (levelId < worldSize ? (
             <NavButton
@@ -71,20 +69,15 @@ export function GameNavigation() {
               href={gamePath(gameId, worldId, levelId + 1)}
               disabled={locked}
             />
-          ) : worldConclusion ? (
-            <NavButton
-              icon={faArrowRight}
-              title={t('appBar.next')}
-              href={worldConclusionPath(gameId, worldId)}
-              disabled={locked}
-            />
           ) : (
-            <NavButton
-              icon={faHome}
-              title={t('appBar.home')}
-              href={gamePath(gameId)}
-              disabled={locked}
-            />
+            worldConclusion && (
+              <NavButton
+                icon={faArrowRight}
+                title={t('appBar.next')}
+                href={worldConclusionPath(gameId, worldId)}
+                disabled={locked}
+              />
+            )
           ))}
       </>
     )

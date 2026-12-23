@@ -36,7 +36,7 @@ export function NavButton({
   const classes = twMerge(
     'inline-flex cursor-pointer items-center gap-2 text-inherit',
     'no-underline rounded px-3 py-2 whitespace-nowrap hover:bg-white/15',
-    'disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent',
+    'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent',
     className,
   )
   const content = (
