@@ -25,7 +25,12 @@ describe('Inventory search', () => {
       cy.contains('Definitions (').should('not.exist')
     })
     // the documentation is that of the item, although it is not in the current tab
-    cy.get('[data-search-results]').contains('add_comm').click()
+    cy.get('[data-search-results]')
+      .contains('add_comm')
+      .parents('div')
+      .first()
+      .find('button[aria-label="Click to open documentation"]')
+      .click()
     cy.contains('Commutativity on')
     cy.get('button[aria-label="Close"]:visible').first().click()
     cy.get('@search').type('{esc}').should('have.value', '')
