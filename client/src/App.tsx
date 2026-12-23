@@ -9,6 +9,7 @@ import { useKeyboardViewport } from './hooks/useKeyboardViewport'
 import { useLanguageInUrl } from './hooks/useLanguageInUrl'
 import { useTheme } from './hooks/useTheme'
 import { ImportPage } from './import/ImportPage'
+import { closeDocOnLevelChangeEffect } from './Inventory/inventory-atoms'
 import { LandingPage } from './LandingPage/LandingPage'
 import { AppBar } from './Navigation/AppBar'
 import { GameRoute } from './pages/GameRoute'
@@ -30,6 +31,7 @@ export function App() {
   useAtomValue(canonicalGamePathEffect)
   useAtomValue(lastPageEffect)
   useAtomValue(stopLeanOnLandingEffect)
+  useAtomValue(closeDocOnLevelChangeEffect)
   useTheme()
   useDocumentTitle()
   useKeyboardViewport()
