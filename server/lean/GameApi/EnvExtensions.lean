@@ -144,6 +144,7 @@ def InventoryItem.toTile (item : InventoryItem) : InventoryTile := {
       displayName := item.displayName
       category := item.category
       insert := item.insert
+      altTitle := item.statement
 }
 
 /-- The extension that stores the doc templates. Note that you can only add, but never modify

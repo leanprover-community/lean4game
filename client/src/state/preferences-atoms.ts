@@ -8,6 +8,7 @@ export interface Preferences {
   /** `auto` follows the system setting */
   theme: 'light' | 'auto' | 'dark'
   showLockedInventory: boolean
+  showInventoryTypes: boolean
   /** The character starting a unicode abbreviation like `\to` */
   abbreviationCharacter: string
   /** Enable all focus borders */
@@ -25,6 +26,7 @@ const defaultPreferences: Preferences = {
   layout: 'auto',
   theme: 'auto',
   showLockedInventory: true,
+  showInventoryTypes: false,
   abbreviationCharacter: '\\',
   focusBorders: false,
 }
@@ -73,6 +75,10 @@ export const themeAtom = atom(get => get(preferencesAtom).theme)
 
 /** Enable all focus borders */
 export const focusBordersAtom = atom(get => get(preferencesAtom).focusBorders)
+
+export const showInventoryTypesAtom = atom(
+  get => get(preferencesAtom).showInventoryTypes,
+)
 
 /** The character starting a unicode abbreviation */
 export const abbreviationCharacterAtom = atom(

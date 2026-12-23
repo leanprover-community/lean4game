@@ -103,6 +103,14 @@ export const closeDocAtom = atom(null, (_get, set) => {
   set(selectedDocTileAtom, null)
 })
 
+/** Close the inventory wheneven some navigation happens */
+export const closeDocOnLevelChangeEffect = atomEffect((get, set) => {
+  get(gameIdAtom)
+  get(worldIdAtom)
+  get(levelIdAtom)
+  set(selectedDocTileAtom, null)
+})
+
 /**
  * Whether the inventory of the current level is shown, otherwise the one of the
  * whole game. Level 0 is the introduction of a world.

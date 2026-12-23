@@ -75,6 +75,11 @@ export function PreferencesPage() {
           onChange={showLockedInventory => update({ showLockedInventory })}
           label={t('preferences.showLockedInventory')}
         />
+        <Switch
+          checked={preferences.showInventoryTypes}
+          onChange={showInventoryTypes => update({ showInventoryTypes })}
+          label={t('preferences.showInventoryTypes')}
+        />
       </Category>
 
       <Category title={t('preferences.input')}>

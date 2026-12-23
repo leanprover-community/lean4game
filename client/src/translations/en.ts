@@ -70,6 +70,7 @@ export const en = {
     layout: 'Layout',
     layouts: { mobile: 'Mobile', auto: 'Auto', desktop: 'Desktop' },
     showLockedInventory: 'Show locked inventory items',
+    showInventoryTypes: 'Show types in inventory',
     input: 'Input',
     abbreviationCharacter: 'Abbreviation character',
     abbreviationCharacterNote:
@@ -158,6 +159,8 @@ export const en = {
     definitions: 'Definitions',
     notUnlocked: 'Not unlocked yet',
     notAvailable: 'Not available in this level',
+    cannotInsert: 'Cannot insert item in this context',
+    openDoc: 'Click to open documentation',
     insert: "Insert '{{name}}'",
     close: 'Close',
     unlock: 'Unlock this item!',
