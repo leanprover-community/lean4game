@@ -40,7 +40,6 @@ export const ru: DeepPartialTranslation<typeof en> = {
     backToLanding: 'Вернуться к выбору игр',
     back: 'Назад',
     backToGame: 'Вернуться к обзору игры',
-    backToWorld: 'Вернуться к миру',
     start: 'Начать',
     home: 'Главная',
     previousLevel: 'Предыдущий уровень',

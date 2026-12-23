@@ -40,7 +40,6 @@ export const nl: DeepPartialTranslation<typeof en> = {
     backToLanding: 'Terug naar de spelkeuze',
     back: 'Terug',
     backToGame: 'Terug naar het speloverzicht',
-    backToWorld: 'Terug naar de wereld',
     start: 'Starten',
     home: 'Home',
     previousLevel: 'Vorig level',

@@ -40,7 +40,6 @@ export const ptBR: DeepPartialTranslation<typeof en> = {
     backToLanding: 'Voltar à seleção de jogos',
     back: 'Voltar',
     backToGame: 'Voltar à visão geral do jogo',
-    backToWorld: 'Voltar ao mundo',
     start: 'Começar',
     home: 'Início',
     previousLevel: 'Nível anterior',

@@ -37,7 +37,6 @@ export const en = {
     backToLanding: 'Back to games selection',
     back: 'Back',
     backToGame: 'Back to the game overview',
-    backToWorld: 'Back to the world',
     start: 'Start',
     home: 'Home',
     previousLevel: 'Previous level',
