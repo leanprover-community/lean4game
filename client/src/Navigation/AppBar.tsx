@@ -5,7 +5,6 @@ import {
   faDownload,
   faEraser,
   faGear,
-  faHome,
   faLock,
   faLockOpen,
   faUnlock,
@@ -17,12 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { twMerge } from 'tailwind-merge'
 
 import config from '../config.json'
-import {
-  gameIdAtom,
-  gamePath,
-  routeAtom,
-  worldIdAtom,
-} from '../state/location-atoms'
+import { routeAtom } from '../state/location-atoms'
 import {
   langNavOpenAtom,
   navOpenAtom,

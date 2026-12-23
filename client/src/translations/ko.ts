@@ -39,7 +39,6 @@ export const ko: DeepPartialTranslation<typeof en> = {
     backToLanding: '게임 선택하러 돌아가기',
     back: '뒤로',
     backToGame: '게임 개요로 돌아가기',
-    backToWorld: '세계로 돌아가기',
     start: '시작하기',
     home: '홈',
     previousLevel: '이전 단계',

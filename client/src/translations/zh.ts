@@ -39,7 +39,6 @@ export const zh: DeepPartialTranslation<typeof en> = {
     backToLanding: '返回游戏选择',
     back: '返回',
     backToGame: '返回游戏概览',
-    backToWorld: '返回世界',
     start: '开始',
     home: '首页',
     previousLevel: '上一关',

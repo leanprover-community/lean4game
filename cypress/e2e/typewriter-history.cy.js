@@ -66,6 +66,7 @@ describe('Typewriter history', () => {
 
     // the first step is not the current one, so it is edited in place
     cy.get('button[aria-label="Retry"]').first().click()
+    // oxlint-disable-next-line unicorn/consistent-function-scoping
     const editor = () =>
       cy
         .get('textarea')
