@@ -1,4 +1,4 @@
-import { faBan, faLock, faReply } from '@fortawesome/free-solid-svg-icons'
+import { faBan, faLock, faQuestion } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtomValue, useSetAtom } from 'jotai'
 import type { ReactNode } from 'react'
@@ -8,6 +8,7 @@ import { twMerge } from 'tailwind-merge'
 import type { ApiInventoryTile } from '../api'
 import { insertAtom } from '../Masks/mask-atoms'
 import { levelIdAtom } from '../state/location-atoms'
+import { showInventoryTypesAtom } from '../state/preferences-atoms'
 import {
   InventoryTab,
   inventoryTabAtom,
@@ -81,14 +82,34 @@ export function InventoryItem({
   const isTactic = tab === InventoryTab.tactic
   const levelId = useAtomValue(levelIdAtom)
   const locked = !enableAll && tile.locked
+  const showTypes = useAtomValue(showInventoryTypesAtom)
+
+  const altTitle = tile.altTitle.trim()
+  const type = showTypes && altTitle
   const insertable =
     (levelId ?? 0) > 0 && (enableAll || !(tile.locked || tile.disabled))
-  // the `altTitle` of theorems has the form `Namespace.name (x y : Nat) : some type`
-  const title = locked
+  const insertTitle = locked
     ? t('inventory.notUnlocked')
     : tile.disabled
       ? t('inventory.notAvailable')
-      : tile.altTitle.substring(tile.altTitle.indexOf(' ') + 1)
+      : insertable
+        ? t('inventory.insert', { name: tile.displayName })
+        : t('inventory.cannotInsert')
+  const openTitle = altTitle.length > 0 ? altTitle : t('inventory.openDoc')
+
+  function handleInsert() {
+    insert(
+      isTactic
+        ? { kind: 'tactic', template: tile.insert ?? `${tile.name} $+` } // backwards compat: older games might have none
+        : { kind: 'name', name: tile.insert ?? tile.name },
+    )
+  }
+
+  function handleOpen() {
+    setTab(tab)
+    setDoc(tile)
+  }
+
   return (
     <div
       className={twMerge(
@@ -102,41 +123,37 @@ export function InventoryItem({
       <button
         type="button"
         className={twMerge(
-          'min-w-0 flex-1 cursor-pointer py-0.5 pl-6 text-left wrap-break-word',
-          'hover:underline focus-visible:relative',
+          'min-w-0 flex-1 py-0.5 pl-6 text-left wrap-break-word',
+          insertable
+            ? 'group focus-visible:relative cursor-pointer'
+            : 'cursor-not-allowed',
         )}
-        title={title}
-        onClick={() => {
-          setTab(tab)
-          setDoc(tile)
-        }}
+        title={insertTitle}
+        onClick={insertable ? handleInsert : undefined}
+        tabIndex={insertable ? 0 : -1}
       >
         {locked && <FontAwesomeIcon icon={faLock} className="mr-1" />}
         {!locked && tile.disabled && (
           <FontAwesomeIcon icon={faBan} className="mr-1" />
         )}
-        {tile.displayName}
+        <span className="group-hover:underline">{tile.displayName}</span>
+        {type && <span className="block text-xs opacity-60">{type}</span>}
       </button>
-      {insertable && (
+      {
         <button
           type="button"
           className={twMerge(
             'mr-1 flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center',
             'rounded border border-(--text) text-xs text-gray-400 hover:text-primary',
+            'cursor-help',
           )}
-          title={t('inventory.insert', { name: tile.displayName })}
-          aria-label={t('inventory.insert', { name: tile.displayName })}
-          onClick={() =>
-            insert(
-              isTactic
-                ? { kind: 'tactic', template: tile.insert ?? `${tile.name} $+` } // backwards compat: older games might have none
-                : { kind: 'name', name: tile.insert ?? tile.name },
-            )
-          }
+          title={openTitle}
+          aria-label={t('inventory.openDoc')}
+          onClick={handleOpen}
         >
-          <FontAwesomeIcon icon={faReply} />
+          <FontAwesomeIcon icon={faQuestion} />
         </button>
-      )}
+      }
     </div>
   )
 }
