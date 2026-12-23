@@ -500,44 +500,73 @@ new.fold (fun acc a b =>
 def GameLevel.merge (_old : GameLevel) (new : GameLevel) : GameLevel :=
   new -- simply override old level
 
-def World.merge (old : World) (new : World) : World :=
-{ new with
-  levels := HashMap.merge old.levels new.levels GameLevel.merge}
+def World.metaJson (world : World) : Json :=
+  toJson { world with levels := {} }
 
-def Game.merge (old : Game) (new : Game) : Game :=
-{ new with
-  worlds := {
-    nodes := HashMap.merge old.worlds.nodes new.worlds.nodes World.merge
-    edges := Id.run do
-      let mut res := old.worlds.edges
-      for e in new.worlds.edges do
-        if ¬ res.contains e then
-          res := res.push e
-      return res
-  } }
+def Game.metaJson (game : Game) : Json :=
+  toJson { game with worlds := default }
 
-initialize gameExt : PersistentEnvExtension (Name × Game) (Name × Game) (HashMap Name Game) ←
+structure GameExport where
+  game : Game
+  metaChanged : Bool
+  worldMetaChanged : Array Name
+deriving Inhabited
+
+def World.merge (old : World) (new : World) (metaChanged : Bool) : World :=
+  let base := if metaChanged then new else old
+  { base with levels := HashMap.merge old.levels new.levels GameLevel.merge }
+
+def Game.merge (old : Game) (new : GameExport) : Game :=
+  let base := if new.metaChanged then new.game else old
+  { base with
+    worlds := {
+      nodes := new.game.worlds.nodes.fold (init := old.worlds.nodes) fun acc n w =>
+        match acc.get? n with
+        | some wOld => acc.insert n (World.merge wOld w (new.worldMetaChanged.contains n))
+        | none => acc.insert n w
+      edges := Id.run do
+        let mut res := old.worlds.edges
+        for e in new.game.worlds.edges do
+          if ¬ res.contains e then
+            res := res.push e
+        return res
+    } }
+
+structure GameExtState where
+  games : HashMap Name Game := {}
+  imported : HashMap Name Game := {}
+deriving Inhabited
+
+def GameExtState.export (s : GameExtState) : Array (Name × GameExport) :=
+  s.games.toArray.map fun (name, game) =>
+    let old := s.imported.getD name { name }
+    let worldMetaChanged := game.worlds.nodes.toArray.filterMap fun (n, w) =>
+      if (old.worlds.nodes.getD n { name := n }).metaJson == w.metaJson then none else some n
+    (name, { game, metaChanged := old.metaJson != game.metaJson, worldMetaChanged })
+
+initialize gameExt :
+    PersistentEnvExtension (Name × GameExport) (Name × Game) GameExtState ←
   do registerPersistentEnvExtension {
     name          := `gameExt,
     mkInitial     := pure {},
     addImportedFn := fun ess => do
-      let mut games := {}
+      let mut games : HashMap Name Game := {}
       for es in ess do
-        for (name, game) in es do
+        for (name, entry) in es do
           match games.get? name with
           | some oldgame =>
-            games := games.insert name (Game.merge oldgame game)
+            games := games.insert name (Game.merge oldgame entry)
           | none =>
-            games := games.insert name game
-      return games
-    addEntryFn    := (λ s n => s.insert n.1 n.2),
-    exportEntriesFn := HashMap.toArray,
-    statsFn := fun s => format "number of local entries: " ++ format s.size,
+            games := games.insert name entry.game
+      return { games, imported := games }
+    addEntryFn    := fun s n => { s with games := s.games.insert n.1 n.2 },
+    exportEntriesFn := GameExtState.export,
+    statsFn := fun s => format "number of local entries: " ++ format s.games.size,
     asyncMode := .sync
 }
 
 def getGame? (n : Name) : m (Option Game) := do
-  return (gameExt.getState (← getEnv)).get? n
+  return (gameExt.getState (← getEnv)).games.get? n
 
 def insertGame (n : Name) (g : Game) : m Unit := do
   modifyEnv (gameExt.addEntry · (n, g))
