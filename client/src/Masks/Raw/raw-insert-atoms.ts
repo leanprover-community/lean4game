@@ -28,3 +28,12 @@ export const insertInRawAtom = atom(
     }
   },
 )
+
+export const copyRawCodeAtom = atom(null, async (_get, set, code: string) => {
+  try {
+    await navigator.clipboard.writeText(code)
+    set(rawToastAtom, { text: i18n.t('masks.copiedCode') })
+  } catch {
+    set(rawToastAtom, { text: i18n.t('masks.copyCodeFailed'), error: true })
+  }
+})
