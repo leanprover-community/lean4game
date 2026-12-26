@@ -121,6 +121,9 @@ export const en = {
     noGoal: 'There is no goal to insert at',
     copied: "Copied '{{text}}' to the clipboard",
     copyFailed: "Could not copy '{{text}}' to the clipboard",
+    copyCode: 'Copy the code',
+    copiedCode: 'Copied the code to the clipboard',
+    copyCodeFailed: 'Could not copy the code to the clipboard',
     line: 'Line {{line}}',
     kinds: {
       error: 'Error',

@@ -1,4 +1,4 @@
-import { faSpinner } from '@fortawesome/free-solid-svg-icons'
+import { faCopy, faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -27,7 +27,7 @@ import { useLeanPhaseText } from '../LeanProgress'
 import { AbbreviationBar } from '../Typewriter/CommandInput'
 import { LineNumbers } from './LineNumbers'
 import { stepAtLine } from './proof-lines'
-import { rawToastAtom } from './raw-insert-atoms'
+import { copyRawCodeAtom, rawToastAtom } from './raw-insert-atoms'
 import { Transcript, useTranscriptEntries } from './Transcript'
 
 /** How long typing has to pause before the proof is checked */
@@ -48,6 +48,7 @@ export function Raw() {
   const [proof, setProof] = useAtom(proofAtom)
   const instance = useAtomValue(leanInstanceAtom)
   const check = useAtomValue(proofCheckAtom)
+  const copyCode = useSetAtom(copyRawCodeAtom)
   // the text as typed (e.g. including newlines)
   const [text, setText] = useState(() => proof.join('\n'))
   // the Lean instance is starting, or the proof is checked
@@ -123,6 +124,20 @@ export function Raw() {
           {levelInfo?.descrFormat ?? ''}
         </pre>
         <div className="relative flex-col min-h-0 flex-1">
+          <div className="flex shrink-0 justify-end pb-1">
+            <button
+              type="button"
+              className={twMerge(
+                'h-7.5 w-7.5 shrink-0 cursor-pointer rounded-sm bg-(--bg)',
+                'text-gray-500 hover:text-primary',
+              )}
+              title={t('masks.copyCode')}
+              aria-label={t('masks.copyCode')}
+              onClick={() => copyCode(text)}
+            >
+              <FontAwesomeIcon icon={faCopy} aria-hidden />
+            </button>
+          </div>
           <div className="relative flex-col max-h-1/2 min-h-0 bg-(--bg) pl-[3ch]">
             <LineNumbers
               text={text}
